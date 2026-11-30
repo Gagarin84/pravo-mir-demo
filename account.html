@@ -250,14 +250,10 @@ async function checkUser() {
     return;
   }
 
-  const { data, error } = await supabaseClient.auth.getUser();
+  const { data } = await supabaseClient.auth.getSession();
 
-  if (error) {
-    showMessage('Не удалось проверить сессию: ' + error.message);
-  }
-
-  if (data && data.user) {
-    showCabinet(data.user.email);
+  if (data && data.session && data.session.user) {
+    showCabinet(data.session.user.email);
   } else {
     showAuthForm();
   }
