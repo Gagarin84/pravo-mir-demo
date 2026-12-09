@@ -70,6 +70,12 @@ select{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;bo
 .app{border-left:3px solid #6366f1;background:#f8fafc;padding:8px 12px;margin:8px 0;border-radius:0 8px 8px 0}
 .app b{display:block;font-size:14px}
 .cmsg{margin-top:8px}
+
+.chat{border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin:10px 0;background:#fff}
+.chatlist{max-height:340px;overflow:auto;margin-bottom:10px}
+.msgrow{margin:8px 0;padding:8px 12px;border-radius:12px;background:#f1f5f9;max-width:85%}
+.msgrow.me{margin-left:auto;background:#e0e7ff}
+.msgrow .dmeta{margin:0 0 2px;font-size:12px}
 </style></head><body>
 <header class="hero"><div class="c nav"><a class="brand" href="index.html">◌ Conflikt</a><a class="cta" href="apply.html">Подать заявку</a></div><div class="c"><h1>Личный кабинет</h1><p>Вход и регистрация. Здесь вы подаёте претензии и следите за статусом споров.</p></div></header>
 <main class="main"><div class="c">
@@ -231,6 +237,7 @@ $('formRecovery').addEventListener('submit',async function(e){
 });
 
 $('btnLogout').onclick=async function(){
+  stopChats();
   try{await supabaseClient.auth.signOut()}catch(x){}
   show('viewAuth');setTab(true);
 };
@@ -242,6 +249,54 @@ var meId=null,meEmail='';
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function fmtDate(s){try{return new Date(s).toLocaleDateString('ru-RU')}catch(x){return ''}}
 function fmtMoney(n){var v=Number(n)||0;return v?v.toLocaleString('ru-RU')+' ₽':'не указана'}
+var CHATT=[];
+function stopChats(){CHATT.forEach(function(t){clearInterval(t)});CHATT=[]}
+var ROLE={claimant:'Заявитель',opponent:'Вторая сторона',admin:'Администратор Conflikt'};
+function fmtDT(s){try{return new Date(s).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(x){return ''}}
+function buildChat(d,isAdmin){
+  var wrap=el('div','chat hidden'),list=el('div','chatlist'),out=el('div','msg cmsg');
+  wrap.appendChild(list);
+  var canWrite=isAdmin?['review','clarify','negotiation','resolved'].indexOf(d.status)>-1:d.status==='negotiation';
+  var timer=null,open=false;
+  async function refresh(){
+    try{
+      var r=await supabaseClient.from('messages').select('id,sender_id,sender_role,content,created_at').eq('dispute_id',d.id).order('created_at',{ascending:true});
+      if(r.error){list.textContent='Не удалось загрузить переписку.';return}
+      var atEnd=list.scrollTop+list.clientHeight>=list.scrollHeight-40;
+      list.textContent='';
+      if(!r.data.length)list.appendChild(el('p','empty','Сообщений пока нет.'));
+      r.data.forEach(function(x){
+        var row=el('div','msgrow'+(x.sender_id===meId?' me':''));
+        row.appendChild(el('div','dmeta',(x.sender_id===meId?'Вы':(ROLE[x.sender_role]||'Участник'))+' · '+fmtDT(x.created_at)));
+        row.appendChild(el('div','dtext',x.content));
+        list.appendChild(row);
+      });
+      if(atEnd)list.scrollTop=list.scrollHeight;
+    }catch(x){list.textContent='Не удалось загрузить переписку.'}
+  }
+  if(canWrite){
+    var ta=el('textarea');ta.maxLength=3000;ta.placeholder='Сообщение';ta.style.minHeight='70px';
+    var send=actBtn('Отправить','btn',async function(){
+      var t=ta.value.trim();if(!t){cardMsg(out,'err','Введите сообщение.');return}
+      send.disabled=true;cardMsg(out);
+      var r=await supabaseClient.from('messages').insert({dispute_id:d.id,sender_id:meId,content:t});
+      send.disabled=false;
+      if(r.error){cardMsg(out,'err','Не удалось отправить. Возможно, статус спора изменился. Обновите страницу.');return}
+      ta.value='';await refresh();list.scrollTop=list.scrollHeight;
+    });
+    var bw=el('div','btns');bw.appendChild(send);
+    wrap.appendChild(ta);wrap.appendChild(bw);
+  }else{
+    wrap.appendChild(el('p','rej','Переписка сейчас недоступна: писать можно, пока претензия в статусе «Переговоры».'));
+  }
+  wrap.appendChild(out);
+  var btn=actBtn('Переписка по спору','btn sec',function(){
+    open=!open;wrap.classList.toggle('hidden',!open);
+    if(open){refresh().then(function(){list.scrollTop=list.scrollHeight});timer=setInterval(function(){if(!document.hidden)refresh()},8000);CHATT.push(timer)}
+    else if(timer){clearInterval(timer);timer=null}
+  });
+  return {btn:btn,wrap:wrap};
+}
 var ADD={},DISP=[],curTab='act';
 var ACTIVE={new:1,review:1,clarify:1,negotiation:1};
 var CAN_ADD={new:1,review:1,clarify:1,rejected:1};
@@ -346,9 +401,11 @@ function renderDispute(d){
     }
     c.appendChild(ta);c.appendChild(inp);c.appendChild(hint);c.appendChild(bw);c.appendChild(out);
   }
+  if(d.approved_at){var ch=buildChat(d,false);var cb=el('div','btns');cb.appendChild(ch.btn);c.appendChild(cb);c.appendChild(ch.wrap)}
   return c;
 }
 function drawDisputes(){
+  stopChats();
   var box=$('disputeList');box.textContent='';
   var list=DISP.filter(function(d){return curTab==='act'?ACTIVE[d.status]:!ACTIVE[d.status]});
   if(!list.length){box.appendChild(el('p','empty',curTab==='act'?'Активных споров нет.':'Архив пуст.'));return}
@@ -471,9 +528,11 @@ function renderAdmin(d){
   btns.appendChild(actBtn('История решений','btn sec',function(){var hid=eb.classList.contains('hidden');eb.classList.toggle('hidden');if(hid)loadEvents(d.id,eb)}));
   btns.appendChild(actBtn('Заметки админа','btn sec',function(){var hid=nb.classList.contains('hidden');nb.classList.toggle('hidden');if(hid)loadNotes(d.id,nb)}));
   c.appendChild(eb);c.appendChild(nb);
+  if(d.approved_at){var ch=buildChat(d,true);btns.appendChild(ch.btn);c.appendChild(ch.wrap)}
   return c;
 }
 async function loadAdmin(){
+  stopChats();
   var box=$('admList');box.textContent='Загрузка…';
   try{
     var q=supabaseClient.from('disputes').select('id,claimant_id,opponent_email,title,description,amount,status,created_at,approved_at,claimant:profiles!claimant_id(full_name,email)').order('created_at',{ascending:false});
