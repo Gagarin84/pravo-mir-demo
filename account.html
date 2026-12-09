@@ -1,282 +1,233 @@
-<!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Личный кабинет | Conflikt</title>
-<meta name="description" content="Вход и регистрация в личном кабинете Conflikt для работы с обращениями и данными пользователя.">
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Личный кабинет | Conflikt</title>
 <meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Вход и личный кабинет Conflikt: статус обращения, документы и переписка по досудебному урегулированию спора.">
 <meta property="og:title" content="Личный кабинет | Conflikt">
-<meta property="og:description" content="Вход и регистрация в личном кабинете Conflikt для работы с обращениями и данными пользователя.">
+<meta property="og:description" content="Вход и личный кабинет Conflikt: статус обращения, документы и переписка по досудебному урегулированию спора.">
 <meta property="og:url" content="https://gagarin84.github.io/pravo-mir-demo/account.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:site_name" content="Conflikt">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Личный кабинет | Conflikt">
-<meta name="twitter:description" content="Вход и регистрация в личном кабинете Conflikt для работы с обращениями и данными пользователя.">
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
-<style>
-body{font-family:'Inter',Arial,sans-serif}
-.hero{background:linear-gradient(135deg,#0b1020,#26395e)}
-.mark{display:inline-block;width:14px;height:14px;margin-right:5px;border:2px solid #a5b4fc;border-radius:50%;box-shadow:8px 0 0 -2px #7dd3fc}
-</style>
-</head>
-<body class="bg-slate-50 text-slate-900">
+<meta name="twitter:description" content="Вход и личный кабинет Conflikt: статус обращения, документы и переписка по досудебному урегулированию спора."><style>
+body{margin:0;background:#f8fafc;color:#172033;font:16px/1.65 Arial,sans-serif}
+.c{max-width:980px;width:calc(100% - 40px);margin:auto}
+a{text-decoration:none;color:inherit}
+.hero{background:linear-gradient(135deg,#0b1020,#26395e);color:#fff;padding:22px 0 44px}
+.nav{display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:22px;font-weight:bold}
+.cta{background:#6366f1;padding:10px 14px;border-radius:9px}
+.hero h1{font-size:clamp(32px,5vw,48px);line-height:1.1;margin:34px 0 8px}
+.hero p{color:#d9e2f2;margin:0}
+.main{padding:48px 0 80px}
+.card{background:#fff;border:1px solid #dbe5f0;border-radius:20px;padding:34px;max-width:520px;margin:0 auto}
+.card.wide{max-width:none}
+.card h2{margin:0 0 6px;font-size:25px}
+.card p{color:#475569}
+.tabs{display:flex;gap:8px;margin:0 0 20px}
+.tab{flex:1;padding:10px;border:1px solid #dbe5f0;background:#f8fafc;border-radius:10px;font:inherit;font-weight:bold;color:#475569;cursor:pointer}
+.tab.on{background:#eef2ff;border-color:#c7d2fe;color:#4338ca}
+label{display:block;font-size:14px;font-weight:bold;margin:14px 0 6px}
+input{width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;color:#172033}
+input:focus{outline:2px solid #6366f1;border-color:#6366f1}
+.btn{display:inline-block;margin-top:20px;padding:12px 18px;border:0;border-radius:10px;background:#6366f1;color:#fff;font:inherit;font-weight:bold;cursor:pointer}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.sec{background:#eef2ff;color:#4338ca}
+.btn.full{width:100%}
+.link{background:none;border:0;padding:0;color:#4f46e5;font:inherit;font-size:14px;cursor:pointer;text-decoration:underline}
+.msg{display:none;margin:16px 0 0;padding:12px 14px;border-radius:10px;font-size:14px}
+.msg.err{display:block;background:#fef2f2;color:#991b1b;border-left:4px solid #ef4444}
+.msg.ok{display:block;background:#f0fdf4;color:#166534;border-left:4px solid #22c55e}
+.msg.info{display:block;background:#fffbeb;color:#78350f;border-left:4px solid #f59e0b}
+.hint{font-size:13px;color:#64748b;margin-top:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.role{display:inline-block;padding:4px 10px;border-radius:99px;background:#eef2ff;color:#4338ca;font-size:12px;font-weight:bold}
+.stub{margin-top:24px;padding:22px;border:1px dashed #cbd5e1;border-radius:14px;background:#f8fafc;color:#475569}
+.hidden{display:none!important}
+.foot{background:#0b1020;color:#cbd5e1;padding:32px 0}
+.foot a{margin-right:16px}
+@media(max-width:600px){.c{width:calc(100% - 28px)}.card{padding:22px}}
+</style></head><body>
+<header class="hero"><div class="c nav"><a class="brand" href="index.html">◌ Conflikt</a><a class="cta" href="apply.html">Подать заявку</a></div><div class="c"><h1>Личный кабинет</h1><p>Вход и регистрация. Здесь будут ваши обращения и переписка по спору.</p></div></header>
+<main class="main"><div class="c">
 
-<header class="hero text-white">
-  <div class="max-w-6xl mx-auto px-5 py-5 flex items-center justify-between gap-3">
-    <a href="index.html" class="text-xl font-extrabold whitespace-nowrap">
-      <span class="mark"></span>Conflikt
-    </a>
+<section id="viewLoading" class="card"><p>Загрузка…</p></section>
 
-    <nav class="hidden md:flex items-center gap-5 text-sm text-slate-200">
-      <a href="index.html" class="hover:text-white">Главная</a>
-      <a href="services.html" class="hover:text-white">Услуги</a>
-      <a href="process.html" class="hover:text-white">Процесс</a>
-      <a href="resources.html" class="hover:text-white">Ресурсы</a>
-      <a href="about.html" class="hover:text-white">О нас</a>
-    </nav>
+<section id="viewAuth" class="card hidden">
+<div class="tabs"><button type="button" class="tab on" id="tabLogin">Вход</button><button type="button" class="tab" id="tabRegister">Регистрация</button></div>
+<form id="formLogin" novalidate>
+<label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="email" maxlength="254" required>
+<label for="loginPass">Пароль</label><input id="loginPass" type="password" autocomplete="current-password" maxlength="72" required>
+<button class="btn full" id="btnLogin" type="submit">Войти</button>
+<p class="hint"><button type="button" class="link" id="toForgot">Забыли пароль?</button></p>
+</form>
+<form id="formRegister" class="hidden" novalidate>
+<label for="regName">Имя</label><input id="regName" type="text" autocomplete="name" maxlength="100" required>
+<label for="regEmail">Email</label><input id="regEmail" type="email" autocomplete="email" maxlength="254" required>
+<label for="regPass">Пароль (не короче 8 символов)</label><input id="regPass" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+<button class="btn full" id="btnRegister" type="submit">Зарегистрироваться</button>
+<p class="hint">После регистрации мы отправим письмо со ссылкой для подтверждения email.</p>
+</form>
+<div id="msgAuth" class="msg" role="alert"></div>
+</section>
 
-    <a href="apply.html" class="bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2.5 rounded-xl font-bold text-sm">
-      Подать заявку
-    </a>
-  </div>
+<section id="viewForgot" class="card hidden">
+<h2>Сброс пароля</h2><p>Укажите email, и мы отправим ссылку для создания нового пароля.</p>
+<form id="formForgot" novalidate>
+<label for="forgotEmail">Email</label><input id="forgotEmail" type="email" autocomplete="email" maxlength="254" required>
+<button class="btn full" id="btnForgot" type="submit">Отправить ссылку</button>
+<p class="hint"><button type="button" class="link" id="backToLogin">← Назад ко входу</button></p>
+</form>
+<div id="msgForgot" class="msg" role="alert"></div>
+</section>
 
-  <div class="md:hidden max-w-6xl mx-auto px-5 pb-4 flex gap-4 overflow-x-auto text-sm text-slate-200">
-    <a href="index.html">Главная</a>
-    <a href="services.html">Услуги</a>
-    <a href="process.html">Процесс</a>
-    <a href="resources.html">Ресурсы</a>
-    <a href="about.html">О нас</a>
-    <a href="account.html">Кабинет</a>
-  </div>
+<section id="viewRecovery" class="card hidden">
+<h2>Новый пароль</h2><p>Придумайте новый пароль для входа.</p>
+<form id="formRecovery" novalidate>
+<label for="newPass">Новый пароль (не короче 8 символов)</label><input id="newPass" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+<button class="btn full" id="btnRecovery" type="submit">Сохранить пароль</button>
+</form>
+<div id="msgRecovery" class="msg" role="alert"></div>
+</section>
 
-  <div class="max-w-6xl mx-auto px-5 pb-12">
-    <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight mt-8">Личный кабинет</h1>
-    <p class="text-slate-300 mt-3 max-w-2xl">Вход, регистрация и управление обращениями в защищённой среде.</p>
-  </div>
-</header>
+<section id="viewCabinet" class="card wide hidden">
+<div class="top"><div><span class="role" id="roleBadge"></span><h2 id="hello" style="margin-top:8px"></h2></div><button type="button" class="btn sec" id="btnLogout" style="margin-top:0">Выйти</button></div>
+<div id="stubUser" class="stub hidden"><b>Кабинет пользователя.</b> Скоро здесь появятся ваши споры.</div>
+<div id="stubAdmin" class="stub hidden"><b>Панель администратора.</b> Скоро здесь появится список споров.</div>
+<div id="msgCabinet" class="msg" role="alert"></div>
+<p class="hint">Материалы сайта носят информационный характер и не заменяют индивидуальную юридическую консультацию.</p>
+</section>
 
-<main class="max-w-6xl mx-auto px-5 py-12">
-
-  <div id="authBox" class="bg-white border border-slate-200 rounded-3xl p-6 md:p-8 max-w-xl mx-auto">
-    <div class="flex gap-2 mb-6">
-      <button id="tabLogin" class="flex-1 py-2.5 rounded-xl font-bold bg-indigo-100 text-indigo-700">Вход</button>
-      <button id="tabRegister" class="flex-1 py-2.5 rounded-xl font-bold bg-slate-100 text-slate-600">Регистрация</button>
-    </div>
-
-    <form id="authForm" class="space-y-4">
-      <div>
-        <label for="email" class="block text-sm font-bold text-slate-700 mb-1">E-mail</label>
-        <input id="email" type="email" required autocomplete="email"
-          class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400">
-      </div>
-
-      <div>
-        <label for="password" class="block text-sm font-bold text-slate-700 mb-1">Пароль</label>
-        <input id="password" type="password" required minlength="8" autocomplete="current-password"
-          class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400">
-      </div>
-
-      <button type="submit" id="submitBtn"
-        class="w-full bg-indigo-500 hover:bg-indigo-600 text-white py-3 rounded-xl font-bold">
-        Войти
-      </button>
-
-      <p id="authMessage" class="text-sm text-slate-600 min-h-[20px]"></p>
-
-      <p class="text-xs text-slate-500">
-        Не передавайте через формы чувствительные данные: полные документы, банковские реквизиты и пароли от других сервисов.
-      </p>
-    </form>
-  </div>
-
-<div id="cabinetBox" class="hidden bg-white border border-slate-200 rounded-3xl p-6 md:p-8">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <div>
-        <p class="text-sm text-slate-500">Вы вошли как</p>
-        <p id="userEmail" class="text-xl font-bold break-all"></p>
-      </div>
-
-      <button id="logoutBtn"
-        class="bg-slate-900 hover:bg-slate-700 text-white px-5 py-3 rounded-xl font-bold">
-        Выйти
-      </button>
-    </div>
-
-    <div class="grid md:grid-cols-3 gap-4 mt-8">
-      <div class="border border-slate-200 rounded-2xl p-5">
-        <h3 class="font-bold mb-1">Мои обращения</h3>
-        <p class="text-sm text-slate-600">Статус, история и согласованные следующие шаги по обращению.</p>
-      </div>
-
-      <div class="border border-slate-200 rounded-2xl p-5">
-        <h3 class="font-bold mb-1">Документы</h3>
-        <p class="text-sm text-slate-600">Защищённый обмен документами после запуска серверной инфраструктуры.</p>
-      </div>
-
-      <div class="border border-slate-200 rounded-2xl p-5">
-        <h3 class="font-bold mb-1">Сообщения</h3>
-        <p class="text-sm text-slate-600">Контакт со специалистом платформы по вашей ситуации.</p>
-      </div>
-    </div>
-  </div>
-
-</main>
-
-<footer class="bg-slate-950 text-slate-300 py-10">
-  <div class="max-w-6xl mx-auto px-5">
-    <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-      <a href="index.html" class="hover:text-white">Главная</a>
-      <a href="privacy.html" class="hover:text-white">Политика конфиденциальности</a>
-      <a href="terms.html" class="hover:text-white">Условия использования</a>
-      <a href="contacts.html" class="hover:text-white">Контакты</a>
-    </div>
-
-    <p class="text-slate-500 text-xs mt-6">© 2026 Conflikt. Все права защищены.</p>
-  </div>
-</footer>
+</div></main>
+<footer class="foot"><div class="c"><a href="index.html">Главная</a><a href="resources.html">Ресурсы</a><a href="terms.html">Условия использования</a><a href="privacy.html">Конфиденциальность</a><a href="contacts.html">Контакты</a><p>© 2026 Conflikt</p></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-<script src="cookie-banner.js"></script>
-
 <script>
-const authForm = document.getElementById('authForm');
-const authMessage = document.getElementById('authMessage');
-const submitBtn = document.getElementById('submitBtn');
-const tabLogin = document.getElementById('tabLogin');
-const tabRegister = document.getElementById('tabRegister');
-const authBox = document.getElementById('authBox');
-const cabinetBox = document.getElementById('cabinetBox');
-const userEmail = document.getElementById('userEmail');
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var views=['viewLoading','viewAuth','viewForgot','viewRecovery','viewCabinet'];
+var recoveryMode=false;
+var EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+var REDIRECT=location.origin+location.pathname;
 
-let mode = 'login';
-
-function setMode(next) {
-  mode = next;
-
-  tabLogin.className = 'flex-1 py-2.5 rounded-xl font-bold ' + (
-    mode === 'login'
-      ? 'bg-indigo-100 text-indigo-700'
-      : 'bg-slate-100 text-slate-600'
-  );
-
-  tabRegister.className = 'flex-1 py-2.5 rounded-xl font-bold ' + (
-    mode === 'register'
-      ? 'bg-indigo-100 text-indigo-700'
-      : 'bg-slate-100 text-slate-600'
-  );
-
-  submitBtn.textContent = mode === 'login' ? 'Войти' : 'Создать аккаунт';
-  authMessage.textContent = '';
+function show(id){views.forEach(function(v){$(v).classList.toggle('hidden',v!==id)})}
+function msg(id,type,text){var e=$(id);e.className='msg'+(type?' '+type:'');e.textContent=text||''}
+function busy(btn,on){$(btn).disabled=on}
+function tr(err){
+  var m=(err&&err.message||'').toLowerCase();
+  if(m.indexOf('invalid login')>-1)return 'Неверный email или пароль.';
+  if(m.indexOf('email not confirmed')>-1)return 'Email ещё не подтверждён. Откройте письмо со ссылкой подтверждения.';
+  if(m.indexOf('rate limit')>-1||m.indexOf('too many')>-1||(err&&err.status===429))return 'Слишком много попыток. Подождите немного и повторите.';
+  if(m.indexOf('password')>-1&&m.indexOf('least')>-1)return 'Пароль слишком короткий. Нужно не меньше 8 символов.';
+  if(m.indexOf('same password')>-1)return 'Новый пароль должен отличаться от старого.';
+  if(m.indexOf('network')>-1||m.indexOf('fetch')>-1)return 'Нет соединения с сервером. Проверьте интернет.';
+  return 'Не удалось выполнить действие. Попробуйте позже.';
 }
 
-tabLogin.addEventListener('click', () => setMode('login'));
-tabRegister.addEventListener('click', () => setMode('register'));
-
-function showMessage(text) {
-  authMessage.textContent = text;
+if(typeof supabaseClient==='undefined'){
+  show('viewAuth');msg('msgAuth','err','Не удалось подключиться к сервису. Обновите страницу.');return;
 }
 
-function showCabinet(email) {
-  authBox.classList.add('hidden');
-  cabinetBox.classList.remove('hidden');
-  userEmail.textContent = email || '';
+function setTab(login){
+  $('tabLogin').classList.toggle('on',login);$('tabRegister').classList.toggle('on',!login);
+  $('formLogin').classList.toggle('hidden',!login);$('formRegister').classList.toggle('hidden',login);
+  msg('msgAuth');
 }
+$('tabLogin').onclick=function(){setTab(true)};
+$('tabRegister').onclick=function(){setTab(false)};
+$('toForgot').onclick=function(){msg('msgForgot');show('viewForgot')};
+$('backToLogin').onclick=function(){show('viewAuth');setTab(true)};
 
-function showAuthForm() {
-  authBox.classList.remove('hidden');
-  cabinetBox.classList.add('hidden');
-}
-
-authForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
-
-  if (typeof supabaseClient === 'undefined') {
-    showMessage('Supabase ещё не подключён. Проверьте config.js.');
-    return;
-  }
-
-  submitBtn.disabled = true;
-  submitBtn.textContent = 'Обработка...';
-  showMessage('');
-
-  try {
-    if (mode === 'login') {
-      const { data, error } = await supabaseClient.auth.signInWithPassword({
-        email: email,
-        password: password
-      });
-
-      if (error) {
-        showMessage('Не удалось войти: ' + error.message);
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Войти';
-        return;
-      }
-
-      if (data && data.user) {
-        showCabinet(data.user.email);
-        showMessage('Вход выполнен. Открываю личный кабинет...');
-
-        setTimeout(function () {
-          window.location.replace('account.html');
-        }, 400);
-      }
-    }
-
-    if (mode === 'register') {
-      const { error } = await supabaseClient.auth.signUp({
-        email: email,
-        password: password
-      });
-
-      if (error) {
-        showMessage('Не удалось создать аккаунт: ' + error.message);
-      } else {
-        showMessage('Аккаунт создан. Проверьте почту и подтвердите e-mail по ссылке из письма.');
-      }
-    }
-  } catch (err) {
-    showMessage('Ошибка соединения. Попробуйте позже.');
-  } finally {
-    if (mode === 'register') {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Создать аккаунт';
-    }
-  }
+$('formLogin').addEventListener('submit',async function(e){
+  e.preventDefault();msg('msgAuth');
+  var email=$('loginEmail').value.trim(),pass=$('loginPass').value;
+  if(!EMAIL_RE.test(email)){msg('msgAuth','err','Введите корректный email.');return}
+  if(!pass){msg('msgAuth','err','Введите пароль.');return}
+  busy('btnLogin',true);
+  try{
+    var r=await supabaseClient.auth.signInWithPassword({email:email,password:pass});
+    if(r.error)msg('msgAuth','err',tr(r.error));
+  }catch(x){msg('msgAuth','err',tr(x))}
+  busy('btnLogin',false);
 });
 
-async function checkUser() {
-  if (typeof supabaseClient === 'undefined') {
-    showMessage('Supabase ещё не подключён. Проверьте config.js.');
-    return;
-  }
-
-  const { data } = await supabaseClient.auth.getSession();
-
-  if (data && data.session && data.session.user) {
-    showCabinet(data.session.user.email);
-  } else {
-    showAuthForm();
-  }
-}
-
-document.getElementById('logoutBtn').addEventListener('click', async () => {
-  await supabaseClient.auth.signOut();
-  window.location.replace('account.html');
+$('formRegister').addEventListener('submit',async function(e){
+  e.preventDefault();msg('msgAuth');
+  var name=$('regName').value.trim(),email=$('regEmail').value.trim(),pass=$('regPass').value;
+  if(name.length<2){msg('msgAuth','err','Укажите имя (не короче 2 символов).');return}
+  if(!EMAIL_RE.test(email)){msg('msgAuth','err','Введите корректный email.');return}
+  if(pass.length<8){msg('msgAuth','err','Пароль должен быть не короче 8 символов.');return}
+  busy('btnRegister',true);
+  try{
+    var r=await supabaseClient.auth.signUp({email:email,password:pass,options:{data:{full_name:name},emailRedirectTo:REDIRECT}});
+    if(r.error){msg('msgAuth','err',tr(r.error))}
+    else if(!r.data.session){msg('msgAuth','ok','Подтвердите email по ссылке из письма. После подтверждения вы сможете войти.');$('formRegister').reset()}
+  }catch(x){msg('msgAuth','err',tr(x))}
+  busy('btnRegister',false);
 });
 
-checkUser();
+$('formForgot').addEventListener('submit',async function(e){
+  e.preventDefault();msg('msgForgot');
+  var email=$('forgotEmail').value.trim();
+  if(!EMAIL_RE.test(email)){msg('msgForgot','err','Введите корректный email.');return}
+  busy('btnForgot',true);
+  try{
+    var r=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:REDIRECT});
+    if(r.error)msg('msgForgot','err',tr(r.error));
+    else msg('msgForgot','ok','Если такой email зарегистрирован, мы отправили ссылку для сброса пароля.');
+  }catch(x){msg('msgForgot','err',tr(x))}
+  busy('btnForgot',false);
+});
+
+$('formRecovery').addEventListener('submit',async function(e){
+  e.preventDefault();msg('msgRecovery');
+  var pass=$('newPass').value;
+  if(pass.length<8){msg('msgRecovery','err','Пароль должен быть не короче 8 символов.');return}
+  busy('btnRecovery',true);
+  try{
+    var r=await supabaseClient.auth.updateUser({password:pass});
+    if(r.error){msg('msgRecovery','err',tr(r.error))}
+    else{recoveryMode=false;$('formRecovery').reset();var s=await supabaseClient.auth.getSession();await route(s.data.session)}
+  }catch(x){msg('msgRecovery','err',tr(x))}
+  busy('btnRecovery',false);
+});
+
+$('btnLogout').onclick=async function(){
+  try{await supabaseClient.auth.signOut()}catch(x){}
+  show('viewAuth');setTab(true);
+};
+
+async function route(session){
+  if(recoveryMode){show('viewRecovery');return}
+  if(!session){show('viewAuth');return}
+  show('viewLoading');
+  var r;
+  try{
+    r=await supabaseClient.from('profiles').select('id,email,full_name,role').eq('id',session.user.id).maybeSingle();
+  }catch(x){r={error:x}}
+  show('viewCabinet');
+  $('stubUser').classList.add('hidden');$('stubAdmin').classList.add('hidden');
+  if(r.error||!r.data){
+    $('roleBadge').textContent='';$('hello').textContent='';
+    msg('msgCabinet','err','Не удалось загрузить профиль. Попробуйте позже.');
+    return;
+  }
+  msg('msgCabinet');
+  var p=r.data;
+  $('hello').textContent='Здравствуйте, '+(p.full_name||p.email||'пользователь');
+  if(p.role==='admin'){$('roleBadge').textContent='Администратор';$('stubAdmin').classList.remove('hidden')}
+  else{$('roleBadge').textContent='Пользователь';$('stubUser').classList.remove('hidden')}
+}
+
+supabaseClient.auth.onAuthStateChange(function(event,session){
+  if(event==='PASSWORD_RECOVERY'){recoveryMode=true}
+  setTimeout(function(){route(session)},0);
+});
+
+supabaseClient.auth.getSession().then(function(r){route(r.data.session)}).catch(function(){show('viewAuth');msg('msgAuth','err','Не удалось проверить вход. Обновите страницу.')});
+})();
 </script>
-
-</body>
-</html>
+<script src="cookie-banner.js"></script>
+</body></html>
