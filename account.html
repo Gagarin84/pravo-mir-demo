@@ -65,6 +65,11 @@ select{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;bo
 .wait{background:#eef2ff;color:#312e81;border-radius:10px;padding:10px 12px;margin:10px 0}
 .badge{display:inline-block;background:#e0e7ff;color:#312e81;border-radius:999px;padding:2px 10px;font-size:13px;margin-left:6px}
 .note{border-left:3px solid #6366f1;padding:6px 10px;margin:8px 0;background:#f8fafc}
+
+.ask{background:#fffbeb;color:#92400e;border-radius:10px;padding:10px 12px;margin:10px 0}
+.app{border-left:3px solid #6366f1;background:#f8fafc;padding:8px 12px;margin:8px 0;border-radius:0 8px 8px 0}
+.app b{display:block;font-size:14px}
+.cmsg{margin-top:8px}
 </style></head><body>
 <header class="hero"><div class="c nav"><a class="brand" href="index.html">◌ Conflikt</a><a class="cta" href="apply.html">Подать заявку</a></div><div class="c"><h1>Личный кабинет</h1><p>Вход и регистрация. Здесь вы подаёте претензии и следите за статусом споров.</p></div></header>
 <main class="main"><div class="c">
@@ -119,11 +124,11 @@ select{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;bo
 <label for="dOpp">Email второй стороны</label><input id="dOpp" type="email" maxlength="254" autocomplete="off" required>
 <button class="btn full" id="btnDispute" type="submit">Подать претензию</button>
 </form><div id="msgDispute" class="msg" role="alert"></div></div>
-<div class="sec2"><h3>Мои споры</h3><div id="disputeList"></div></div>
+<div class="sec2"><h3>Мои споры</h3><div class="tabs"><button type="button" class="tab on" id="tabAct">Активные</button><button type="button" class="tab" id="tabArch">Архив</button></div><div id="disputeList"></div></div>
 </div>
 <div id="stubAdmin" class="hidden"><div class="sec2"><h3>Споры</h3>
 <label for="admFilter">Показать</label>
-<select id="admFilter"><option value="">Все</option><option value="new">Подана (ждёт проверки)</option><option value="review">Проверка</option><option value="negotiation">Переговоры</option><option value="resolved">Урегулировано</option><option value="closed">Закрыто</option><option value="rejected">Отклонена</option></select>
+<select id="admFilter"><option value="">Все</option><option value="new">Подана (ждёт проверки)</option><option value="review">Проверка</option><option value="negotiation">Переговоры</option><option value="resolved">Урегулировано</option><option value="closed">Закрыто</option><option value="clarify">Нужны уточнения</option><option value="rejected">Отклонена</option></select>
 <div id="msgAdmin" class="msg" role="alert"></div><div id="admList"></div></div></div>
 <div id="msgCabinet" class="msg" role="alert"></div><button type="button" class="btn sec hidden" id="btnRetry">Повторить</button>
 <p class="hint">Материалы сайта носят информационный характер и не заменяют индивидуальную юридическую консультацию.</p>
@@ -237,41 +242,84 @@ var meId=null,meEmail='';
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function fmtDate(s){try{return new Date(s).toLocaleDateString('ru-RU')}catch(x){return ''}}
 function fmtMoney(n){var v=Number(n)||0;return v?v.toLocaleString('ru-RU')+' ₽':'не указана'}
+var ADD={},DISP=[],curTab='act';
+var ACTIVE={new:1,review:1,clarify:1,negotiation:1};
+var CAN_ADD={new:1,review:1,clarify:1,rejected:1};
+async function loadAdditions(){
+  ADD={};
+  try{
+    var r=await supabaseClient.from('dispute_additions').select('dispute_id,number,content,created_at').order('number',{ascending:true});
+    if(!r.error)r.data.forEach(function(x){(ADD[x.dispute_id]=ADD[x.dispute_id]||[]).push(x)});
+  }catch(x){}
+}
+function renderAdds(c,id){
+  (ADD[id]||[]).forEach(function(x){
+    var w=el('div','app');w.appendChild(el('b','','Приложение '+x.number+' · '+fmtDate(x.created_at)));w.appendChild(el('div','dtext',x.content));c.appendChild(w);
+  });
+}
+function cardMsg(n,type,text){n.className='msg cmsg'+(type?' '+type:'');n.textContent=text||''}
 function renderDispute(d){
   var c=el('div','dcard');
   c.appendChild(el('h4','',d.title));
   var mine=d.claimant_id===meId;
   c.appendChild(el('p','dmeta','Подана '+fmtDate(d.created_at)+' · Сумма: '+fmtMoney(d.amount)+' · '+(mine?'Вы заявитель, вторая сторона: '+d.opponent_email:'Вы вторая сторона')));
   c.appendChild(el('p','dtext',d.description));
+  if(mine)renderAdds(c,d.id);
   var ev=EVLAST[d.id];
   if(d.status==='rejected'){
-    c.appendChild(el('p','rej',mine?'Претензия отклонена администратором.'+(ev?' Комментарий: '+ev:''):'Претензия отклонена администратором. Переписка недоступна.'));
-    if(mine)c.dataset.archive='1';
-    return c;
+    c.appendChild(el('p','rej',mine?'Претензия отклонена администратором.'+(ev?' Комментарий: '+ev:'')+' Добавьте приложение и подайте повторно.':'Претензия отклонена администратором. Переписка недоступна.'));
+  }else if(d.status==='clarify'){
+    c.appendChild(el('p','ask','Администратор запросил уточнения.'+(ev?' '+ev:'')+' Добавьте приложение и отправьте претензию на проверку.'));
+  }else{
+    if(d.status==='review'&&d.approved_at)c.appendChild(el('p','rej',mine?'Претензия возвращена на повторную проверку.'+(ev?' Комментарий: '+ev:''):'Претензия на повторной проверке. Переписка временно недоступна.'));
+    else if(mine&&d.status==='new')c.appendChild(el('p','wait','Претензия ждёт проверки администратора. Второй стороне она будет передана только после проверки.'));
+    else if(mine&&d.status==='review')c.appendChild(el('p','wait','Администратор проверяет претензию.'));
+    else if(mine&&d.approved_at)c.appendChild(el('p','wait','Проверка пройдена. Претензия передана второй стороне.'));
+    c.appendChild(makeTrack(d.status));
   }
-  if(d.status==='review'&&d.approved_at)c.appendChild(el('p','rej',mine?'Претензия возвращена на повторную проверку.'+(ev?' Комментарий: '+ev:''):'Претензия на повторной проверке. Переписка временно недоступна.'));
-  else if(mine&&d.status==='new')c.appendChild(el('p','wait','Претензия ждёт проверки администратора. Второй стороне она будет передана только после проверки.'));
-  else if(mine&&d.status==='review')c.appendChild(el('p','wait','Администратор проверяет претензию.'));
-  else if(mine&&d.approved_at)c.appendChild(el('p','wait','Проверка пройдена. Претензия передана второй стороне.'));
-  var idx=0;STEPS.forEach(function(s,i){if(s[0]===d.status)idx=i});
-  var ul=el('ul','track');
-  STEPS.forEach(function(s,i){ul.appendChild(el('li',i<idx?'done':(i===idx?'now':''),s[1]))});
-  c.appendChild(ul);
+  if(mine&&CAN_ADD[d.status]){
+    var n=(ADD[d.id]||[]).length+1;
+    var ta=el('textarea');ta.maxLength=3000;ta.placeholder='Новая информация или пояснения (не короче 10 символов)';ta.style.minHeight='80px';
+    var out=el('div','msg cmsg');
+    var bw=el('div','btns');
+    bw.appendChild(actBtn('Добавить Приложение '+n,'btn sec',async function(){
+      var t=ta.value.trim();
+      if(t.length<10){cardMsg(out,'err','Напишите не короче 10 символов.');return}
+      var r=await supabaseClient.from('dispute_additions').insert({dispute_id:d.id,author_id:meId,content:t});
+      if(r.error){cardMsg(out,'err','Не удалось добавить приложение.');return}
+      loadDisputes();
+    }));
+    if(d.status==='clarify'||d.status==='rejected'){
+      bw.appendChild(actBtn(d.status==='rejected'?'Подать повторно':'Отправить на проверку','btn',async function(){
+        var r=await supabaseClient.rpc('claimant_resubmit',{p_dispute:d.id});
+        if(r.error){cardMsg(out,'err',(r.error.message||'').indexOf('addition')>-1?'Сначала добавьте хотя бы одно новое приложение.':'Не удалось отправить. Попробуйте позже.');return}
+        loadDisputes();
+      }));
+    }
+    c.appendChild(ta);c.appendChild(bw);c.appendChild(out);
+  }
   return c;
 }
+function drawDisputes(){
+  var box=$('disputeList');box.textContent='';
+  var list=DISP.filter(function(d){return curTab==='act'?ACTIVE[d.status]:!ACTIVE[d.status]});
+  if(!list.length){box.appendChild(el('p','empty',curTab==='act'?'Активных споров нет.':'Архив пуст.'));return}
+  list.forEach(function(d){box.appendChild(renderDispute(d))});
+}
+$('tabAct').onclick=function(){curTab='act';$('tabAct').classList.add('on');$('tabArch').classList.remove('on');drawDisputes()};
+$('tabArch').onclick=function(){curTab='arch';$('tabArch').classList.add('on');$('tabAct').classList.remove('on');drawDisputes()};
 async function loadDisputes(){
   var box=$('disputeList');box.textContent='Загрузка…';
   try{
     var r=await supabaseClient.from('disputes').select('id,claimant_id,opponent_email,title,description,amount,status,created_at,approved_at').order('created_at',{ascending:false});
-    box.textContent='';
-    if(r.error){box.appendChild(el('p','empty','Не удалось загрузить споры. Обновите страницу.'));return}
-    if(!r.data.length){box.appendChild(el('p','empty','У вас пока нет споров.'));return}
+    if(r.error){box.textContent='';box.appendChild(el('p','empty','Не удалось загрузить споры. Обновите страницу.'));return}
     EVLAST={};
     try{
       var er=await supabaseClient.from('dispute_events').select('dispute_id,comment,created_at').not('comment','is',null).order('created_at',{ascending:false});
       if(!er.error)er.data.forEach(function(x){if(!EVLAST[x.dispute_id])EVLAST[x.dispute_id]=x.comment});
     }catch(x){}
-    r.data.forEach(function(d){box.appendChild(renderDispute(d))});
+    await loadAdditions();
+    DISP=r.data;drawDisputes();
   }catch(x){box.textContent='';box.appendChild(el('p','empty','Не удалось загрузить споры.'))}
 }
 $('formDispute').addEventListener('submit',async function(e){
@@ -292,7 +340,7 @@ $('formDispute').addEventListener('submit',async function(e){
   busy('btnDispute',false);
 });
 
-var LABEL={new:'Подана',review:'Проверка',negotiation:'Переговоры',resolved:'Урегулировано',closed:'Закрыто',rejected:'Отклонена'};
+var LABEL={clarify:'Нужны уточнения',new:'Подана',review:'Проверка',negotiation:'Переговоры',resolved:'Урегулировано',closed:'Закрыто',rejected:'Отклонена'};
 function makeTrack(status){
   var idx=0;STEPS.forEach(function(s,i){if(s[0]===status)idx=i});
   var ul=el('ul','track');
@@ -325,8 +373,9 @@ async function loadNotes(id,box){
     r.data.forEach(function(n){var d=el('div','note');d.appendChild(el('div','dmeta',fmtDate(n.created_at)));d.appendChild(el('div','dtext',n.note));box.appendChild(d)});
   }catch(x){box.textContent='Не удалось загрузить заметки.'}
 }
-var FWD={new:[['review','Взять на проверку']],review:[['negotiation','Одобрить и передать второй стороне']],negotiation:[['resolved','Урегулировано'],['closed','Закрыть']],resolved:[['closed','Закрыть']]};
-var REJ={new:1,review:1,negotiation:1};
+var FWD={clarify:[['review','Принять и взять на проверку']],new:[['review','Взять на проверку']],review:[['negotiation','Одобрить и передать второй стороне']],negotiation:[['resolved','Урегулировано'],['closed','Закрыть']],resolved:[['closed','Закрыть']]};
+var REJ={new:1,review:1,negotiation:1,clarify:1};
+var ASK={new:1,review:1};
 var BACK={negotiation:[['review','Вернуть на проверку']],resolved:[['negotiation','Вернуть в переговоры']],closed:[['negotiation','Открыть заново: переговоры'],['review','Открыть заново: проверка']],rejected:[['review','Вернуть на рассмотрение']]};
 async function loadEvents(id,box){
   box.textContent='Загрузка…';
@@ -345,7 +394,9 @@ function renderAdmin(d){
   var cl=d.claimant||{};
   c.appendChild(el('p','dmeta','Заявитель: '+(cl.full_name||'без имени')+' ('+(cl.email||'—')+') · Вторая сторона: '+d.opponent_email+' · '+fmtDate(d.created_at)+' · Сумма: '+fmtMoney(d.amount)));
   c.appendChild(el('p','dtext',d.description));
+  renderAdds(c,d.id);
   if(d.status==='rejected')c.appendChild(el('p','rej','Претензия отклонена.'));
+  else if(d.status==='clarify')c.appendChild(el('p','ask','Запрошены уточнения. Ждём приложение от заявителя.'));
   else{if(d.approved_at&&d.status==='review')c.appendChild(el('p','rej','Одобрение приостановлено: вторая сторона видит спор с пометкой о повторной проверке.'));c.appendChild(makeTrack(d.status))}
   var btns=el('div','btns');c.appendChild(btns);
   var box=el('div','hidden');
@@ -364,6 +415,7 @@ function renderAdmin(d){
       setStatus(d.id,f[0],null);
     }));
   });
+  if(ASK[d.status])btns.appendChild(actBtn('Запросить уточнения','btn sec',function(){ask('clarify','Запросить уточнения')}));
   if(REJ[d.status])btns.appendChild(actBtn('Отклонить','btn sec',function(){ask('rejected','Отклонить претензию')}));
   (BACK[d.status]||[]).forEach(function(f){btns.appendChild(actBtn(f[1],'btn sec',function(){ask(f[0],f[1])}))});
   c.appendChild(box);
@@ -381,6 +433,8 @@ async function loadAdmin(){
     var r=await q;box.textContent='';
     if(r.error){box.appendChild(el('p','empty','Не удалось загрузить споры.'));return}
     if(!r.data.length){box.appendChild(el('p','empty','Споров нет.'));return}
+    await loadAdditions();
+    box.textContent='';
     r.data.forEach(function(d){box.appendChild(renderAdmin(d))});
   }catch(x){box.textContent='';box.appendChild(el('p','empty','Не удалось загрузить споры.'))}
 }
