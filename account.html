@@ -231,6 +231,7 @@ $('btnLogout').onclick=async function(){
 };
 
 
+var EVLAST={};
 var STEPS=[['new','Подана'],['review','Проверка'],['negotiation','Переговоры'],['resolved','Урегулировано'],['closed','Закрыто']];
 var meId=null,meEmail='';
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
@@ -242,9 +243,16 @@ function renderDispute(d){
   var mine=d.claimant_id===meId;
   c.appendChild(el('p','dmeta','Подана '+fmtDate(d.created_at)+' · Сумма: '+fmtMoney(d.amount)+' · '+(mine?'Вы заявитель, вторая сторона: '+d.opponent_email:'Вы вторая сторона')));
   c.appendChild(el('p','dtext',d.description));
-  if(d.status==='rejected'){c.appendChild(el('p','rej','Претензия отклонена администратором.'+(d.rejection_reason?' Причина: '+d.rejection_reason:'')));return c}
-  if(mine&&!d.approved_at)c.appendChild(el('p','wait','Претензия проверяется администратором. Второй стороне она будет передана только после проверки.'));
-  if(mine&&d.approved_at)c.appendChild(el('p','wait','Проверка пройдена. Претензия передана второй стороне.'));
+  var ev=EVLAST[d.id];
+  if(d.status==='rejected'){
+    c.appendChild(el('p','rej',mine?'Претензия отклонена администратором.'+(ev?' Комментарий: '+ev:''):'Претензия отклонена администратором. Переписка недоступна.'));
+    if(mine)c.dataset.archive='1';
+    return c;
+  }
+  if(d.status==='review'&&d.approved_at)c.appendChild(el('p','rej',mine?'Претензия возвращена на повторную проверку.'+(ev?' Комментарий: '+ev:''):'Претензия на повторной проверке. Переписка временно недоступна.'));
+  else if(mine&&d.status==='new')c.appendChild(el('p','wait','Претензия ждёт проверки администратора. Второй стороне она будет передана только после проверки.'));
+  else if(mine&&d.status==='review')c.appendChild(el('p','wait','Администратор проверяет претензию.'));
+  else if(mine&&d.approved_at)c.appendChild(el('p','wait','Проверка пройдена. Претензия передана второй стороне.'));
   var idx=0;STEPS.forEach(function(s,i){if(s[0]===d.status)idx=i});
   var ul=el('ul','track');
   STEPS.forEach(function(s,i){ul.appendChild(el('li',i<idx?'done':(i===idx?'now':''),s[1]))});
@@ -254,10 +262,15 @@ function renderDispute(d){
 async function loadDisputes(){
   var box=$('disputeList');box.textContent='Загрузка…';
   try{
-    var r=await supabaseClient.from('disputes').select('id,claimant_id,opponent_email,title,description,amount,status,created_at,approved_at,rejection_reason').order('created_at',{ascending:false});
+    var r=await supabaseClient.from('disputes').select('id,claimant_id,opponent_email,title,description,amount,status,created_at,approved_at').order('created_at',{ascending:false});
     box.textContent='';
     if(r.error){box.appendChild(el('p','empty','Не удалось загрузить споры. Обновите страницу.'));return}
     if(!r.data.length){box.appendChild(el('p','empty','У вас пока нет споров.'));return}
+    EVLAST={};
+    try{
+      var er=await supabaseClient.from('dispute_events').select('dispute_id,comment,created_at').not('comment','is',null).order('created_at',{ascending:false});
+      if(!er.error)er.data.forEach(function(x){if(!EVLAST[x.dispute_id])EVLAST[x.dispute_id]=x.comment});
+    }catch(x){}
     r.data.forEach(function(d){box.appendChild(renderDispute(d))});
   }catch(x){box.textContent='';box.appendChild(el('p','empty','Не удалось загрузить споры.'))}
 }
@@ -286,11 +299,11 @@ function makeTrack(status){
   STEPS.forEach(function(s,i){ul.appendChild(el('li',i<idx?'done':(i===idx?'now':''),s[1]))});
   return ul;
 }
-async function setStatus(id,patch){
+async function setStatus(id,to,comment){
   try{
-    var r=await supabaseClient.from('disputes').update(patch).eq('id',id).select('id');
-    if(r.error||!r.data||!r.data.length){msg('msgAdmin','err','Не удалось изменить спор. Обновите страницу.');return}
-    msg('msgAdmin','ok','Готово.');loadAdmin();
+    var r=await supabaseClient.rpc('admin_set_status',{p_dispute:id,p_status:to,p_comment:comment||null});
+    if(r.error){msg('msgAdmin','err','Не удалось изменить решение: '+(r.error.message||'ошибка'));return}
+    msg('msgAdmin','ok','Решение сохранено и записано в историю.');loadAdmin();
   }catch(x){msg('msgAdmin','err','Нет соединения с сервером.')}
 }
 function actBtn(text,cls,fn){var b=el('button',cls,text);b.type='button';b.onclick=fn;return b}
@@ -312,53 +325,58 @@ async function loadNotes(id,box){
     r.data.forEach(function(n){var d=el('div','note');d.appendChild(el('div','dmeta',fmtDate(n.created_at)));d.appendChild(el('div','dtext',n.note));box.appendChild(d)});
   }catch(x){box.textContent='Не удалось загрузить заметки.'}
 }
+var FWD={new:[['review','Взять на проверку']],review:[['negotiation','Одобрить и передать второй стороне']],negotiation:[['resolved','Урегулировано'],['closed','Закрыть']],resolved:[['closed','Закрыть']]};
+var REJ={new:1,review:1,negotiation:1};
+var BACK={negotiation:[['review','Вернуть на проверку']],resolved:[['negotiation','Вернуть в переговоры']],closed:[['negotiation','Открыть заново: переговоры'],['review','Открыть заново: проверка']],rejected:[['review','Вернуть на рассмотрение']]};
+async function loadEvents(id,box){
+  box.textContent='Загрузка…';
+  try{
+    var r=await supabaseClient.from('dispute_events').select('from_status,to_status,comment,created_at').eq('dispute_id',id).order('created_at',{ascending:false});
+    box.textContent='';
+    if(r.error||!r.data.length){box.appendChild(el('p','empty',r.error?'Не удалось загрузить историю.':'Решений пока не было.'));return}
+    r.data.forEach(function(n){var d=el('div','note');d.appendChild(el('div','dmeta',fmtDate(n.created_at)+': '+(LABEL[n.from_status]||n.from_status)+' → '+(LABEL[n.to_status]||n.to_status)));if(n.comment)d.appendChild(el('div','dtext',n.comment));box.appendChild(d)});
+  }catch(x){box.textContent='Не удалось загрузить историю.'}
+}
 function renderAdmin(d){
   var c=el('div','dcard');
-  var h4=el('h4','',d.title);h4.appendChild(el('span','badge',LABEL[d.status]||d.status));c.appendChild(h4);
+  var h4=el('h4','',d.title);h4.appendChild(el('span','badge',LABEL[d.status]||d.status));
+  if(d.approved_at&&d.status==='review')h4.appendChild(el('span','badge','повторная проверка'));
+  c.appendChild(h4);
   var cl=d.claimant||{};
   c.appendChild(el('p','dmeta','Заявитель: '+(cl.full_name||'без имени')+' ('+(cl.email||'—')+') · Вторая сторона: '+d.opponent_email+' · '+fmtDate(d.created_at)+' · Сумма: '+fmtMoney(d.amount)));
   c.appendChild(el('p','dtext',d.description));
-  if(d.status==='rejected'){c.appendChild(el('p','rej','Отклонена.'+(d.rejection_reason?' Причина: '+d.rejection_reason:'')))}
-  else c.appendChild(makeTrack(d.status));
+  if(d.status==='rejected')c.appendChild(el('p','rej','Претензия отклонена.'));
+  else{if(d.approved_at&&d.status==='review')c.appendChild(el('p','rej','Одобрение приостановлено: вторая сторона видит спор с пометкой о повторной проверке.'));c.appendChild(makeTrack(d.status))}
   var btns=el('div','btns');c.appendChild(btns);
-  var rejBox=el('div','hidden');
-  var rt=el('textarea');rt.maxLength=500;rt.placeholder='Причина отклонения (её увидит заявитель)';rt.style.minHeight='70px';
-  rejBox.appendChild(rt);
-  var rb=el('div','btns');
-  rb.appendChild(actBtn('Подтвердить отклонение','btn sec',function(){
-    var t=rt.value.trim();if(t.length<5){msg('msgAdmin','err','Укажите причину отклонения.');return}
-    setStatus(d.id,{status:'rejected',rejection_reason:t});
-  }));
-  rejBox.appendChild(rb);
-  var rejBtn=actBtn('Отклонить','btn sec',function(){rejBox.classList.toggle('hidden')});
-  if(d.status==='new'){
-    btns.appendChild(actBtn('Взять на проверку','btn',function(){setStatus(d.id,{status:'review'})}));
-    btns.appendChild(rejBtn);
-  }else if(d.status==='review'){
-    btns.appendChild(actBtn('Одобрить и передать второй стороне','btn',function(){
-      if(!window.confirm('Передать претензию второй стороне? Она увидит спор после регистрации с email '+d.opponent_email+'.'))return;
-      setStatus(d.id,{status:'negotiation',approved_at:new Date().toISOString(),approved_by:meId,rejection_reason:null});
-    }));
-    btns.appendChild(rejBtn);
-  }else if(d.status==='negotiation'){
-    btns.appendChild(actBtn('Урегулировано','btn',function(){setStatus(d.id,{status:'resolved'})}));
-    btns.appendChild(actBtn('Закрыть','btn sec',function(){setStatus(d.id,{status:'closed'})}));
-  }else if(d.status==='resolved'){
-    btns.appendChild(actBtn('Закрыть','btn sec',function(){setStatus(d.id,{status:'closed'})}));
-  }
-  c.appendChild(rejBox);
-  var nb=el('div');nb.className='hidden';
-  var nbtn=actBtn('Заметки админа','btn sec',function(){
-    var hid=nb.classList.contains('hidden');nb.classList.toggle('hidden');
-    if(hid)loadNotes(d.id,nb);
+  var box=el('div','hidden');
+  var lab=el('label','','');var ta=el('textarea');ta.maxLength=500;ta.style.minHeight='70px';
+  var pending=null;
+  var ok=actBtn('Подтвердить','btn',function(){
+    var t=ta.value.trim();if(t.length<5){msg('msgAdmin','err','Напишите комментарий (не короче 5 символов). Его увидит заявитель.');return}
+    setStatus(d.id,pending,t);
   });
-  btns.appendChild(nbtn);c.appendChild(nb);
+  var okw=el('div','btns');okw.appendChild(ok);
+  box.appendChild(lab);box.appendChild(ta);box.appendChild(okw);
+  function ask(to,text){pending=to;lab.textContent=text+'. Комментарий для заявителя и журнала:';ta.value='';box.classList.remove('hidden');ta.focus()}
+  (FWD[d.status]||[]).forEach(function(f){
+    btns.appendChild(actBtn(f[1],'btn',function(){
+      if(f[0]==='negotiation'&&!window.confirm('Передать претензию второй стороне? Она увидит спор после регистрации с email '+d.opponent_email+'.'))return;
+      setStatus(d.id,f[0],null);
+    }));
+  });
+  if(REJ[d.status])btns.appendChild(actBtn('Отклонить','btn sec',function(){ask('rejected','Отклонить претензию')}));
+  (BACK[d.status]||[]).forEach(function(f){btns.appendChild(actBtn(f[1],'btn sec',function(){ask(f[0],f[1])}))});
+  c.appendChild(box);
+  var nb=el('div','hidden'),eb=el('div','hidden');
+  btns.appendChild(actBtn('История решений','btn sec',function(){var hid=eb.classList.contains('hidden');eb.classList.toggle('hidden');if(hid)loadEvents(d.id,eb)}));
+  btns.appendChild(actBtn('Заметки админа','btn sec',function(){var hid=nb.classList.contains('hidden');nb.classList.toggle('hidden');if(hid)loadNotes(d.id,nb)}));
+  c.appendChild(eb);c.appendChild(nb);
   return c;
 }
 async function loadAdmin(){
   var box=$('admList');box.textContent='Загрузка…';
   try{
-    var q=supabaseClient.from('disputes').select('id,claimant_id,opponent_email,title,description,amount,status,created_at,approved_at,rejection_reason,claimant:profiles!claimant_id(full_name,email)').order('created_at',{ascending:false});
+    var q=supabaseClient.from('disputes').select('id,claimant_id,opponent_email,title,description,amount,status,created_at,approved_at,claimant:profiles!claimant_id(full_name,email)').order('created_at',{ascending:false});
     var f=$('admFilter').value;if(f)q=q.eq('status',f);
     var r=await q;box.textContent='';
     if(r.error){box.appendChild(el('p','empty','Не удалось загрузить споры.'));return}
