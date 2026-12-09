@@ -94,7 +94,7 @@ input:focus{outline:2px solid #6366f1;border-color:#6366f1}
 <div class="top"><div><span class="role" id="roleBadge"></span><h2 id="hello" style="margin-top:8px"></h2></div><button type="button" class="btn sec" id="btnLogout" style="margin-top:0">Выйти</button></div>
 <div id="stubUser" class="stub hidden"><b>Кабинет пользователя.</b> Скоро здесь появятся ваши споры.</div>
 <div id="stubAdmin" class="stub hidden"><b>Панель администратора.</b> Скоро здесь появится список споров.</div>
-<div id="msgCabinet" class="msg" role="alert"></div>
+<div id="msgCabinet" class="msg" role="alert"></div><button type="button" class="btn sec hidden" id="btnRetry">Повторить</button>
 <p class="hint">Материалы сайта носят информационный характер и не заменяют индивидуальную юридическую консультацию.</p>
 </section>
 
@@ -199,30 +199,47 @@ $('btnLogout').onclick=async function(){
   show('viewAuth');setTab(true);
 };
 
+var loadedId=null,routeSeq=0,lastSession=null;
+async function fetchProfile(uid){
+  for(var i=0;i<3;i++){
+    try{
+      var r=await supabaseClient.from('profiles').select('id,email,full_name,role').eq('id',uid).maybeSingle();
+      if(!r.error&&r.data)return r.data;
+    }catch(x){}
+    await new Promise(function(ok){setTimeout(ok,700)});
+  }
+  return null;
+}
 async function route(session){
+  var seq=++routeSeq;
+  lastSession=session;
   if(recoveryMode){show('viewRecovery');return}
-  if(!session){show('viewAuth');return}
+  if(!session){loadedId=null;show('viewAuth');return}
   show('viewLoading');
-  var r;
-  try{
-    r=await supabaseClient.from('profiles').select('id,email,full_name,role').eq('id',session.user.id).maybeSingle();
-  }catch(x){r={error:x}}
+  var p=await fetchProfile(session.user.id);
+  if(seq!==routeSeq)return;
   show('viewCabinet');
   $('stubUser').classList.add('hidden');$('stubAdmin').classList.add('hidden');
-  if(r.error||!r.data){
+  $('btnRetry').classList.add('hidden');
+  if(!p){
+    loadedId=null;
     $('roleBadge').textContent='';$('hello').textContent='';
-    msg('msgCabinet','err','Не удалось загрузить профиль. Попробуйте позже.');
+    msg('msgCabinet','err','Не удалось загрузить профиль. Нажмите «Повторить» или выйдите и войдите снова.');
+    $('btnRetry').classList.remove('hidden');
     return;
   }
+  loadedId=session.user.id;
   msg('msgCabinet');
-  var p=r.data;
   $('hello').textContent='Здравствуйте, '+(p.full_name||p.email||'пользователь');
   if(p.role==='admin'){$('roleBadge').textContent='Администратор';$('stubAdmin').classList.remove('hidden')}
   else{$('roleBadge').textContent='Пользователь';$('stubUser').classList.remove('hidden')}
 }
+$('btnRetry').onclick=function(){route(lastSession)};
 
 supabaseClient.auth.onAuthStateChange(function(event,session){
   if(event==='PASSWORD_RECOVERY'){recoveryMode=true}
+  if(event==='TOKEN_REFRESHED'){lastSession=session;return}
+  if(event==='SIGNED_IN'&&session&&session.user.id===loadedId&&!recoveryMode){lastSession=session;return}
   setTimeout(function(){route(session)},0);
 });
 
