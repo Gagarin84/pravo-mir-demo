@@ -245,16 +245,48 @@ function fmtMoney(n){var v=Number(n)||0;return v?v.toLocaleString('ru-RU')+' ₽
 var ADD={},DISP=[],curTab='act';
 var ACTIVE={new:1,review:1,clarify:1,negotiation:1};
 var CAN_ADD={new:1,review:1,clarify:1,rejected:1};
-async function loadAdditions(){
-  ADD={};
+var FILES={};
+var MIME={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
+var MAX_FILES=5,MAX_SIZE=5*1024*1024;
+function extOf(n){var m=/\.([A-Za-z0-9]+)$/.exec(n||'');return m?m[1].toLowerCase():''}
+function fmtSize(b){return b>=1048576?(b/1048576).toFixed(1)+' МБ':Math.max(1,Math.round(b/1024))+' КБ'}
+function checkFiles(files){
+  if(files.length>MAX_FILES)return 'Можно прикрепить не больше '+MAX_FILES+' файлов к одному приложению.';
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    if(!MIME[extOf(f.name)])return 'Файл «'+f.name+'»: допустимы PDF, JPG, PNG и DOCX.';
+    if(f.size<=0)return 'Файл «'+f.name+'» пустой.';
+    if(f.size>MAX_SIZE)return 'Файл «'+f.name+'» больше 5 МБ.';
+  }
+  return '';
+}
+async function openFile(path,holder){
   try{
-    var r=await supabaseClient.from('dispute_additions').select('dispute_id,number,content,created_at').order('number',{ascending:true});
+    var r=await supabaseClient.storage.from('dispute-files').createSignedUrl(path,300);
+    if(r.error||!r.data){holder.textContent='Не удалось открыть файл.';return}
+    var w=window.open(r.data.signedUrl,'_blank');
+    if(!w){var a=el('a','link','Открыть файл (ссылка действует 5 минут)');a.href=r.data.signedUrl;a.target='_blank';a.rel='noopener';holder.textContent='';holder.appendChild(a)}
+  }catch(x){holder.textContent='Не удалось открыть файл.'}
+}
+async function loadAdditions(){
+  ADD={};FILES={};
+  try{
+    var r=await supabaseClient.from('dispute_additions').select('id,dispute_id,number,content,created_at').order('number',{ascending:true});
     if(!r.error)r.data.forEach(function(x){(ADD[x.dispute_id]=ADD[x.dispute_id]||[]).push(x)});
+    var f=await supabaseClient.from('dispute_files').select('addition_id,path,original_name,size_bytes').order('created_at',{ascending:true});
+    if(!f.error)f.data.forEach(function(x){(FILES[x.addition_id]=FILES[x.addition_id]||[]).push(x)});
   }catch(x){}
 }
 function renderAdds(c,id){
   (ADD[id]||[]).forEach(function(x){
-    var w=el('div','app');w.appendChild(el('b','','Приложение '+x.number+' · '+fmtDate(x.created_at)));w.appendChild(el('div','dtext',x.content));c.appendChild(w);
+    var w=el('div','app');w.appendChild(el('b','','Приложение '+x.number+' · '+fmtDate(x.created_at)));w.appendChild(el('div','dtext',x.content));
+    var fl=FILES[x.id]||[];
+    if(fl.length){
+      var bx=el('div','btns'),holder=el('div','dmeta');
+      fl.forEach(function(f){bx.appendChild(actBtn('📎 '+f.original_name+' ('+fmtSize(f.size_bytes)+')','btn sec',function(){openFile(f.path,holder)}))});
+      w.appendChild(bx);w.appendChild(holder);
+    }
+    c.appendChild(w);
   });
 }
 function cardMsg(n,type,text){n.className='msg cmsg'+(type?' '+type:'');n.textContent=text||''}
@@ -282,13 +314,29 @@ function renderDispute(d){
     var ta=el('textarea');ta.maxLength=3000;ta.placeholder='Новая информация или пояснения (не короче 10 символов)';ta.style.minHeight='80px';
     var out=el('div','msg cmsg');
     var bw=el('div','btns');
-    bw.appendChild(actBtn('Добавить Приложение '+n,'btn sec',async function(){
+    var inp=el('input');inp.type='file';inp.multiple=true;inp.accept='.pdf,.jpg,.jpeg,.png,.docx';
+    var hint=el('p','dmeta','Файлы (необязательно): PDF, JPG, PNG, DOCX, до '+MAX_FILES+' файлов, каждый до 5 МБ.');
+    var addBtn=actBtn('Добавить Приложение '+n,'btn sec',async function(){
       var t=ta.value.trim();
       if(t.length<10){cardMsg(out,'err','Напишите не короче 10 символов.');return}
-      var r=await supabaseClient.from('dispute_additions').insert({dispute_id:d.id,author_id:meId,content:t});
-      if(r.error){cardMsg(out,'err','Не удалось добавить приложение.');return}
-      loadDisputes();
-    }));
+      var files=Array.prototype.slice.call(inp.files||[]);
+      var bad=checkFiles(files);if(bad){cardMsg(out,'err',bad);return}
+      addBtn.disabled=true;cardMsg(out,'','Сохраняем…');
+      var r=await supabaseClient.from('dispute_additions').insert({dispute_id:d.id,author_id:meId,content:t}).select('id').single();
+      if(r.error||!r.data){addBtn.disabled=false;cardMsg(out,'err','Не удалось добавить приложение.');return}
+      var failed=0;
+      for(var i=0;i<files.length;i++){
+        var f=files[i],ext=extOf(f.name),id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2);
+        var path=d.id+'/'+r.data.id+'/'+id+'.'+ext;
+        var up=await supabaseClient.storage.from('dispute-files').upload(path,f,{contentType:MIME[ext],upsert:false});
+        if(up.error){failed++;continue}
+        var fi=await supabaseClient.from('dispute_files').insert({dispute_id:d.id,addition_id:r.data.id,uploader_id:meId,path:path,original_name:f.name.slice(0,200),size_bytes:f.size,mime:MIME[ext]});
+        if(fi.error)failed++;
+      }
+      await loadDisputes();
+      if(failed)msg('msgDispute','err','Приложение сохранено, но не удалось загрузить файлов: '+failed+'. Добавьте их новым приложением.');
+    });
+    bw.appendChild(addBtn);
     if(d.status==='clarify'||d.status==='rejected'){
       bw.appendChild(actBtn(d.status==='rejected'?'Подать повторно':'Отправить на проверку','btn',async function(){
         var r=await supabaseClient.rpc('claimant_resubmit',{p_dispute:d.id});
@@ -296,7 +344,7 @@ function renderDispute(d){
         loadDisputes();
       }));
     }
-    c.appendChild(ta);c.appendChild(bw);c.appendChild(out);
+    c.appendChild(ta);c.appendChild(inp);c.appendChild(hint);c.appendChild(bw);c.appendChild(out);
   }
   return c;
 }
