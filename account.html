@@ -47,8 +47,18 @@ input:focus{outline:2px solid #6366f1;border-color:#6366f1}
 .foot{background:#0b1020;color:#cbd5e1;padding:32px 0}
 .foot a{margin-right:16px}
 @media(max-width:600px){.c{width:calc(100% - 28px)}.card{padding:22px}}
+
+.sec2{margin-top:22px}.sec2 h3{margin:0 0 10px;font-size:20px}
+textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;min-height:120px;resize:vertical}
+.dcard{border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin:12px 0;background:#fff}
+.dcard h4{margin:0 0 4px;font-size:18px}.dmeta{color:#64748b;font-size:14px;margin:0 0 8px}
+.dtext{white-space:pre-wrap;margin:8px 0}
+.track{display:flex;gap:6px;margin:12px 0 4px;padding:0;list-style:none;flex-wrap:wrap}
+.track li{flex:1;min-width:90px;text-align:center;font-size:13px;padding:8px 4px;border-radius:8px;background:#e2e8f0;color:#64748b}
+.track li.done{background:#c7d2fe;color:#312e81}.track li.now{background:#6366f1;color:#fff;font-weight:700}
+.empty{color:#64748b;padding:8px 0}
 </style></head><body>
-<header class="hero"><div class="c nav"><a class="brand" href="index.html">◌ Conflikt</a><a class="cta" href="apply.html">Подать заявку</a></div><div class="c"><h1>Личный кабинет</h1><p>Вход и регистрация. Здесь будут ваши обращения и переписка по спору.</p></div></header>
+<header class="hero"><div class="c nav"><a class="brand" href="index.html">◌ Conflikt</a><a class="cta" href="apply.html">Подать заявку</a></div><div class="c"><h1>Личный кабинет</h1><p>Вход и регистрация. Здесь вы подаёте претензии и следите за статусом споров.</p></div></header>
 <main class="main"><div class="c">
 
 <section id="viewLoading" class="card"><p>Загрузка…</p></section>
@@ -92,7 +102,17 @@ input:focus{outline:2px solid #6366f1;border-color:#6366f1}
 
 <section id="viewCabinet" class="card wide hidden">
 <div class="top"><div><span class="role" id="roleBadge"></span><h2 id="hello" style="margin-top:8px"></h2></div><button type="button" class="btn sec" id="btnLogout" style="margin-top:0">Выйти</button></div>
-<div id="stubUser" class="stub hidden"><b>Кабинет пользователя.</b> Скоро здесь появятся ваши споры.</div>
+<div id="stubUser" class="hidden">
+<div class="sec2"><h3>Новая претензия</h3>
+<form id="formDispute" novalidate>
+<label for="dTitle">Тема (до 200 символов)</label><input id="dTitle" type="text" maxlength="200" required>
+<label for="dDesc">Суть спора (до 5000 символов)</label><textarea id="dDesc" maxlength="5000" required></textarea>
+<label for="dAmount">Сумма спора, ₽ (если есть)</label><input id="dAmount" type="number" min="0" step="0.01" inputmode="decimal">
+<label for="dOpp">Email второй стороны</label><input id="dOpp" type="email" maxlength="254" autocomplete="off" required>
+<button class="btn full" id="btnDispute" type="submit">Подать претензию</button>
+</form><div id="msgDispute" class="msg" role="alert"></div></div>
+<div class="sec2"><h3>Мои споры</h3><div id="disputeList"></div></div>
+</div>
 <div id="stubAdmin" class="stub hidden"><b>Панель администратора.</b> Скоро здесь появится список споров.</div>
 <div id="msgCabinet" class="msg" role="alert"></div><button type="button" class="btn sec hidden" id="btnRetry">Повторить</button>
 <p class="hint">Материалы сайта носят информационный характер и не заменяют индивидуальную юридическую консультацию.</p>
@@ -199,6 +219,51 @@ $('btnLogout').onclick=async function(){
   show('viewAuth');setTab(true);
 };
 
+
+var STEPS=[['new','Подана'],['review','Проверка'],['negotiation','Переговоры'],['resolved','Урегулировано'],['closed','Закрыто']];
+var meId=null,meEmail='';
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function fmtDate(s){try{return new Date(s).toLocaleDateString('ru-RU')}catch(x){return ''}}
+function fmtMoney(n){var v=Number(n)||0;return v?v.toLocaleString('ru-RU')+' ₽':'не указана'}
+function renderDispute(d){
+  var c=el('div','dcard');
+  c.appendChild(el('h4','',d.title));
+  var mine=d.claimant_id===meId;
+  c.appendChild(el('p','dmeta','Подана '+fmtDate(d.created_at)+' · Сумма: '+fmtMoney(d.amount)+' · '+(mine?'Вы заявитель, вторая сторона: '+d.opponent_email:'Вы вторая сторона')));
+  c.appendChild(el('p','dtext',d.description));
+  var idx=0;STEPS.forEach(function(s,i){if(s[0]===d.status)idx=i});
+  var ul=el('ul','track');
+  STEPS.forEach(function(s,i){ul.appendChild(el('li',i<idx?'done':(i===idx?'now':''),s[1]))});
+  c.appendChild(ul);
+  return c;
+}
+async function loadDisputes(){
+  var box=$('disputeList');box.textContent='Загрузка…';
+  try{
+    var r=await supabaseClient.from('disputes').select('id,claimant_id,opponent_email,title,description,amount,status,created_at').order('created_at',{ascending:false});
+    box.textContent='';
+    if(r.error){box.appendChild(el('p','empty','Не удалось загрузить споры. Обновите страницу.'));return}
+    if(!r.data.length){box.appendChild(el('p','empty','У вас пока нет споров.'));return}
+    r.data.forEach(function(d){box.appendChild(renderDispute(d))});
+  }catch(x){box.textContent='';box.appendChild(el('p','empty','Не удалось загрузить споры.'))}
+}
+$('formDispute').addEventListener('submit',async function(e){
+  e.preventDefault();msg('msgDispute');
+  var title=$('dTitle').value.trim(),desc=$('dDesc').value.trim(),opp=$('dOpp').value.trim().toLowerCase();
+  var raw=$('dAmount').value,amount=raw===''?0:Number(raw);
+  if(title.length<3){msg('msgDispute','err','Укажите тему (не короче 3 символов).');return}
+  if(desc.length<20){msg('msgDispute','err','Опишите суть спора подробнее (не короче 20 символов).');return}
+  if(!isFinite(amount)||amount<0){msg('msgDispute','err','Сумма не может быть отрицательной.');return}
+  if(!EMAIL_RE.test(opp)){msg('msgDispute','err','Введите корректный email второй стороны.');return}
+  if(opp===meEmail.toLowerCase()){msg('msgDispute','err','Email второй стороны должен отличаться от вашего.');return}
+  busy('btnDispute',true);
+  try{
+    var r=await supabaseClient.from('disputes').insert({claimant_id:meId,opponent_email:opp,title:title,description:desc,amount:amount,status:'new'});
+    if(r.error){msg('msgDispute','err','Не удалось подать претензию. Попробуйте позже.')}
+    else{msg('msgDispute','ok','Претензия подана. Статус: «Подана».');$('formDispute').reset();loadDisputes()}
+  }catch(x){msg('msgDispute','err','Нет соединения с сервером.')}
+  busy('btnDispute',false);
+});
 var loadedId=null,routeSeq=0,lastSession=null;
 async function fetchProfile(uid){
   for(var i=0;i<3;i++){
@@ -232,7 +297,7 @@ async function route(session){
   msg('msgCabinet');
   $('hello').textContent='Здравствуйте, '+(p.full_name||p.email||'пользователь');
   if(p.role==='admin'){$('roleBadge').textContent='Администратор';$('stubAdmin').classList.remove('hidden')}
-  else{$('roleBadge').textContent='Пользователь';$('stubUser').classList.remove('hidden')}
+  else{$('roleBadge').textContent='Пользователь';$('stubUser').classList.remove('hidden');meId=session.user.id;meEmail=session.user.email||p.email||'';loadDisputes()}
 }
 $('btnRetry').onclick=function(){route(lastSession)};
 
