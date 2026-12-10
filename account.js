@@ -124,13 +124,37 @@ function checkFiles(files){
   }
   return '';
 }
-async function openFile(path,holder){
+async function openFile(path,holder,name){
+  var ext=extOf(path),w=ext==='docx'?null:window.open('','_blank');
+  holder.textContent='Открываем…';
   try{
-    var r=await supabaseClient.storage.from('dispute-files').createSignedUrl(path,300);
-    if(r.error||!r.data){holder.textContent='Не удалось открыть файл.';return}
-    var w=window.open(r.data.signedUrl,'_blank');
-    if(!w){var a=el('a','link','Открыть файл (ссылка действует 5 минут)');a.href=r.data.signedUrl;a.target='_blank';a.rel='noopener';holder.textContent='';holder.appendChild(a)}
-  }catch(x){holder.textContent='Не удалось открыть файл.'}
+    var r=await supabaseClient.storage.from('dispute-files').download(path);
+    if(r.error||!r.data)throw 0;
+    var u=URL.createObjectURL(new Blob([r.data],{type:MIME[ext]||r.data.type}));
+    holder.textContent='';
+    if(w){w.location=u}
+    else{var a=el('a','link','Скачать '+(name||'файл'));a.href=u;a.download=name||('file.'+ext);holder.appendChild(a);a.click()}
+  }catch(x){if(w)w.close();holder.textContent='Не удалось открыть файл.'}
+}
+function canDel(a){
+  var d=DISP.find(function(x){return x.id===CUR});
+  return IS_ADM||(a.author_id===meId&&!!d&&d.status!=='resolved'&&d.status!=='closed');
+}
+async function delFile(f){
+  if(!window.confirm('Удалить файл «'+f.original_name+'»?'))return;
+  var s=await supabaseClient.storage.from('dispute-files').remove([f.path]);
+  var r=await supabaseClient.from('dispute_files').delete().eq('path',f.path).select('path');
+  if(s.error||r.error||!r.data||!r.data.length){cardMsg(DM,'err','Не удалось удалить файл.');return}
+  FLASH=['ok','Файл удалён.'];loadOne(CUR);
+}
+async function delAdd(a){
+  if(!window.confirm('Удалить приложение '+a.number+' вместе с файлами?'))return;
+  var fl=FILES[a.id]||[];
+  if(fl.length)await supabaseClient.storage.from('dispute-files').remove(fl.map(function(f){return f.path}));
+  var f=await supabaseClient.from('dispute_files').delete().eq('addition_id',a.id);
+  var r=await supabaseClient.from('dispute_additions').delete().eq('id',a.id).select('id');
+  if(f.error||r.error||!r.data||!r.data.length){cardMsg(DM,'err','Не удалось удалить приложение.');return}
+  FLASH=['ok','Приложение удалено.'];loadOne(CUR);
 }
 function authorLabel(a){return a.author_id===meId?'Вы':(ROLE[a.author_role]||'Участник')}
 async function loadData(id){
@@ -229,8 +253,9 @@ function timeline(d,see){
     var r=el('div','tli'+(i.e?' ev':''));
     r.appendChild(el('div','dmeta',fmtDT(i.t)));r.appendChild(el('b','',i.h));
     if(i.a&&IS_ADM)r.appendChild(shareRow(i.a));
+    if(i.a&&canDel(i.a))r.appendChild(actBtn('Удалить приложение','link',function(){delAdd(i.a)}));
     if(i.x)r.appendChild(el('div','dtext',i.x));
-    if(i.f&&i.f.length)i.f.forEach(function(f){r.appendChild(fileRow(f))});
+    if(i.f&&i.f.length)i.f.forEach(function(f){r.appendChild(fileRow(f,i.a,false))});
     ul.appendChild(r);
   });
   return ul;
@@ -244,17 +269,18 @@ function shareRow(a){
   }));
   return r;
 }
-function fileRow(f,a){
+function fileRow(f,a,meta){
   var r=el('div','frow'),h=el('span','dmeta');
-  r.appendChild(actBtn('📎 '+f.original_name+' ('+fmtSize(f.size_bytes)+')','btn sec',function(){openFile(f.path,h)}));
-  if(a)r.appendChild(el('span','dmeta',authorLabel(a)+' · '+fmtDate(a.created_at)));
+  r.appendChild(actBtn('📎 '+f.original_name+' ('+fmtSize(f.size_bytes)+')','btn sec',function(){openFile(f.path,h,f.original_name)}));
+  if(meta&&a)r.appendChild(el('span','dmeta',authorLabel(a)+' · '+fmtDate(a.created_at)));
+  if(a&&canDel(a))r.appendChild(actBtn('Удалить','link',function(){delFile(f)}));
   r.appendChild(h);return r;
 }
 function filesPane(d){
   var all=[];(ADD[d.id]||[]).forEach(function(a){(FILES[a.id]||[]).forEach(function(f){all.push([f,a])})});
   var p=pane('Файлы дела ('+all.length+')');
   if(!all.length)p.appendChild(el('p','empty','Файлов пока нет.'));
-  all.forEach(function(i){p.appendChild(fileRow(i[0],i[1]))});
+  all.forEach(function(i){p.appendChild(fileRow(i[0],i[1],true))});
   return p;
 }
 function hint(d,mine){
