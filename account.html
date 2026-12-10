@@ -46,9 +46,7 @@ input:focus{outline:2px solid #6366f1;border-color:#6366f1}
 .hidden{display:none!important}
 .foot{background:#0b1020;color:#cbd5e1;padding:32px 0}
 .foot a{margin-right:16px}
-@media(max-width:600px){.c{width:calc(100% - 28px)}.card{padding:22px}}
-
-.sec2{margin-top:22px}.sec2 h3{margin:0 0 10px;font-size:20px}
+@media(max-width:600px){.c{width:calc(100% - 28px)}.card{padding:22px}} .sec2{margin-top:22px}.sec2 h3{margin:0 0 10px;font-size:20px}
 textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;min-height:120px;resize:vertical}
 .dcard{border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin:12px 0;background:#fff}
 .dcard h4{margin:0 0 4px;font-size:18px}.dmeta{color:#64748b;font-size:14px;margin:0 0 8px}
@@ -98,9 +96,7 @@ select{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;bo
 <p class="hint">После регистрации мы отправим письмо со ссылкой для подтверждения email.</p>
 </form>
 <div id="msgAuth" class="msg" role="alert"></div>
-</section>
-
-<section id="viewForgot" class="card hidden">
+</section> <section id="viewForgot" class="card hidden">
 <h2>Сброс пароля</h2><p>Укажите email, и мы отправим ссылку для создания нового пароля.</p>
 <form id="formForgot" novalidate>
 <label for="forgotEmail">Email</label><input id="forgotEmail" type="email" autocomplete="email" maxlength="254" required>
@@ -152,9 +148,7 @@ var $=function(id){return document.getElementById(id)};
 var views=['viewLoading','viewAuth','viewForgot','viewRecovery','viewCabinet'];
 var recoveryMode=false;
 var EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-var REDIRECT=location.origin+location.pathname;
-
-function show(id){views.forEach(function(v){$(v).classList.toggle('hidden',v!==id)})}
+var REDIRECT=location.origin+location.pathname; function show(id){views.forEach(function(v){$(v).classList.toggle('hidden',v!==id)})}
 function msg(id,type,text){var e=$(id);e.className='msg'+(type?' '+type:'');e.textContent=text||''}
 function busy(btn,on){$(btn).disabled=on}
 function tr(err){
@@ -221,9 +215,7 @@ $('formForgot').addEventListener('submit',async function(e){
     else msg('msgForgot','ok','Если такой email зарегистрирован, мы отправили ссылку для сброса пароля.');
   }catch(x){msg('msgForgot','err',tr(x))}
   busy('btnForgot',false);
-});
-
-$('formRecovery').addEventListener('submit',async function(e){
+}); $('formRecovery').addEventListener('submit',async function(e){
   e.preventDefault();msg('msgRecovery');
   var pass=$('newPass').value;
   if(pass.length<8){msg('msgRecovery','err','Пароль должен быть не короче 8 символов.');return}
@@ -243,8 +235,7 @@ $('btnLogout').onclick=async function(){
 };
 
 
-var EVLAST={};
-var STEPS=[['new','Подана'],['review','Проверка'],['negotiation','Переговоры'],['resolved','Урегулировано'],['closed','Закрыто']];
+var EVLAST={}; var STEPS=[['new','Подана'],['review','Проверка'],['negotiation','Переговоры'],['resolved','Урегулировано'],['closed','Закрыто']];
 var meId=null,meEmail='';
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function fmtDate(s){try{return new Date(s).toLocaleDateString('ru-RU')}catch(x){return ''}}
@@ -374,8 +365,7 @@ function renderDispute(d){
     var addBtn=actBtn('Добавить Приложение '+n,'btn sec',async function(){
       var t=ta.value.trim();
       if(t.length<10){cardMsg(out,'err','Напишите не короче 10 символов.');return}
-      var files=Array.prototype.slice.call(inp.files||[]);
-      var bad=checkFiles(files);if(bad){cardMsg(out,'err',bad);return}
+      var files=Array.prototype.slice.call(inp.files||[]); var bad=checkFiles(files);if(bad){cardMsg(out,'err',bad);return}
       addBtn.disabled=true;cardMsg(out,'','Сохраняем…');
       var r=await supabaseClient.from('dispute_additions').insert({dispute_id:d.id,author_id:meId,content:t}).select('id').single();
       if(r.error||!r.data){addBtn.disabled=false;cardMsg(out,'err','Не удалось добавить приложение.');return}
@@ -432,8 +422,7 @@ $('formDispute').addEventListener('submit',async function(e){
   var title=$('dTitle').value.trim(),desc=$('dDesc').value.trim(),opp=$('dOpp').value.trim().toLowerCase();
   var raw=$('dAmount').value,amount=raw===''?0:Number(raw);
   if(title.length<3){msg('msgDispute','err','Укажите тему (не короче 3 символов).');return}
-  if(desc.length<20){msg('msgDispute','err','Опишите суть спора подробнее (не короче 20 символов).');return}
-  if(!isFinite(amount)||amount<0){msg('msgDispute','err','Сумма не может быть отрицательной.');return}
+  if(desc.length<20){msg('msgDispute','err','Опишите суть спора подробнее (не короче 20 символов).');return} if(!isFinite(amount)||amount<0){msg('msgDispute','err','Сумма не может быть отрицательной.');return}
   if(!EMAIL_RE.test(opp)){msg('msgDispute','err','Введите корректный email второй стороны.');return}
   if(opp===meEmail.toLowerCase()){msg('msgDispute','err','Email второй стороны должен отличаться от вашего.');return}
   busy('btnDispute',true);
@@ -488,11 +477,9 @@ async function loadEvents(id,box){
     var r=await supabaseClient.from('dispute_events').select('from_status,to_status,comment,created_at').eq('dispute_id',id).order('created_at',{ascending:false});
     box.textContent='';
     if(r.error||!r.data.length){box.appendChild(el('p','empty',r.error?'Не удалось загрузить историю.':'Решений пока не было.'));return}
-    r.data.forEach(function(n){var d=el('div','note');d.appendChild(el('div','dmeta',fmtDate(n.created_at)+': '+(LABEL[n.from_status]||n.from_status)+' → '+(LABEL[n.to_status]||n.to_status)));if(n.comment)d.appendChild(el('div','dtext',n.comment));box.appendChild(d)});
-  }catch(x){box.textContent='Не удалось загрузить историю.'}
+    r.data.forEach(function(n){var d=el('div','note');d.appendChild(el('div','dmeta',fmtDate(n.created_at)+': '+(LABEL[n.from_status]||n.from_status)+' → '+(LABEL[n.to_status]||n.to_status)));if(n.comment)d.appendChild(el('div','dtext',n.comment));box.appendChild(d)}); }catch(x){box.textContent='Не удалось загрузить историю.'}
 }
-function renderAdmin(d){
-  var c=el('div','dcard');
+function renderAdmin(d){var c=el('div','dcard');
   var h4=el('h4','',d.title);h4.appendChild(el('span','badge',LABEL[d.status]||d.status));
   if(d.approved_at&&d.status==='review')h4.appendChild(el('span','badge','повторная проверка'));
   c.appendChild(h4);
@@ -528,6 +515,7 @@ function renderAdmin(d){
   btns.appendChild(actBtn('История решений','btn sec',function(){var hid=eb.classList.contains('hidden');eb.classList.toggle('hidden');if(hid)loadEvents(d.id,eb)}));
   btns.appendChild(actBtn('Заметки админа','btn sec',function(){var hid=nb.classList.contains('hidden');nb.classList.toggle('hidden');if(hid)loadNotes(d.id,nb)}));
   c.appendChild(eb);c.appendChild(nb);
+  if(d.approved_at){btns.appendChild(actBtn('Отправить приглашение повторно','btn sec',async function(){if(!window.confirm('Отправить приглашение повторно на '+d.opponent_email+'?'))return;var r=await supabaseClient.rpc('admin_resend_invite',{p_dispute:d.id});if(r.error){msg('msgAdmin','err','Не удалось отправить приглашение: '+(r.error.message||'ошибка'));return}msg('msgAdmin','ok','Приглашение отправлено на '+d.opponent_email+'.')}))}
   if(d.approved_at){var ch=buildChat(d,true);btns.appendChild(ch.btn);c.appendChild(ch.wrap)}
   return c;
 }
@@ -558,8 +546,7 @@ async function fetchProfile(uid){
   return null;
 }
 async function route(session){
-  var seq=++routeSeq;
-  lastSession=session;
+  var seq=++routeSeq; lastSession=session;
   if(recoveryMode){show('viewRecovery');return}
   if(!session){loadedId=null;show('viewAuth');return}
   show('viewLoading');
