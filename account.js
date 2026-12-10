@@ -137,7 +137,7 @@ async function loadData(id){
   try{
     var sel='id,dispute_id,number,content,created_at,author_id',T=supabaseClient.from('dispute_additions');
     var a=await Promise.all([
-      T.select(sel+',author_role').eq('dispute_id',id).order('number',{ascending:true}),
+      T.select(sel+',author_role,visible_to_opponent').eq('dispute_id',id).order('number',{ascending:true}),
       supabaseClient.from('dispute_files').select('addition_id,path,original_name,size_bytes').eq('dispute_id',id).order('created_at',{ascending:true}),
       supabaseClient.from('dispute_events').select('from_status,to_status,comment,created_at').eq('dispute_id',id)
     ]);
@@ -148,8 +148,8 @@ async function loadData(id){
     EV[id]=a[2].error?[]:a[2].data;
   }catch(x){ADD[id]=ADD[id]||[];EV[id]=EV[id]||[]}
 }
-async function addMaterial(did,role,text,files){
-  var r=await supabaseClient.from('dispute_additions').insert({dispute_id:did,author_id:meId,author_role:role,content:text}).select('id').single();
+async function addMaterial(did,role,text,files,shared){
+  var r=await supabaseClient.from('dispute_additions').insert({dispute_id:did,author_id:meId,author_role:role,visible_to_opponent:role==='opponent'||!!shared,content:text}).select('id').single();
   if(r.error||!r.data)return -1;
   var failed=0;
   for(var i=0;i<files.length;i++){
@@ -221,18 +221,28 @@ function buildChat(d){
 
 function timeline(d,see){
   var it=[{t:d.created_at,h:'Претензия подана'}];
-  (ADD[d.id]||[]).forEach(function(x){it.push({t:x.created_at,h:'Приложение '+x.number+' · '+authorLabel(x),x:x.content,f:FILES[x.id]})});
+  (ADD[d.id]||[]).forEach(function(x){it.push({t:x.created_at,h:'Приложение '+x.number+' · '+authorLabel(x),x:x.content,f:FILES[x.id],a:x})});
   (EV[d.id]||[]).forEach(function(n){it.push({t:n.created_at,h:(LABEL[n.from_status]||n.from_status)+' → '+(LABEL[n.to_status]||n.to_status),x:see?n.comment:'',e:1})});
   it.sort(function(a,b){return new Date(a.t)-new Date(b.t)});
   var ul=el('div','tl');
   it.forEach(function(i){
     var r=el('div','tli'+(i.e?' ev':''));
     r.appendChild(el('div','dmeta',fmtDT(i.t)));r.appendChild(el('b','',i.h));
+    if(i.a&&IS_ADM)r.appendChild(shareRow(i.a));
     if(i.x)r.appendChild(el('div','dtext',i.x));
     if(i.f&&i.f.length)i.f.forEach(function(f){r.appendChild(fileRow(f))});
     ul.appendChild(r);
   });
   return ul;
+}
+function shareRow(a){
+  var r=el('div','dmeta',a.visible_to_opponent?'👁 Видно второй стороне · ':'🔒 Только админ и заявитель · ');
+  r.appendChild(actBtn(a.visible_to_opponent?'Скрыть':'Показать второй стороне','link',async function(){
+    var u=await supabaseClient.from('dispute_additions').update({visible_to_opponent:!a.visible_to_opponent}).eq('id',a.id).select('id');
+    if(u.error||!u.data||!u.data.length){cardMsg(DM,'err','Не удалось изменить доступ.');return}
+    loadOne(CUR);
+  }));
+  return r;
 }
 function fileRow(f,a){
   var r=el('div','frow'),h=el('span','dmeta');
@@ -318,12 +328,16 @@ function attachActs(d,p,mine){
   var ta=el('textarea');ta.maxLength=3000;ta.placeholder='Пояснение к материалам (необязательно, если прикладываете файлы)';ta.style.minHeight='80px';
   var inp=el('input');inp.type='file';inp.multiple=true;inp.accept='.pdf,.jpg,.jpeg,.png,.docx';
   var hintEl=el('p','dmeta','Файлы: PDF, JPG, PNG, DOCX, до '+MAX_FILES+' файлов, каждый до 5 МБ.');
-  var addBtn=actBtn('Прикрепить к делу','btn sec',async function(){
+  var sel=el('p','dmeta','Файлы не выбраны.');
+  inp.onchange=function(){var f=Array.prototype.slice.call(inp.files||[]);sel.textContent=f.length?'Выбрано: '+f.map(function(x){return x.name+' ('+fmtSize(x.size)+')'}).join(', ')+'. Нажмите «Прикрепить к делу».':'Файлы не выбраны.'};
+  var shr=null,lb=null;
+  if(IS_ADM){lb=el('label');shr=el('input');shr.type='checkbox';shr.style.width='auto';lb.appendChild(shr);lb.appendChild(document.createTextNode(' Показывать второй стороне'))}
+  var addBtn=actBtn('Прикрепить к делу','btn',async function(){
     var t=ta.value.trim(),files=Array.prototype.slice.call(inp.files||[]),bad=checkFiles(files);
     if(bad){cardMsg(out,'err',bad);return}
     if(!files.length&&t.length<10){cardMsg(out,'err','Напишите не короче 10 символов или выберите файл.');return}
     addBtn.disabled=true;cardMsg(out,'','Сохраняем…');
-    var failed=await addMaterial(d.id,role,t.length>=10?t:'Прикреплены файлы ('+files.length+')',files);
+    var failed=await addMaterial(d.id,role,t.length>=10?t:'Прикреплены файлы ('+files.length+')',files,shr&&shr.checked);
     if(failed<0){addBtn.disabled=false;cardMsg(out,'err','Не удалось добавить материалы.');return}
     FLASH=failed?['err','Сохранено, но не удалось загрузить файлов: '+failed+'. Добавьте их ещё раз.']:['ok','Материалы добавлены к делу.'];
     loadOne(CUR);
@@ -336,7 +350,7 @@ function attachActs(d,p,mine){
       FLASH=['ok','Претензия отправлена на проверку.'];loadOne(CUR);
     }));
   }
-  [ta,inp,hintEl,bw,out].forEach(function(e){p.appendChild(e)});
+  [ta,inp,sel,hintEl,lb,bw,out].filter(Boolean).forEach(function(e){p.appendChild(e)});
 }
 function renderDetail(){
   var d=DISP.find(function(x){return x.id===CUR}),root=$('detail');root.classList.remove('hidden');

@@ -9,7 +9,7 @@
 <meta property="og:site_name" content="Conflikt">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Личный кабинет | Conflikt">
-<meta name="twitter:description" content="Вход и личный кабинет Conflikt: статус обращения, документы и переписка по досудебному урегулированию спора."><link rel="stylesheet" href="account.css?v=2"></head><body>
+<meta name="twitter:description" content="Вход и личный кабинет Conflikt: статус обращения, документы и переписка по досудебному урегулированию спора."><link rel="stylesheet" href="account.css?v=3"></head><body>
 <header class="hero"><div class="c nav"><a class="brand" href="index.html">◌ Conflikt</a><a class="cta" href="apply.html">Подать заявку</a></div><div class="c"><h1>Личный кабинет</h1><p>Вход и регистрация. Здесь вы подаёте претензии и следите за статусом споров.</p></div></header>
 <main class="main"><div class="c">
 
@@ -59,7 +59,7 @@
 <label for="dDesc">Суть спора (до 5000 символов)</label><textarea id="dDesc" maxlength="5000" required></textarea>
 <label for="dAmount">Сумма спора, ₽ (если есть)</label><input id="dAmount" type="number" min="0" step="0.01" inputmode="decimal">
 <label for="dOpp">Email второй стороны</label><input id="dOpp" type="email" maxlength="254" autocomplete="off" required>
-<label for="dFiles">Файлы (необязательно)</label><input id="dFiles" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.docx"><p class="hint">PDF, JPG, PNG, DOCX, до 5 файлов, каждый до 5 МБ.</p>
+<label for="dFiles">Файлы (необязательно)</label><input id="dFiles" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.docx"><p class="hint">PDF, JPG, PNG, DOCX, до 5 файлов, каждый до 5 МБ. Файлы уйдут вместе с претензией при нажатии «Подать претензию».</p>
 <button class="btn full" id="btnDispute" type="submit">Подать претензию</button>
 </form><div id="msgDispute" class="msg" role="alert"></div></div>
 <div class="sec2"><h3>Мои споры</h3><div class="tabs"><button type="button" class="tab on" id="tabAct">Активные</button><button type="button" class="tab" id="tabArch">Архив</button></div><div id="disputeList"></div></div>
@@ -77,6 +77,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-<script src="account.js?v=2"></script>
+<script src="account.js?v=3"></script>
 <script src="cookie-banner.js"></script>
 </body></html>
