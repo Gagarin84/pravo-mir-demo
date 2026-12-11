@@ -157,11 +157,23 @@ async function delAdd(a){
   FLASH=['ok','Приложение удалено.'];loadOne(CUR);
 }
 function authorLabel(a){return a.author_id===meId?'Вы':(ROLE[a.author_role]||'Участник')}
-async function loadData(id){
+async function wdAdd(a){
+  if(!window.confirm('Отозвать приложение '+a.number+'? Вторая сторона его больше не увидит, но в деле оно сохранится.'))return;
+  var r=await supabaseClient.rpc('withdraw_addition',{p_addition:a.id});
+  if(r.error){cardMsg(DM,'err','Не удалось отозвать приложение.');return}
+  FLASH=['ok','Приложение отозвано.'];loadOne(CUR);
+}
+async function wdDispute(id){
+  if(!window.confirm('Отозвать претензию? Спор будет закрыт, материалы сохранятся в деле. Это действие нельзя отменить.'))return;
+  var r=await supabaseClient.rpc('claimant_withdraw',{p_dispute:id});
+  if(r.error){cardMsg(DM,'err','Не удалось отозвать претензию.');return}
+  FLASH=['ok','Претензия отозвана и закрыта.'];loadOne(CUR);
+}
+  async function loadData(id){
   try{
     var sel='id,dispute_id,number,content,created_at,author_id',T=supabaseClient.from('dispute_additions');
     var a=await Promise.all([
-      T.select(sel+',author_role,visible_to_opponent').eq('dispute_id',id).order('number',{ascending:true}),
+      T.select(sel+',author_role,visible_to_opponent,withdrawn_at').eq('dispute_id',id).order('number',{ascending:true}),
       supabaseClient.from('dispute_files').select('addition_id,path,original_name,size_bytes').eq('dispute_id',id).order('created_at',{ascending:true}),
       supabaseClient.from('dispute_events').select('from_status,to_status,comment,created_at').eq('dispute_id',id)
     ]);
@@ -252,8 +264,18 @@ function timeline(d,see){
   it.forEach(function(i){
     var r=el('div','tli'+(i.e?' ev':''));
     r.appendChild(el('div','dmeta',fmtDT(i.t)));r.appendChild(el('b','',i.h));
-    if(i.a&&IS_ADM)r.appendChild(shareRow(i.a));
-    if(i.a&&canDel(i.a))r.appendChild(actBtn('Удалить приложение','link',function(){delAdd(i.a)}));
+    async function wdAdd(a){
+  if(!window.confirm('Отозвать приложение '+a.number+'? Вторая сторона его больше не увидит, но в деле оно сохранится.'))return;
+  var r=await supabaseClient.rpc('withdraw_addition',{p_addition:a.id});
+  if(r.error){cardMsg(DM,'err','Не удалось отозвать приложение.');return}
+  FLASH=['ok','Приложение отозвано.'];loadOne(CUR);
+}
+async function wdDispute(id){
+  if(!window.confirm('Отозвать претензию? Спор будет закрыт, материалы сохранятся в деле. Это действие нельзя отменить.'))return;
+  var r=await supabaseClient.rpc('claimant_withdraw',{p_dispute:id});
+  if(r.error){cardMsg(DM,'err','Не удалось отозвать претензию.');return}
+  FLASH=['ok','Претензия отозвана и закрыта.'];loadOne(CUR);
+}
     if(i.x)r.appendChild(el('div','dtext',i.x));
     if(i.f&&i.f.length)i.f.forEach(function(f){r.appendChild(fileRow(f,i.a,false))});
     ul.appendChild(r);
@@ -273,7 +295,7 @@ function fileRow(f,a,meta){
   var r=el('div','frow'),h=el('span','dmeta');
   r.appendChild(actBtn('📎 '+f.original_name+' ('+fmtSize(f.size_bytes)+')','btn sec',function(){openFile(f.path,h,f.original_name)}));
   if(meta&&a)r.appendChild(el('span','dmeta',authorLabel(a)+' · '+fmtDate(a.created_at)));
-  if(a&&canDel(a))r.appendChild(actBtn('Удалить','link',function(){delFile(f)}));
+  if(a&&canDel(a)&&(IS_ADM||!a.visible_to_opponent))r.appendChild(actBtn('Удалить','link',function(){delFile(f)}));
   r.appendChild(h);return r;
 }
 function filesPane(d){
@@ -397,6 +419,12 @@ function renderDetail(){
   if(d.status!=='rejected'&&d.status!=='clarify')p.appendChild(makeTrack(d.status));
   root.appendChild(p);
   if(IS_ADM){p=pane('Решение администратора');adminActs(d,p);root.appendChild(p)}
+  if(mine&&!IS_ADM&&({new:1,review:1,clarify:1,negotiation:1})[d.status]){
+  p=pane('Отзыв претензии');
+  p.appendChild(el('p','dmeta','Если претензия больше не нужна, её можно отозвать. Спор закроется, материалы сохранятся в деле.'));
+  p.appendChild(actBtn('Отозвать претензию','btn sec',function(){wdDispute(d.id)}));
+  root.appendChild(p);
+}
   root.appendChild(filesPane(d));
   if(canAttach(d,mine)){p=pane('Прикрепить файл или пояснение');attachActs(d,p,mine);root.appendChild(p)}
   p=pane('Хронология');p.appendChild(timeline(d,see));root.appendChild(p);
