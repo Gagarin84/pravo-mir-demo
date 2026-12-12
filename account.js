@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id)};
-var views=['viewLoading','viewChoice','viewType','viewAuth','viewForgot','viewRecovery','viewCabinet'];
+var views=['viewLoading','viewChoice','viewType','viewApply','viewDone','viewAuth','viewForgot','viewRecovery','viewCabinet'];
 var recoveryMode=false;
 var EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 var REDIRECT=location.origin+location.pathname;
@@ -46,11 +46,67 @@ $('tabRegister').onclick=function(){setTab(false)};
 $('toForgot').onclick=function(){msg('msgForgot');show('viewForgot')};
 $('backToLogin').onclick=function(){show('viewAuth');setTab(true)};
 $('chLogin').onclick=function(){show('viewAuth');setTab(true)};
-$('chReg').onclick=function(){show('viewType')};
 $('loginBack').onclick=function(){show('viewChoice')};
 $('tpBack').onclick=function(){show('viewChoice')};
-$('tpPerson').onclick=function(){location.href='apply.html?type=person'};
-$('tpCompany').onclick=function(){location.href='apply.html?type=company'};
+
+var OPERATOR={name:'',address:'',email:''};
+var AK={name:'full_name',form:'company_form',company:'company_name',contact:'contact_person'};
+var applyType='person',doneTimer=null;
+function modalOpen(){$('rmOp').textContent=OPERATOR.name?(OPERATOR.name+', '+OPERATOR.address+', '+OPERATOR.email):'владелец сайта Conflikt (полные реквизиты указаны в Политике в отношении обработки персональных данных)';['rmC1','rmC2','rmC3','rmC4'].forEach(function(i){$(i).checked=false});$('rmGo').disabled=true;$('regModal').classList.remove('hidden')}
+function modalClose(){$('regModal').classList.add('hidden')}
+['rmC1','rmC2','rmC3','rmC4'].forEach(function(i){$(i).onchange=function(){$('rmGo').disabled=!($('rmC1').checked&&$('rmC2').checked&&$('rmC3').checked&&$('rmC4').checked)}});
+$('chReg').onclick=modalOpen;
+$('rmClose').onclick=modalClose;
+$('rmCancel').onclick=modalClose;
+$('regModal').addEventListener('click',function(e){if(e.target===$('regModal'))modalClose()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')modalClose()});
+$('rmGo').onclick=function(){if($('rmGo').disabled)return;modalClose();show('viewType')};
+function openApply(t){
+  applyType=t;
+  $('gPerson').classList.toggle('hidden',t!=='person');
+  $('gCompany').classList.toggle('hidden',t!=='company');
+  $('hApply').textContent=t==='person'?'Регистрация: физическое лицо':'Регистрация: юридическое лицо';
+  msg('msgApply');show('viewApply');
+  if(window.turnstile&&capIds.apply==null)capIds.apply=turnstile.render($('capApply'),{sitekey:SITEKEY,language:'ru'});
+}
+$('tpPerson').onclick=function(){openApply('person')};
+$('tpCompany').onclick=function(){openApply('company')};
+$('apBack').onclick=function(){show('viewType')};
+function goMain(){clearTimeout(doneTimer);doneTimer=null;show('viewChoice')}
+$('doneBtn').onclick=goMain;
+$('formApply').addEventListener('submit',async function(e){
+  e.preventDefault();msg('msgApply');
+  var email=$('apEmail').value.trim().toLowerCase(),phone=$('apPhone').value.trim(),address=$('apAddress').value.trim();
+  var body={type:applyType,email:email,phone:phone,address:address,consent:true};
+  if(applyType==='person'){
+    var n=$('apName').value.trim();
+    if(n.length<5){msg('msgApply','err','Укажите ФИО полностью.');return}
+    body[AK.name]=n;
+  }else{
+    var cn=$('apCompany').value.trim(),cp=$('apContact').value.trim();
+    if(cn.length<2){msg('msgApply','err','Укажите наименование организации.');return}
+    if(cp.length<5){msg('msgApply','err','Укажите контактное лицо (ФИО).');return}
+    body[AK.form]=$('apForm').value;body[AK.company]=cn;body[AK.contact]=cp;
+  }
+  if(!EMAIL_RE.test(email)){msg('msgApply','err','Введите корректный email.');return}
+  if(phone.replace(/\D/g,'').length<10){msg('msgApply','err','Введите корректный телефон.');return}
+  if(address.length<5){msg('msgApply','err','Укажите адрес.');return}
+  var tok=capGet('apply');
+  if(!tok){msg('msgApply','err','Пройдите проверку «Я не робот».');return}
+  body.captcha=tok;
+  busy('btnApply',true);
+  try{
+    var r=await supabaseClient.functions.invoke('submit-registration-request',{body:body});
+    if(r.error){msg('msgApply','err','Не удалось отправить заявку. Проверьте данные и повторите попытку.')}
+    else{
+      $('formApply').reset();show('viewDone');
+      clearTimeout(doneTimer);
+      doneTimer=setTimeout(function(){if(!$('viewDone').classList.contains('hidden'))goMain()},10000);
+    }
+  }catch(x){msg('msgApply','err',tr(x))}
+  busy('btnApply',false);
+  capReset('apply');
+});
 
 $('formLogin').addEventListener('submit',async function(e){
   e.preventDefault();msg('msgAuth');
