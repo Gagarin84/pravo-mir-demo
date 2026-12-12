@@ -33,3 +33,33 @@ function open(){
 document.addEventListener('click',function(e){var t=e.target.closest('[data-cookie-settings]');if(t){e.preventDefault();open()}});
 if(!read()){if(document.body)open();else document.addEventListener('DOMContentLoaded',open)}
 })();
+
+(function(){
+'use strict';
+function init(){
+  if(document.getElementById('conflikt-totop'))return;
+  var st=document.createElement('style');
+  st.textContent='#conflikt-totop{position:fixed;right:16px;bottom:16px;width:56px;height:56px;padding:0;border:2px solid rgba(255,255,255,.9);border-radius:50%;background:rgba(99,102,241,.85);cursor:pointer;box-shadow:0 6px 18px rgba(30,30,80,.35);display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .25s,transform .25s,visibility .25s,bottom .2s;z-index:1500;-webkit-tap-highlight-color:transparent}'+
+  '#conflikt-totop.show{opacity:1;visibility:visible;transform:none}#conflikt-totop:active{background:rgba(79,70,229,.95)}#conflikt-totop:focus-visible{outline:3px solid #fff;outline-offset:2px}#conflikt-totop svg{width:26px;height:26px;display:block}@media(prefers-reduced-motion:reduce){#conflikt-totop{transition:none}}';
+  document.head.appendChild(st);
+  var b=document.createElement('button');
+  b.id='conflikt-totop';b.type='button';b.setAttribute('aria-label','Наверх');b.title='Наверх';
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  document.body.appendChild(b);
+  function upd(){
+    var y=window.pageYOffset||document.documentElement.scrollTop;
+    b.classList.toggle('show',y>400);
+    var c=document.getElementById('ckb');
+    b.style.bottom=((c?c.offsetHeight+28:16)+(window.innerWidth<=768?68:0))+'px';
+  }
+  window.addEventListener('scroll',upd,{passive:true});
+  window.addEventListener('resize',upd);
+  new MutationObserver(upd).observe(document.body,{childList:true});
+  b.addEventListener('click',function(){
+    var r=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    window.scrollTo({top:0,behavior:r?'auto':'smooth'});
+  });
+  upd();
+}
+if(document.body)init();else document.addEventListener('DOMContentLoaded',init);
+})();

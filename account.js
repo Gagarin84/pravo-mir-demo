@@ -52,7 +52,7 @@ $('tpBack').onclick=function(){show('viewChoice')};
 var OPERATOR={name:'ООО «АБП Технолоджис»',address:'',email:''};
 var AK={name:'full_name',form:'company_form',company:'company_name',contact:'contact_person'};
 var applyType='person',doneTimer=null;
-function modalOpen(){$('rmOp').textContent=OPERATOR.name?[OPERATOR.name,OPERATOR.address,OPERATOR.email].filter(Boolean).join(', '):'владелец сайта Conflikt (полные реквизиты указаны в Политике в отношении обработки персональных данных)';['rmC1','rmC2','rmC3','rmC4'].forEach(function(i){$(i).checked=false});$('rmGo').disabled=true;$('regModal').classList.remove('hidden')}
+function modalOpen(){$('rmOp').textContent=OPERATOR.name?[OPERATOR.name,OPERATOR.address,OPERATOR.email].filter(Boolean).join(', '):'владелец сайта Ex Delicto (полные реквизиты указаны в Политике в отношении обработки персональных данных)';['rmC1','rmC2','rmC3','rmC4'].forEach(function(i){$(i).checked=false});$('rmGo').disabled=true;$('regModal').classList.remove('hidden')}
 function modalClose(){$('regModal').classList.add('hidden')}
 ['rmC1','rmC2','rmC3','rmC4'].forEach(function(i){$(i).onchange=function(){$('rmGo').disabled=!($('rmC1').checked&&$('rmC2').checked&&$('rmC3').checked&&$('rmC4').checked)}});
 $('chReg').onclick=modalOpen;
@@ -176,7 +176,7 @@ $('btnLogout').onclick=async function(){
 
 var STEPS=[['new','Подана'],['review','Проверка'],['negotiation','Переговоры'],['resolved','Урегулировано'],['closed','Закрыто']];
 var LABEL={clarify:'Нужны уточнения',new:'Подана',review:'Проверка',negotiation:'Переговоры',resolved:'Урегулировано',closed:'Закрыто',rejected:'Отклонена'};
-var ROLE={claimant:'Заявитель',opponent:'Вторая сторона',admin:'Администратор Conflikt'};
+var ROLE={claimant:'Заявитель',opponent:'Вторая сторона',admin:'Администратор Ex Delicto'};
 var ACTIVE={new:1,review:1,clarify:1,negotiation:1};
 var CAN_ADD={new:1,review:1,clarify:1,rejected:1};
 var FWD={clarify:[['review','Принять и взять на проверку']],new:[['review','Взять на проверку']],review:[['negotiation','Одобрить и передать второй стороне']],negotiation:[['resolved','Урегулировано'],['closed','Закрыть']],resolved:[['closed','Закрыть']]};

@@ -1,0 +1,31 @@
+/* Ex Delicto: общий стиль логотипа и мобильной версии (до 768 px) */
+.brand{color:#fff}.xd{display:inline-block;font:700 25px/1.1 'Playfair Display',Georgia,serif;white-space:nowrap}.xd:after{content:"";display:block;border-top:2px solid #d4af37;width:46%;margin-top:3px}
+.footer .brand,.footer .xd{color:#fff}
+.tabbar{display:none}.k-property{--ac:#4f46e5}.k-healthcare{--ac:#059669}.k-divorce{--ac:#db2777}.k-labor{--ac:#d97706}.k-business{--ac:#0284c7}.k-inheritance{--ac:#7c3aed}.k-land{--ac:#65a30d}.k-finance{--ac:#0d9488}.k-contract{--ac:#e11d48}.k-corporate{--ac:#475569}.k-checklists{--ac:#ea580c}
+@media(max-width:768px){
+body{padding-bottom:84px}
+.nav .mobacc{display:none}.nav .cta{padding:9px 12px;font-size:13px}.hero h1{letter-spacing:-1.5px}
+.tabbar{display:flex;position:fixed;left:12px;right:12px;bottom:10px;height:56px;z-index:1400;border-radius:22px;background:rgba(30,35,80,.62);border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);justify-content:space-around;align-items:center}
+.tabbar a{position:relative;padding:10px 12px;font-size:13px;color:#c7d2fe}.tabbar a.on{color:#fff;font-weight:700}.tabbar a.on:after{content:"";position:absolute;left:22%;right:22%;bottom:2px;height:3px;border-radius:3px;background:#a5b4fc}
+body:not(.app){background:radial-gradient(circle at 85% 0,rgba(99,102,241,.45),transparent 40%),#0b1020;color:#e2e8f0}
+body:not(.app) .main{color:#cbd5e1}
+body:not(.app) .main h1,body:not(.app) .main h2,body:not(.app) .main h3,body:not(.app) .main h4,body:not(.app) .main b,body:not(.app) .main strong{color:#fff}
+body:not(.app) .main p,body:not(.app) .main li,body:not(.app) .main td,body:not(.app) .main th,body:not(.app) .main small,body:not(.app) .main label,body:not(.app) .main .lead,body:not(.app) .main .hint,body:not(.app) .main span{color:#cbd5e1}
+body:not(.app) .main a:not(.cta):not(.btn){color:#a5b4fc}
+body:not(.app) .main .eyebrow{color:#a5b4fc}
+body:not(.app) .main .card,body:not(.app) .main .info,body:not(.app) .main .notice,body:not(.app) .main .doc,body:not(.app) .main .step,body:not(.app) .main .box,body:not(.app) .main .formbox,body:not(.app) .main .cta-box,body:not(.app) .main .note,body:not(.app) .main .placeholder,body:not(.app) .main .kb-nav a,body:not(.app) .main .tag{background:rgba(255,255,255,.07);border:1px solid rgba(165,180,252,.28);color:#cbd5e1;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+body:not(.app) .main .card[class*=" k-"]{background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:1px solid color-mix(in srgb,var(--ac,#6366f1) 55%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--ac,#6366f1) 22%,transparent)}
+body:not(.app) .main .card:hover{transform:none}
+body:not(.app) .main table.pd th{background:rgba(255,255,255,.12);color:#fff}
+body:not(.app) .main table.pd th,body:not(.app) .main table.pd td{border-color:rgba(165,180,252,.3)}
+body:not(.app) .main input,body:not(.app) .main textarea,body:not(.app) .main select{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(165,180,252,.4)}
+body:not(.app) .main .cta,body:not(.app) .main .btn{color:#fff}
+body:not(.app) .main mark{color:#0b1020}
+body:not(.app) .main .meta,body:not(.app) .main .meta *{color:#a8b4c8}
+body:not(.app) .main [style*="color:#64748b"],body:not(.app) .main [style*="color: #64748b"]{color:#a8b4c8!important}
+body:not(.app) .main .ph{background:rgba(250,204,21,.18);color:#fde68a;border-color:rgba(250,204,21,.4)}
+body:not(.app) .main{overflow-wrap:anywhere}
+body:not(.app) .main .intro{color:#a8b4c8}
+body:not(.app) .main .intro,body:not(.app) .intro{color:#a8b4c8}
+body:not(.app) .footer{border-top:1px solid #26395e}
+}
