@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conflikt — Методичка сайта</title>
+<style>body{margin:0;background:#f8fafc;color:#172033;font:16px/1.65 Arial,sans-serif}.c{max-width:980px;width:calc(100% - 40px);margin:auto}.hero{background:linear-gradient(135deg,#0b1020,#26395e);color:white;padding:22px 0 50px}.brand{font-size:22px;font-weight:bold}.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.1;margin:38px 0 8px}.hero p{color:#d9e2f2;max-width:720px}.main{padding:45px 0 80px}.doc{padding:28px;background:#fff;border:1px solid #dbe5f0;border-radius:20px}.doc h2{margin-top:30px;font-size:24px}.doc h3{margin-top:20px}.doc p,.doc li{color:#475569}.notice{padding:14px;background:#fffbeb;border-left:4px solid #f59e0b;color:#78350f;margin:22px 0}.foot{background:#0b1020;color:#cbd5e1;padding:32px 0}.foot a{margin-right:15px}@media(max-width:600px){.c{width:calc(100% - 28px)}.doc{padding:20px}}</style>
+</head>
+<body>
+<header class="hero">
+<div class="c"><a class="brand" href="index.html">◌ Conflikt</a></div>
+<div class="c">
+<h1>Методичка сайта</h1>
+<p>Как создавать страницы, добавлять разделы, статьи и не ломать работающий сайт.</p>
+</div>
+</header>
+<main class="main">
+<div class="c">
+<article class="doc">
+<h2>1. Как устроен сайт</h2>
+<p>Все страницы — обычные HTML-файлы в корне репозитория. Сайт публикуется через GitHub Pages из ветки <b>main</b>.</p>
+<p>Адрес любой страницы:</p>
+<p><code>https://gagarin84.github.io/pravo-mir-demo/имя-файла.html</code></p>
+
+<h2>2. Главные правила</h2>
+<ul>
+<li>Файлы создаются в корне репозитория.</li>
+<li>Имена файлов — маленькими английскими буквами.</li>
+<li>Вместо пробелов — дефис <code>-</code>.</li>
+<li>Файл всегда заканчивается на <code>.html</code>.</li>
+<li>После изменения — <b>Commit changes</b>.</li>
+<li>После коммита подождать 3–10 минут.</li>
+<li>Для проверки открывать сайт в инкогнито.</li>
+<li>Если страница не обновилась — добавить <code>?v=1</code>, <code>?v=2</code>.</li>
+</ul>
+
+<h2>3. Какие файлы уже есть</h2>
+<p><b>Основные страницы:</b></p>
+<ul>
+<li><code>index.html</code> — Главная</li>
+<li><code>services.html</code> — Услуги</li>
+<li><code>process.html</code> — Процесс</li>
+<li><code>resources.html</code> — Ресурсы / База знаний</li>
+<li><code>about.html</code> — О нас</li>
+<li><code>contacts.html</code> — Контакты</li>
+<li><code>apply.html</code> — Подать заявку</li>
+<li><code>account.html</code> — Личный кабинет</li>
+<li><code>privacy.html</code> — Политика конфиденциальности</li>
+<li><code>terms.html</code> — Условия использования</li>
+</ul>
+<p><b>Разделы базы знаний:</b></p>
+<ul>
+<li><code>kb-labor.html</code> — Трудовые споры</li>
+<li><code>kb-business.html</code> — Хозяйственные споры</li>
+</ul>
+<p><b>Статьи базы знаний:</b></p>
+<ul>
+<li><code>kb-labor-conversation.html</code></li>
+<li><code>kb-labor-salary.html</code></li>
+<li><code>kb-labor-termination.html</code></li>
+<li><code>kb-labor-discipline.html</code></li>
+</ul>
+<p><b>Вспомогательные файлы:</b></p>
+<ul>
+<li><code>config.js</code> — настройки Supabase</li>
+<li><code>cookie-banner.js</code> — cookie-баннер</li>
+</ul>
+
+<h2>4. Как создать новую страницу</h2>
+<ul>
+<li>В GitHub нажать <b>Add file → Create new file</b>.</li>
+<li>Ввести имя файла маленькими английскими буквами.</li>
+<li>Вставить готовый код страницы.</li>
+<li>Нажать <b>Commit changes</b>.</li>
+<li>Подождать 3–10 минут.</li>
+<li>Открыть страницу в инкогнито.</li>
+</ul>
+<p>Пример имени:</p>
+<p><code>kb-family.html</code></p>
+<div class="notice"><b>Важно:</b> не называть файлы <code>1.html</code>, <code>2.html</code>, <code>3.html</code>. Не использовать русские буквы и пробелы.</div>
+
+<h2>5. Как добавить страницу в меню</h2>
+<p>В файле, где находится меню, добавить ссылку:</p>
+<p><code>&lt;a href="kb-business.html"&gt;Хозяйственные споры&lt;/a&gt;</code></p>
+<p>Важно: <code>href</code> должен точно совпадать с именем файла.</p>
+
+<h2>6. Как добавить раздел в «Ресурсы»</h2>
+<p>Страница <code>resources.html</code> — главная страница базы знаний.</p>
+<p>Чтобы добавить раздел:</p>
+<ul>
+<li>Создать файл раздела, например <code>kb-business.html</code>.</li>
+<li>Открыть <code>resources.html</code>.</li>
+<li>Добавить карточку с названием раздела.</li>
+<li>В карточке указать ссылку на файл раздела.</li>
+</ul>
+<p>Пример карточки:</p>
+<p><code>&lt;a href="kb-business.html"&gt;&lt;div class="card"&gt;&lt;h3&gt;Хозяйственные споры&lt;/h3&gt;&lt;p&gt;Договоры, оплаты, поставки, претензии и задолженность.&lt;/p&gt;&lt;/div&gt;&lt;/a&gt;</code></p>
+
+<h2>7. Как добавить статью в базу знаний</h2>
+<p>Каждая статья — отдельный HTML-файл.</p>
+<p>Пример:</p>
+<p><code>kb-business-payment.html</code></p>
+<p>Внутри раздела добавляется карточка со ссылкой на статью:</p>
+<p><code>&lt;a href="kb-business-payment.html"&gt;&lt;div class="card"&gt;&lt;h3&gt;Неоплаченные счета&lt;/h3&gt;&lt;p&gt;Как проверить документы.&lt;/p&gt;&lt;/div&gt;&lt;/a&gt;</code></p>
+
+<h2>8. Как связаны страницы</h2>
+<p>Схема:</p>
+<p>Главная → Услуги, Процесс, Ресурсы, О нас, Контакты, Подать заявку, Личный кабинет.</p>
+<p>Ресурсы → Трудовые споры, Хозяйственные споры.</p>
+<p>Трудовые споры → статьи по трудовым вопросам.</p>
+<p>Хозяйственные споры → статьи по договорам, оплатам, поставкам, претензиям и долгам.</p>
+
+<h2>9. Supabase и личный кабинет</h2>
+<p>Supabase используется только там, где есть вход, регистрация, личные данные или обращения.</p>
+<p>Основной файл — <code>account.html</code>.</p>
+<p>В нём подключены:</p>
+<p><code>&lt;script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"&gt;&lt;/script&gt;</code></p>
+<p><code>&lt;script src="config.js"&gt;&lt;/script&gt;</code></p>
+<div class="notice"><b>Важно:</b> не публиковать секретные ключи. Не менять <code>config.js</code> без необходимости. Не подключать Supabase к обычным информационным страницам.</div>
+
+<h2>10. Когда Supabase не нужен</h2>
+<p>Supabase не нужен на страницах:</p>
+<p><code>index.html, services.html, process.html, resources.html, about.html, contacts.html, privacy.html, terms.html, kb-labor.html, kb-business.html</code></p>
+<p>Supabase нужен на <code>account.html</code> и на будущих страницах с личными данными, обращениями, документами и сообщениями.</p>
+
+<h2>11. Web3Forms</h2>
+<p>Web3Forms используется для форм обратной связи на <code>apply.html</code> и <code>contacts.html</code>.</p>
+<div class="notice"><b>Важно:</b> в HTML используется публичный access key. Секретный ключ нельзя вставлять в код сайта.</div>
+
+<h2>12. Безопасность</h2>
+<p>Если на странице отображаются данные пользователя, использовать <code>textContent</code>.</p>
+<p>Неправильно: <code>element.innerHTML = userEmail;</code></p>
+<p>Правильно: <code>element.textContent = userEmail;</code></p>
+
+<h2>13. Как проверить страницу</h2>
+<ul>
+<li>Открыть сайт в инкогнито.</li>
+<li>Перейти на новую страницу по прямому адресу.</li>
+<li>Проверить, что нет 404.</li>
+<li>Проверить шапку и футер.</li>
+<li>Проверить ссылки.</li>
+<li>Открыть консоль <code>F12 → Console</code>.</li>
+<li>Посмотреть, есть ли красные ошибки.</li>
+</ul>
+
+<h2>14. Частые ошибки</h2>
+<p><b>404</b> — файл не существует или ссылка неправильная. Проверить имя файла и ссылку.</p>
+<p><b>Страница не обновляется</b> — браузер показывает старую версию. Открыть в инкогнито или добавить <code>?v=1</code>.</p>
+<p><b>Файл называется неправильно</b> — создать файл с правильным английским именем и вставить код туда.</p>
+<p><b>Supabase не подключён</b> — проверить, что подключён <code>config.js</code> и используется <code>account.html</code>.</p>
+
+<h2>15. Порядок работы</h2>
+<ul>
+<li>Сначала создаём структуру сайта.</li>
+<li>Потом наполняем страницы контентом.</li>
+<li>Потом проверяем ссылки и навигацию.</li>
+<li>Потом добавляем Supabase только там, где нужно.</li>
+<li>Потом подключаем Web3Forms к формам.</li>
+<li>В конце делаем единый дизайн и защиту данных.</li>
+</ul>
+
+<h2>16. Что НЕ делать</h2>
+<ul>
+<li>Не создавать <code>auth.html</code> и <code>cabinet.html</code>, пока не решим, что они нужны.</li>
+<li>Не переделывать все страницы сразу.</li>
+<li>Не менять рабочий <code>account.html</code> без необходимости.</li>
+<li>Не подключать Supabase ко всем страницам.</li>
+<li>Не вставлять секретные ключи в открытый код.</li>
+<li>Не называть файлы <code>1.html</code>, <code>2.html</code>, <code>3.html</code>.</li>
+<li>Не использовать русские буквы в именах файлов.</li>
+</ul>
+
+<h2>17. Текущий статус</h2>
+<ul>
+<li>Личный кабинет работает.</li>
+<li>Вход через Supabase работает.</li>
+<li>Страница «О нас» создана.</li>
+<li>Страница «Хозяйственные споры» создана как раздел базы знаний: <code>kb-business.html</code>.</li>
+<li>Нужно добавить карточку «Хозяйственные споры» в <code>resources.html</code>.</li>
+</ul>
+</article>
+</div>
+</main>
+<footer class="foot">
+<div class="c">
+<a href="index.html">Главная</a>
+<a href="resources.html">Ресурсы</a>
+<a href="privacy.html">Конфиденциальность</a>
+<a href="contacts.html">Контакты</a>
+<p>© 2026 Conflikt</p>
+</div>
+</footer>
+</body>
+</html>
