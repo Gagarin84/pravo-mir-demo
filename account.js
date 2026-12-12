@@ -4,11 +4,13 @@ var $=function(id){return document.getElementById(id)};
 var views=['viewLoading','viewAuth','viewForgot','viewRecovery','viewCabinet'];
 var recoveryMode=false;
 var EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-var REDIRECT=location.origin+location.pathname; function show(id){views.forEach(function(v){$(v).classList.toggle('hidden',v!==id)})}
+var REDIRECT=location.origin+location.pathname;
+function show(id){views.forEach(function(v){$(v).classList.toggle('hidden',v!==id)})}
 function msg(id,type,text){var e=$(id);e.className='msg'+(type?' '+type:'');e.textContent=text||''}
 function busy(btn,on){$(btn).disabled=on}
 function tr(err){
   var m=(err&&err.message||'').toLowerCase();
+  if(m.indexOf('captcha')>-1)return 'Проверка «Я не робот» не пройдена. Повторите попытку.';
   if(m.indexOf('invalid login')>-1)return 'Неверный email или пароль.';
   if(m.indexOf('email not confirmed')>-1)return 'Email ещё не подтверждён. Откройте письмо со ссылкой подтверждения.';
   if(m.indexOf('rate limit')>-1||m.indexOf('too many')>-1||(err&&err.status===429))return 'Слишком много попыток. Подождите немного и повторите.';
@@ -18,6 +20,17 @@ function tr(err){
   return 'Не удалось выполнить действие. Попробуйте позже.';
 }
 
+var SITEKEY='0x4AAAAAAGqk0jQPdiR5wLVI';
+var capIds={};
+window.addEventListener('load',function(){
+  if(!window.turnstile)return;
+  [['login','capLogin'],['register','capRegister'],['forgot','capForgot']].forEach(function(p){
+    var el=document.getElementById(p[1]);
+    if(el)capIds[p[0]]=turnstile.render(el,{sitekey:SITEKEY,language:'ru'});
+  });
+});
+function capGet(k){return(window.turnstile&&capIds[k]!=null)?turnstile.getResponse(capIds[k]):''}
+function capReset(k){if(window.turnstile&&capIds[k]!=null)turnstile.reset(capIds[k])}
 if(typeof supabaseClient==='undefined'){
   show('viewAuth');msg('msgAuth','err','Не удалось подключиться к сервису. Обновите страницу.');return;
 }
@@ -39,10 +52,13 @@ $('formLogin').addEventListener('submit',async function(e){
   if(!pass){msg('msgAuth','err','Введите пароль.');return}
   busy('btnLogin',true);
   try{
-    var r=await supabaseClient.auth.signInWithPassword({email:email,password:pass});
+    var tok=capGet('login');
+    if(!tok){msg('msgAuth','err','Пройдите проверку «Я не робот».');busy('btnLogin',false);return}
+    var r=await supabaseClient.auth.signInWithPassword({email:email,password:pass,options:{captchaToken:tok}});
     if(r.error)msg('msgAuth','err',tr(r.error));
   }catch(x){msg('msgAuth','err',tr(x))}
   busy('btnLogin',false);
+  capReset('login');
 });
 
 $('formRegister').addEventListener('submit',async function(e){
@@ -53,25 +69,31 @@ $('formRegister').addEventListener('submit',async function(e){
   if(pass.length<8){msg('msgAuth','err','Пароль должен быть не короче 8 символов.');return}
   busy('btnRegister',true);
   try{
-    var r=await supabaseClient.auth.signUp({email:email,password:pass,options:{data:{full_name:name},emailRedirectTo:REDIRECT}});
+    var tok=capGet('register');
+    if(!tok){msg('msgAuth','err','Пройдите проверку «Я не робот».');busy('btnRegister',false);return}
+    var r=await supabaseClient.auth.signUp({email:email,password:pass,options:{data:{full_name:name},emailRedirectTo:REDIRECT,captchaToken:tok}});
     if(r.error){msg('msgAuth','err',tr(r.error))}
     else if(!r.data.session){msg('msgAuth','ok','Подтвердите email по ссылке из письма. После подтверждения вы сможете войти.');$('formRegister').reset()}
   }catch(x){msg('msgAuth','err',tr(x))}
   busy('btnRegister',false);
+  capReset('register');
 });
-
 $('formForgot').addEventListener('submit',async function(e){
   e.preventDefault();msg('msgForgot');
   var email=$('forgotEmail').value.trim();
   if(!EMAIL_RE.test(email)){msg('msgForgot','err','Введите корректный email.');return}
   busy('btnForgot',true);
   try{
-    var r=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:REDIRECT});
+    var tok=capGet('forgot');
+    if(!tok){msg('msgForgot','err','Пройдите проверку «Я не робот».');busy('btnForgot',false);return}
+    var r=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:REDIRECT,captchaToken:tok});
     if(r.error)msg('msgForgot','err',tr(r.error));
     else msg('msgForgot','ok','Если такой email зарегистрирован, мы отправили ссылку для сброса пароля.');
   }catch(x){msg('msgForgot','err',tr(x))}
   busy('btnForgot',false);
-}); $('formRecovery').addEventListener('submit',async function(e){
+  capReset('forgot');
+});
+$('formRecovery').addEventListener('submit',async function(e){
   e.preventDefault();msg('msgRecovery');
   var pass=$('newPass').value;
   if(pass.length<8){msg('msgRecovery','err','Пароль должен быть не короче 8 символов.');return}
@@ -89,8 +111,6 @@ $('btnLogout').onclick=async function(){
   try{await supabaseClient.auth.signOut()}catch(x){}
   show('viewAuth');setTab(true);
 };
-
-
 
 var STEPS=[['new','Подана'],['review','Проверка'],['negotiation','Переговоры'],['resolved','Урегулировано'],['closed','Закрыто']];
 var LABEL={clarify:'Нужны уточнения',new:'Подана',review:'Проверка',negotiation:'Переговоры',resolved:'Урегулировано',closed:'Закрыто',rejected:'Отклонена'};
@@ -169,7 +189,7 @@ async function wdDispute(id){
   if(r.error){cardMsg(DM,'err','Не удалось отозвать претензию.');return}
   FLASH=['ok','Претензия отозвана и закрыта.'];loadOne(CUR);
 }
-  async function loadData(id){
+async function loadData(id){
   try{
     var sel='id,dispute_id,number,content,created_at,author_id',T=supabaseClient.from('dispute_additions');
     var a=await Promise.all([
@@ -212,7 +232,6 @@ function who(d){
   if(IS_ADM)return 'Заявитель: '+(cl.full_name||cl.email||'без имени')+' → '+d.opponent_email;
   return d.claimant_id===meId?'Вторая сторона: '+d.opponent_email:'Вы вторая сторона';
 }
-
 function buildChat(d){
   var box=el('div','chatbox'),list=el('div','chatlist'),out=el('div','msg cmsg');
   box.appendChild(el('div','chead','💬 Переписка по спору'));box.appendChild(list);
@@ -257,27 +276,23 @@ function buildChat(d){
 
 function timeline(d,see){
   var it=[{t:d.created_at,h:'Претензия подана'}];
-  (ADD[d.id]||[]).forEach(function(x){it.push({t:x.created_at,h:'Приложение '+x.number+' · '+authorLabel(x),x:x.content,f:FILES[x.id],a:x})});
-  (EV[d.id]||[]).forEach(function(n){it.push({t:n.created_at,h:(LABEL[n.from_status]||n.from_status)+' → '+(LABEL[n.to_status]||n.to_status),x:see?n.comment:'',e:1})});
+  (ADD[d.id]||[]).forEach(function(x){it.push({t:x.created_at,h:'Приложение '+x.number+' · '+authorLabel(x),x:x.content,f:FILES[x.id],a:x})}); (EV[d.id]||[]).forEach(function(n){it.push({t:n.created_at,h:(LABEL[n.from_status]||n.from_status)+' → '+(LABEL[n.to_status]||n.to_status),x:see?n.comment:'',e:1})});
   it.sort(function(a,b){return new Date(a.t)-new Date(b.t)});
   var ul=el('div','tl');
   it.forEach(function(i){
     var r=el('div','tli'+(i.e?' ev':''));
     r.appendChild(el('div','dmeta',fmtDT(i.t)));r.appendChild(el('b','',i.h));
-    async function wdAdd(a){
-  if(!window.confirm('Отозвать приложение '+a.number+'? Вторая сторона его больше не увидит, но в деле оно сохранится.'))return;
-  var r=await supabaseClient.rpc('withdraw_addition',{p_addition:a.id});
-  if(r.error){cardMsg(DM,'err','Не удалось отозвать приложение.');return}
-  FLASH=['ok','Приложение отозвано.'];loadOne(CUR);
-}
-async function wdDispute(id){
-  if(!window.confirm('Отозвать претензию? Спор будет закрыт, материалы сохранятся в деле. Это действие нельзя отменить.'))return;
-  var r=await supabaseClient.rpc('claimant_withdraw',{p_dispute:id});
-  if(r.error){cardMsg(DM,'err','Не удалось отозвать претензию.');return}
-  FLASH=['ok','Претензия отозвана и закрыта.'];loadOne(CUR);
-}
     if(i.x)r.appendChild(el('div','dtext',i.x));
     if(i.f&&i.f.length)i.f.forEach(function(f){r.appendChild(fileRow(f,i.a,false))});
+    if(i.a){
+      var a=i.a,acts=el('div','btns');
+      if(a.withdrawn_at)r.appendChild(el('div','dmeta','↩ Отозвано автором, второй стороне не видно'));
+      else{
+        if(IS_ADM)r.appendChild(shareRow(a));
+        if(canDel(a))acts.appendChild(a.visible_to_opponent?actBtn('Отозвать приложение','btn sec',function(){wdAdd(a)}):actBtn('Удалить приложение','btn sec',function(){delAdd(a)}));
+      }
+      if(acts.children.length)r.appendChild(acts);
+    }
     ul.appendChild(r);
   });
   return ul;
@@ -348,8 +363,7 @@ function adminActs(d,p){
     var t=ta.value.trim();if(t.length<5){cardMsg(DM,'err','Напишите комментарий (не короче 5 символов). Его увидит заявитель.');return}
     setStatus(d.id,pending,t);
   }));
-  box.appendChild(lab);box.appendChild(ta);box.appendChild(okw);
-  (FWD[d.status]||[]).forEach(function(f){
+  box.appendChild(lab);box.appendChild(ta);box.appendChild(okw); (FWD[d.status]||[]).forEach(function(f){
     btns.appendChild(actBtn(f[1],'btn',function(){
       if(f[0]==='negotiation'&&!window.confirm('Передать претензию второй стороне? Она увидит спор после регистрации с email '+d.opponent_email+'.'))return;
       setStatus(d.id,f[0],null);
@@ -420,11 +434,11 @@ function renderDetail(){
   root.appendChild(p);
   if(IS_ADM){p=pane('Решение администратора');adminActs(d,p);root.appendChild(p)}
   if(mine&&!IS_ADM&&({new:1,review:1,clarify:1,negotiation:1})[d.status]){
-  p=pane('Отзыв претензии');
-  p.appendChild(el('p','dmeta','Если претензия больше не нужна, её можно отозвать. Спор закроется, материалы сохранятся в деле.'));
-  p.appendChild(actBtn('Отозвать претензию','btn sec',function(){wdDispute(d.id)}));
-  root.appendChild(p);
-}
+    p=pane('Отзыв претензии');
+    p.appendChild(el('p','dmeta','Если претензия больше не нужна, её можно отозвать. Спор закроется, материалы сохранятся в деле.'));
+    p.appendChild(actBtn('Отозвать претензию','btn sec',function(){wdDispute(d.id)}));
+    root.appendChild(p);
+  }
   root.appendChild(filesPane(d));
   if(canAttach(d,mine)){p=pane('Прикрепить файл или пояснение');attachActs(d,p,mine);root.appendChild(p)}
   p=pane('Хронология');p.appendChild(timeline(d,see));root.appendChild(p);
@@ -468,8 +482,7 @@ async function loadList(){
   var box=$(IS_ADM?'admList':'disputeList');
   if(!CUR)box.textContent='Загрузка…';
   try{
-    var q=supabaseClient.from('disputes').select(COLS+(IS_ADM?CLAIM:'')).order('created_at',{ascending:false});
-    var f=IS_ADM?$('admFilter').value:'';if(f)q=q.eq('status',f);
+    var q=supabaseClient.from('disputes').select(COLS+(IS_ADM?CLAIM:'')).order('created_at',{ascending:false}); var f=IS_ADM?$('admFilter').value:'';if(f)q=q.eq('status',f);
     var r=await q;
     if(r.error){box.textContent='';box.appendChild(el('p','empty','Не удалось загрузить споры. Обновите страницу.'));return}
     DISP=r.data;if(!CUR)drawList();
