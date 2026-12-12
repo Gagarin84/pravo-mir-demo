@@ -49,10 +49,10 @@ $('chLogin').onclick=function(){show('viewAuth');setTab(true)};
 $('loginBack').onclick=function(){show('viewChoice')};
 $('tpBack').onclick=function(){show('viewChoice')};
 
-var OPERATOR={name:'',address:'',email:''};
+var OPERATOR={name:'ООО «АБП Технолоджис»',address:'',email:''};
 var AK={name:'full_name',form:'company_form',company:'company_name',contact:'contact_person'};
 var applyType='person',doneTimer=null;
-function modalOpen(){$('rmOp').textContent=OPERATOR.name?(OPERATOR.name+', '+OPERATOR.address+', '+OPERATOR.email):'владелец сайта Conflikt (полные реквизиты указаны в Политике в отношении обработки персональных данных)';['rmC1','rmC2','rmC3','rmC4'].forEach(function(i){$(i).checked=false});$('rmGo').disabled=true;$('regModal').classList.remove('hidden')}
+function modalOpen(){$('rmOp').textContent=OPERATOR.name?[OPERATOR.name,OPERATOR.address,OPERATOR.email].filter(Boolean).join(', '):'владелец сайта Conflikt (полные реквизиты указаны в Политике в отношении обработки персональных данных)';['rmC1','rmC2','rmC3','rmC4'].forEach(function(i){$(i).checked=false});$('rmGo').disabled=true;$('regModal').classList.remove('hidden')}
 function modalClose(){$('regModal').classList.add('hidden')}
 ['rmC1','rmC2','rmC3','rmC4'].forEach(function(i){$(i).onchange=function(){$('rmGo').disabled=!($('rmC1').checked&&$('rmC2').checked&&$('rmC3').checked&&$('rmC4').checked)}});
 $('chReg').onclick=modalOpen;
