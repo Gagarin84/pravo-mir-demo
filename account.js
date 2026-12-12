@@ -10,6 +10,7 @@ function msg(id,type,text){var e=$(id);e.className='msg'+(type?' '+type:'');e.te
 function busy(btn,on){$(btn).disabled=on}
 function tr(err){
   var m=(err&&err.message||'').toLowerCase();
+  if(m.indexOf('database error saving new user')>-1||m.indexOf('registration_not_allowed')>-1)return 'Регистрация доступна после одобрения и оплаты заявки. Сначала подайте заявку.';
   if(m.indexOf('captcha')>-1)return 'Проверка «Я не робот» не пройдена. Повторите попытку.';
   if(m.indexOf('invalid login')>-1)return 'Неверный email или пароль.';
   if(m.indexOf('email not confirmed')>-1)return 'Email ещё не подтверждён. Откройте письмо со ссылкой подтверждения.';
@@ -60,7 +61,6 @@ $('formLogin').addEventListener('submit',async function(e){
   busy('btnLogin',false);
   capReset('login');
 });
-
 $('formRegister').addEventListener('submit',async function(e){
   e.preventDefault();msg('msgAuth');
   var name=$('regName').value.trim(),email=$('regEmail').value.trim(),pass=$('regPass').value;
@@ -167,8 +167,7 @@ async function delFile(f){
   if(s.error||r.error||!r.data||!r.data.length){cardMsg(DM,'err','Не удалось удалить файл.');return}
   FLASH=['ok','Файл удалён.'];loadOne(CUR);
 }
-async function delAdd(a){
-  if(!window.confirm('Удалить приложение '+a.number+' вместе с файлами?'))return;
+async function delAdd(a){if(!window.confirm('Удалить приложение '+a.number+' вместе с файлами?'))return;
   var fl=FILES[a.id]||[];
   if(fl.length)await supabaseClient.storage.from('dispute-files').remove(fl.map(function(f){return f.path}));
   var f=await supabaseClient.from('dispute_files').delete().eq('addition_id',a.id);
@@ -218,6 +217,7 @@ async function addMaterial(did,role,text,files,shared){
   }
   return failed;
 }
+
 function makeTrack(status){
   var idx=0;STEPS.forEach(function(s,i){if(s[0]===status)idx=i});
   var ul=el('ul','track');
@@ -276,7 +276,8 @@ function buildChat(d){
 
 function timeline(d,see){
   var it=[{t:d.created_at,h:'Претензия подана'}];
-  (ADD[d.id]||[]).forEach(function(x){it.push({t:x.created_at,h:'Приложение '+x.number+' · '+authorLabel(x),x:x.content,f:FILES[x.id],a:x})}); (EV[d.id]||[]).forEach(function(n){it.push({t:n.created_at,h:(LABEL[n.from_status]||n.from_status)+' → '+(LABEL[n.to_status]||n.to_status),x:see?n.comment:'',e:1})});
+  (ADD[d.id]||[]).forEach(function(x){it.push({t:x.created_at,h:'Приложение '+x.number+' · '+authorLabel(x),x:x.content,f:FILES[x.id],a:x})});
+  (EV[d.id]||[]).forEach(function(n){it.push({t:n.created_at,h:(LABEL[n.from_status]||n.from_status)+' → '+(LABEL[n.to_status]||n.to_status),x:see?n.comment:'',e:1})});
   it.sort(function(a,b){return new Date(a.t)-new Date(b.t)});
   var ul=el('div','tl');
   it.forEach(function(i){
@@ -286,7 +287,7 @@ function timeline(d,see){
     if(i.f&&i.f.length)i.f.forEach(function(f){r.appendChild(fileRow(f,i.a,false))});
     if(i.a){
       var a=i.a,acts=el('div','btns');
-      if(a.withdrawn_at)r.appendChild(el('div','dmeta','↩ Отозвано автором, второй стороне не видно'));
+      if(a.withdrawn_at)r.appendChild(el('div','dmeta','↩️ Отозвано автором, второй стороне не видно'));
       else{
         if(IS_ADM)r.appendChild(shareRow(a));
         if(canDel(a))acts.appendChild(a.visible_to_opponent?actBtn('Отозвать приложение','btn sec',function(){wdAdd(a)}):actBtn('Удалить приложение','btn sec',function(){delAdd(a)}));
@@ -297,6 +298,7 @@ function timeline(d,see){
   });
   return ul;
 }
+
 function shareRow(a){
   var r=el('div','dmeta',a.visible_to_opponent?'👁 Видно второй стороне · ':'🔒 Только админ и заявитель · ');
   r.appendChild(actBtn(a.visible_to_opponent?'Скрыть':'Показать второй стороне','link',async function(){
@@ -363,7 +365,8 @@ function adminActs(d,p){
     var t=ta.value.trim();if(t.length<5){cardMsg(DM,'err','Напишите комментарий (не короче 5 символов). Его увидит заявитель.');return}
     setStatus(d.id,pending,t);
   }));
-  box.appendChild(lab);box.appendChild(ta);box.appendChild(okw); (FWD[d.status]||[]).forEach(function(f){
+  box.appendChild(lab);box.appendChild(ta);box.appendChild(okw);
+  (FWD[d.status]||[]).forEach(function(f){
     btns.appendChild(actBtn(f[1],'btn',function(){
       if(f[0]==='negotiation'&&!window.confirm('Передать претензию второй стороне? Она увидит спор после регистрации с email '+d.opponent_email+'.'))return;
       setStatus(d.id,f[0],null);
@@ -482,7 +485,8 @@ async function loadList(){
   var box=$(IS_ADM?'admList':'disputeList');
   if(!CUR)box.textContent='Загрузка…';
   try{
-    var q=supabaseClient.from('disputes').select(COLS+(IS_ADM?CLAIM:'')).order('created_at',{ascending:false}); var f=IS_ADM?$('admFilter').value:'';if(f)q=q.eq('status',f);
+    var q=supabaseClient.from('disputes').select(COLS+(IS_ADM?CLAIM:'')).order('created_at',{ascending:false});
+    var f=IS_ADM?$('admFilter').value:'';if(f)q=q.eq('status',f);
     var r=await q;
     if(r.error){box.textContent='';box.appendChild(el('p','empty','Не удалось загрузить споры. Обновите страницу.'));return}
     DISP=r.data;if(!CUR)drawList();

@@ -62,6 +62,7 @@
   var db = null;
   function getDb() {
     if (db) return db;
+    try { if (typeof supabaseClient !== 'undefined' && supabaseClient && supabaseClient.rpc) { db = supabaseClient; return db; } } catch (e) {}
     var names = ['sb', 'supabaseClient', 'db', 'client', 'supa'];
     for (var i = 0; i < names.length; i++) {
       var c = window[names[i]];
