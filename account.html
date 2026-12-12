@@ -20,14 +20,16 @@
 <form id="formLogin" novalidate>
 <label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="email" maxlength="254" required>
 <label for="loginPass">Пароль</label><input id="loginPass" type="password" autocomplete="current-password" maxlength="72" required>
-<button class="btn full" id="btnLogin" type="submit">Войти</button>
+<div id="capLogin" style="margin:12px 0"></div>
+  <button class="btn full" id="btnLogin" type="submit">Войти</button>
 <p class="hint"><button type="button" class="link" id="toForgot">Забыли пароль?</button></p>
 </form>
 <form id="formRegister" class="hidden" novalidate>
 <label for="regName">Имя</label><input id="regName" type="text" autocomplete="name" maxlength="100" required>
 <label for="regEmail">Email</label><input id="regEmail" type="email" autocomplete="email" maxlength="254" required>
 <label for="regPass">Пароль (не короче 8 символов)</label><input id="regPass" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
-<button class="btn full" id="btnRegister" type="submit">Зарегистрироваться</button>
+<div id="capRegister" style="margin:12px 0"></div>
+  <button class="btn full" id="btnRegister" type="submit">Зарегистрироваться</button>
 <p class="hint">После регистрации мы отправим письмо со ссылкой для подтверждения email.</p>
 </form>
 <div id="msgAuth" class="msg" role="alert"></div>
@@ -35,6 +37,7 @@
 <h2>Сброс пароля</h2><p>Укажите email, и мы отправим ссылку для создания нового пароля.</p>
 <form id="formForgot" novalidate>
 <label for="forgotEmail">Email</label><input id="forgotEmail" type="email" autocomplete="email" maxlength="254" required>
+<div id="capForgot" style="margin:12px 0"></div>
 <button class="btn full" id="btnForgot" type="submit">Отправить ссылку</button>
 <p class="hint"><button type="button" class="link" id="backToLogin">← Назад ко входу</button></p>
 </form>
@@ -77,6 +80,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-<script src="account.js?v=5"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
+<script src="account.js?v=6"></script>
 <script src="cookie-banner.js"></script>
 </body></html>
