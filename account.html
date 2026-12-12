@@ -15,14 +15,26 @@
 
 <section id="viewLoading" class="card"><p>Загрузка…</p></section>
 
+<section id="viewChoice" class="card hidden">
+<button type="button" class="btn full" id="chLogin" style="padding:18px;font-size:18px">Вход</button>
+<button type="button" class="btn sec full" id="chReg" style="padding:18px;font-size:18px">Регистрация</button>
+</section>
+
+<section id="viewType" class="card hidden">
+<button type="button" class="btn full" id="tpPerson" style="padding:18px;font-size:18px">Физическое лицо</button>
+<button type="button" class="btn sec full" id="tpCompany" style="padding:18px;font-size:18px">Юридическое лицо</button>
+<p class="hint"><button type="button" class="link" id="tpBack">← Назад</button></p>
+</section>
+
 <section id="viewAuth" class="card hidden">
-<div class="tabs"><button type="button" class="tab on" id="tabLogin">Вход</button><button type="button" class="tab" id="tabRegister">Регистрация</button></div>
+<div class="tabs hidden" id="authTabs"><button type="button" class="tab on" id="tabLogin">Вход</button><button type="button" class="tab" id="tabRegister">Регистрация</button></div>
 <form id="formLogin" novalidate>
 <label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="email" maxlength="254" required>
 <label for="loginPass">Пароль</label><input id="loginPass" type="password" autocomplete="current-password" maxlength="72" required>
 <div id="capLogin" style="margin:12px 0"></div>
   <button class="btn full" id="btnLogin" type="submit">Войти</button>
 <p class="hint"><button type="button" class="link" id="toForgot">Забыли пароль?</button></p>
+<p class="hint"><button type="button" class="link" id="loginBack">← Назад</button></p>
 </form>
 <form id="formRegister" class="hidden" novalidate>
 <label for="regName">Имя</label><input id="regName" type="text" autocomplete="name" maxlength="100" required>
@@ -80,7 +92,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
-<script src="account.js?v=7"></script>
+<script src="account.js?v=8"></script>
 <script src="requests-admin.js?v=3"></script>
 <script src="cookie-banner.js"></script>
 </body></html>

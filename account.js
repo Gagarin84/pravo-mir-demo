@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id)};
-var views=['viewLoading','viewAuth','viewForgot','viewRecovery','viewCabinet'];
+var views=['viewLoading','viewChoice','viewType','viewAuth','viewForgot','viewRecovery','viewCabinet'];
 var recoveryMode=false;
 var EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 var REDIRECT=location.origin+location.pathname;
@@ -45,6 +45,12 @@ $('tabLogin').onclick=function(){setTab(true)};
 $('tabRegister').onclick=function(){setTab(false)};
 $('toForgot').onclick=function(){msg('msgForgot');show('viewForgot')};
 $('backToLogin').onclick=function(){show('viewAuth');setTab(true)};
+$('chLogin').onclick=function(){show('viewAuth');setTab(true)};
+$('chReg').onclick=function(){show('viewType')};
+$('loginBack').onclick=function(){show('viewChoice')};
+$('tpBack').onclick=function(){show('viewChoice')};
+$('tpPerson').onclick=function(){location.href='apply.html?type=person'};
+$('tpCompany').onclick=function(){location.href='apply.html?type=company'};
 
 $('formLogin').addEventListener('submit',async function(e){
   e.preventDefault();msg('msgAuth');
@@ -109,7 +115,7 @@ $('formRecovery').addEventListener('submit',async function(e){
 $('btnLogout').onclick=async function(){
   stopChats();
   try{await supabaseClient.auth.signOut()}catch(x){}
-  show('viewAuth');setTab(true);
+  show('viewChoice');
 };
 
 var STEPS=[['new','Подана'],['review','Проверка'],['negotiation','Переговоры'],['resolved','Урегулировано'],['closed','Закрыто']];
@@ -533,7 +539,7 @@ async function fetchProfile(uid){
 async function route(session){
   var seq=++routeSeq; lastSession=session;
   if(recoveryMode){show('viewRecovery');return}
-  if(!session){loadedId=null;show('viewAuth');return}
+  if(!session){loadedId=null;if(location.hash==='#signup'){$('authTabs').classList.remove('hidden');show('viewAuth');setTab(false)}else show('viewChoice');return}
   show('viewLoading');
   var p=await fetchProfile(session.user.id);
   if(seq!==routeSeq)return;
