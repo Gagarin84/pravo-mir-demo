@@ -51,9 +51,7 @@
 <button class="btn full" id="btnRecovery" type="submit">Сохранить пароль</button>
 </form>
 <div id="msgRecovery" class="msg" role="alert"></div>
-</section>
-
-<section id="viewCabinet" class="card wide hidden">
+</section> <section id="viewCabinet" class="card wide hidden">
 <div class="top"><div><span class="role" id="roleBadge"></span><h2 id="hello" style="margin-top:8px"></h2></div><button type="button" class="btn sec" id="btnLogout" style="margin-top:0">Выйти</button></div>
 <div id="stubUser" class="hidden">
 <div class="sec2"><h3>Новая претензия</h3>
@@ -67,7 +65,7 @@
 </form><div id="msgDispute" class="msg" role="alert"></div></div>
 <div class="sec2"><h3>Мои споры</h3><div class="tabs"><button type="button" class="tab on" id="tabAct">Активные</button><button type="button" class="tab" id="tabArch">Архив</button></div><div id="disputeList"></div></div>
 </div>
-<div id="stubAdmin" class="hidden"><div class="sec2"><h3>Споры</h3>
+<div id="stubAdmin" class="hidden"><div class="sec2" id="reqBox"><h3>Заявки на регистрацию</h3><div id="msgReq" class="msg" role="alert"></div><div id="reqList"></div></div><div class="sec2"><h3>Споры</h3>
 <label for="admFilter">Показать</label>
 <select id="admFilter"><option value="">Все</option><option value="new">Подана (ждёт проверки)</option><option value="review">Проверка</option><option value="negotiation">Переговоры</option><option value="resolved">Урегулировано</option><option value="closed">Закрыто</option><option value="clarify">Нужны уточнения</option><option value="rejected">Отклонена</option></select>
 <div id="msgAdmin" class="msg" role="alert"></div><div id="admList"></div></div></div>
@@ -82,5 +80,6 @@
 <script src="config.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
 <script src="account.js?v=6"></script>
+<script src="requests-admin.js?v=1"></script>
 <script src="cookie-banner.js"></script>
 </body></html>
