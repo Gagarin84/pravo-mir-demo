@@ -195,6 +195,21 @@ var MIME={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/pn
 var COLS='id,claimant_id,opponent_email,title,description,amount,status,created_at,approved_at',CLAIM=',claimant:profiles!claimant_id(full_name,email)';
 var MAX_FILES=5,MAX_SIZE=5*1024*1024;
 var meId=null,meEmail='',IS_ADM=false,CUR=null,DM=null,FLASH=null,CHATT=[],ADD={},FILES={},EV={},DISP=[],curTab='act';
+function colsFor(){return COLS+(IS_ADM?',closed_at,archive_until,purged_at'+CLAIM:'')}
+function archInfo(d){
+  if(!IS_ADM)return '';
+  if(d.purged_at)return 'Архив очищен '+fmtDate(d.purged_at)+'. Содержимое дела удалено, карточка, платежи и журнал сохранены.';
+  if(d.status!=='closed')return '';
+  if(!d.archive_until)return 'Срок хранения в архиве не задан.';
+  var days=Math.ceil((new Date(d.archive_until)-Date.now())/864e5);
+  return days>0?'В архиве до '+fmtDate(d.archive_until)+' (осталось дней: '+days+').':'Срок хранения истёк '+fmtDate(d.archive_until)+'. Содержимое дела готово к очистке.';
+}
+function isDue(d){return !!d&&d.status==='closed'&&!d.purged_at&&!!d.archive_until&&new Date(d.archive_until)<=new Date()}
+function updArch(){
+  var e=$('archSummary');if(!e)return;
+  var n=DISP.filter(isDue).length;
+  e.textContent=n?'Дел с истёкшим сроком хранения: '+n:'';
+}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function fmtDate(s){try{return new Date(s).toLocaleDateString('ru-RU')}catch(x){return ''}}
 function fmtDT(s){try{return new Date(s).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(x){return ''}}
@@ -586,6 +601,8 @@ function renderDetail(){
   if(ht)p.appendChild(el('p',ht[0],ht[1]));
   if(d.status!=='rejected'&&d.status!=='clarify')p.appendChild(makeTrack(d.status));
   root.appendChild(p);
+  var ainf=archInfo(d);
+  if(ainf){p=pane('Архив');if(d.closed_at)p.appendChild(kv('Закрыто',fmtDate(d.closed_at)));p.appendChild(el('p',isDue(d)?'ask':'dmeta',ainf));root.appendChild(p)}
   if(IS_ADM){p=pane('Решение администратора');adminActs(d,p);root.appendChild(p)}
   if(IS_ADM){p=pane('Оплата медиации');payActs(d,p);root.appendChild(p)}
   if(mine&&!IS_ADM&&({new:1,review:1,clarify:1,negotiation:1})[d.status]){
@@ -606,7 +623,7 @@ function openDispute(id){
   loadData(id).then(function(){if(CUR===id){renderDetail();window.scrollTo(0,0)}});
 }
 async function loadOne(id){
-  var r=await supabaseClient.from('disputes').select(COLS+(IS_ADM?CLAIM:'')).eq('id',id).maybeSingle();
+  var r=await supabaseClient.from('disputes').select(colsFor()).eq('id',id).maybeSingle();
   if(!r.error){var i=DISP.findIndex(function(x){return x.id===id});if(r.data){if(i>-1)DISP[i]=r.data;else DISP.push(r.data)}else if(i>-1)DISP.splice(i,1)}
   await loadData(id);
   if(CUR===id)renderDetail();
@@ -619,7 +636,7 @@ function card(d){
   var c=el('div','dcard click'),h=el('h4','',d.title);
   h.appendChild(badge(d));c.appendChild(h);
   c.appendChild(el('p','dmeta','Подана '+fmtDate(d.created_at)+' · Сумма: '+fmtMoney(d.amount)+' · '+who(d)));
-  c.appendChild(el('p','clip',d.description));c.appendChild(el('p','go','Открыть дело →'));
+  c.appendChild(el('p','clip',d.description));var ai=archInfo(d);if(ai)c.appendChild(el('p','dmeta','🗄 '+ai));c.appendChild(el('p','go','Открыть дело →'));
   c.tabIndex=0;c.setAttribute('role','button');
   c.onclick=function(){openDispute(d.id)};
   c.onkeydown=function(e){if(e.key==='Enter')openDispute(d.id)};
@@ -627,6 +644,7 @@ function card(d){
 }
 function drawList(){
   stopChats();
+  if(IS_ADM)updArch();
   var box=$(IS_ADM?'admList':'disputeList');box.textContent='';
   var list=IS_ADM?DISP:DISP.filter(function(d){return curTab==='act'?ACTIVE[d.status]:!ACTIVE[d.status]});
   if(!list.length){box.appendChild(el('p','empty',IS_ADM?'Споров нет.':(curTab==='act'?'Активных споров нет.':'Архив пуст.')));return}
@@ -636,7 +654,7 @@ async function loadList(silent){
   var box=$(IS_ADM?'admList':'disputeList');
   if(!CUR&&!silent)box.textContent='Загрузка…';
   try{
-    var q=supabaseClient.from('disputes').select(COLS+(IS_ADM?CLAIM:'')).order('created_at',{ascending:false});
+    var q=supabaseClient.from('disputes').select(colsFor()).order('created_at',{ascending:false});
     var f=IS_ADM?$('admFilter').value:'';if(f)q=q.eq('status',f);
     var r=await q;
     if(r.error){
@@ -726,7 +744,8 @@ function setupAdminRefresh(){
     stamp.textContent='Обновлено в '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
   });
   b.id='btnAdmRefresh';
-  wrap.appendChild(b);wrap.appendChild(stamp);
+  var sum=el('span','dmeta','');sum.id='archSummary';
+  wrap.appendChild(b);wrap.appendChild(stamp);wrap.appendChild(sum);
   $('admList').parentNode.insertBefore(wrap,$('admList'));
 }
 setInterval(function(){if(IS_ADM&&loadedId&&!CUR&&!document.hidden)loadList(true)},60000);
