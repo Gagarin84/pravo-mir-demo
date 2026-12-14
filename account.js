@@ -105,8 +105,9 @@ $('formApply').addEventListener('submit',async function(e){
   try{
     var r=await supabaseClient.functions.invoke('submit-registration-request',{body:body});
     if(r.error){
-      var st=r.error.context&&r.error.context.status;
-      fail('msgApply',st===429?'Слишком много заявок. Подождите немного и повторите.':(st>=400&&st<500?'Не удалось принять заявку. Проверьте данные и пройдите проверку «Я не робот» заново.':'Сервис временно недоступен. Повторите попытку позже.'),r.error);
+      var st=r.error.context&&r.error.context.status,sm='';
+      try{var j=await r.error.context.json();sm=(j&&j.error)||''}catch(_x){}
+      fail('msgApply',sm||(st===429?'Слишком много заявок. Подождите немного и повторите.':(st>=400&&st<500?'Не удалось принять заявку. Проверьте данные и пройдите проверку «Я не робот» заново.':'Сервис временно недоступен. Повторите попытку позже.')),r.error);
     }else{
       $('formApply').reset();show('viewDone');
       clearTimeout(doneTimer);
