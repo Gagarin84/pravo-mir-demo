@@ -107,6 +107,7 @@
     var id = esc(r.id), d = state.busy ? ' disabled' : '';
     if (r.status === 'new') return '<button class="ab pr" data-a="approve" data-id="' + id + '"' + d + '>Одобрить</button><button class="ab dn" data-a="reject" data-id="' + id + '"' + d + '>Отклонить</button>';
     if (r.status === 'approved') return '<button class="ab pr" data-a="paid" data-id="' + id + '"' + d + '>Отметить оплату</button><button class="ab dn" data-a="reject" data-id="' + id + '"' + d + '>Отклонить</button>';
+    if (r.status === 'paid') return '<button class="ab dn" data-a="unpay" data-id="' + id + '"' + d + '>Отменить оплату</button>';
     return '';
   }
 
@@ -177,7 +178,11 @@
   var ERR = {
     not_admin: 'Недостаточно прав.',
     not_found: 'Заявка не найдена.',
-    wrong_status: 'Статус заявки уже изменился. Нажмите «Обновить».'
+    wrong_status: 'Статус заявки уже изменился. Нажмите «Обновить».',
+    bad_status: 'Статус заявки уже изменился. Нажмите «Обновить».',
+    forbidden: 'Недостаточно прав.',
+    reason_required: 'Укажите причину (не короче 5 символов).',
+    already_registered: 'Клиент уже зарегистрирован, оплату отменить нельзя.'
   };
   function errText(e) {
     var m = (e && e.message) || '';
@@ -197,6 +202,12 @@
       var reason = prompt('Причина отказа (её увидит заявитель):');
       if (!reason || reason.trim().length < 3) { if (reason !== null) say('Укажите причину отказа (не короче 3 символов).', 'err'); return; }
       fn = 'admin_reject_request'; args = { p_request_id: id, p_reason: reason.trim() };
+    } else if (kind === 'unpay') {
+      var why = prompt('Причина отмены оплаты (запишется в журнал):');
+      if (why === null) return;
+      if (why.trim().length < 5) { say('Укажите причину (не короче 5 символов).', 'err'); return; }
+      if (!window.confirm('Отменить оплату? Заявка вернётся в статус «Одобрена», номер договора и срок встречи будут сброшены.')) return;
+      fn = 'admin_revert_paid'; args = { p_request_id: id, p_reason: why.trim() };
     } else {
       var num = prompt('Номер договора:');
       if (!num || !num.trim()) return;
@@ -207,7 +218,7 @@
     catch (e) { res = { error: { message: 'network' } }; }
     state.busy = false;
     if (res.error) { say(errText(res.error), 'err'); render(); return; }
-    var okText = { approve: 'Заявка одобрена.', reject: 'Заявка отклонена.', paid: 'Оплата отмечена.' }[kind];
+    var okText = { approve: 'Заявка одобрена.', reject: 'Заявка отклонена.', paid: 'Оплата отмечена.', unpay: 'Оплата отменена, заявка снова «Одобрена».' }[kind];
     await load(true);
     say(okText, 'ok');
   }

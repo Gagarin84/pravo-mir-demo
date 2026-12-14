@@ -462,6 +462,14 @@ function adminActs(d,p){
   }));
   p.appendChild(btns);p.appendChild(box);
 }
+function payErr(e){
+  var m=(e&&e.message)||'';
+  if(m.indexOf('bad_status')>-1)return 'Статус платежа уже изменился. Обновите страницу.';
+  if(m.indexOf('forbidden')>-1)return 'Недостаточно прав.';
+  if(m.indexOf('reason_required')>-1)return 'Укажите причину (не короче 5 символов).';
+  if(m.indexOf('use_request_revert')>-1)return 'Оплата встречи отменяется в блоке «Заявки на регистрацию».';
+  return 'Ошибка: '+(m||'неизвестная');
+}
 var PKIND={intro_meeting:'Встреча',mediation:'Медиация'};
 var PSTAT={pending:'Ожидает оплаты',paid:'Оплачен',cancelled:'Отменён',canceled:'Отменён'};
 function payActs(d,p){
@@ -484,16 +492,30 @@ function payActs(d,p){
         bw.appendChild(actBtn('Отметить оплаченным','btn',async function(){
           if(!window.confirm('Отметить платёж на '+x.amount_byn+' BYN оплаченным?'))return;
           var q=await supabaseClient.rpc('admin_confirm_payment',{p_payment:x.id});
-          if(q.error){cardMsg(out,'err','Ошибка: '+(q.error.message||''));return}
+          if(q.error){cardMsg(out,'err',payErr(q.error));return}
           cardMsg(out,'ok','Платёж отмечен оплаченным.');refresh();
         }));
         bw.appendChild(actBtn('Отменить','btn sec',async function(){
           if(!window.confirm('Отменить этот счёт?'))return;
           var q=await supabaseClient.rpc('admin_cancel_payment',{p_payment:x.id});
-          if(q.error){cardMsg(out,'err','Ошибка: '+(q.error.message||''));return}
+          if(q.error){cardMsg(out,'err',payErr(q.error));return}
           cardMsg(out,'ok','Счёт отменён.');refresh();
         }));
         row.appendChild(bw);
+      }
+      if(x.status==='paid'&&x.kind==='mediation'){
+        var rb=el('div','btns');
+        rb.appendChild(actBtn('Отменить оплату','btn sec',async function(){
+          var why=window.prompt('Причина отмены оплаты (запишется в журнал):');
+          if(why===null)return;
+          why=why.trim();
+          if(why.length<5){cardMsg(out,'err','Укажите причину (не короче 5 символов).');return}
+          if(!window.confirm('Вернуть платёж на '+x.amount_byn+' BYN в статус «Ожидает оплаты»?'))return;
+          var q=await supabaseClient.rpc('admin_revert_payment',{p_payment:x.id,p_reason:why});
+          if(q.error){cardMsg(out,'err',payErr(q.error));return}
+          cardMsg(out,'ok','Оплата отменена, платёж снова ожидает оплаты.');refresh();
+        }));
+        row.appendChild(rb);
       }
       list.appendChild(row);
     });
@@ -506,7 +528,7 @@ function payActs(d,p){
     var h=Number(hrs.value);
     if(!isFinite(h)||h<=0){cardMsg(out,'err','Укажите плановые часы.');return}
     var q=await supabaseClient.rpc('admin_create_mediation_invoice',{p_dispute:d.id,p_planned_hours:h,p_note:note.value.trim()||null});
-    if(q.error){cardMsg(out,'err','Ошибка: '+(q.error.message||''));return}
+    if(q.error){cardMsg(out,'err',payErr(q.error));return}
     hrs.value='';note.value='';cardMsg(out,'ok','Счёт выставлен.');refresh();
   }));
   p.appendChild(bw2);p.appendChild(out);
