@@ -48,7 +48,6 @@ $('backToLogin').onclick=function(){show('viewAuth');setTab(true)};
 $('chLogin').onclick=function(){show('viewAuth');setTab(true)};
 $('loginBack').onclick=function(){show('viewChoice')};
 $('tpBack').onclick=function(){show('viewChoice')};
-
 var OPERATOR={name:'ООО «АБП Технолоджис»',address:'',email:''};
 var AK={name:'full_name',form:'company_form',company:'company_name',contact:'contact_person'};
 var applyType='person',doneTimer=null;
@@ -107,7 +106,6 @@ $('formApply').addEventListener('submit',async function(e){
   busy('btnApply',false);
   capReset('apply');
 });
-
 $('formLogin').addEventListener('submit',async function(e){
   e.preventDefault();msg('msgAuth');
   var email=$('loginEmail').value.trim(),pass=$('loginPass').value;
@@ -173,7 +171,6 @@ $('btnLogout').onclick=async function(){
   try{await supabaseClient.auth.signOut()}catch(x){}
   show('viewChoice');
 };
-
 var STEPS=[['new','Подана'],['review','Проверка'],['negotiation','Переговоры'],['resolved','Урегулировано'],['closed','Закрыто']];
 var LABEL={clarify:'Нужны уточнения',new:'Подана',review:'Проверка',negotiation:'Переговоры',resolved:'Урегулировано',closed:'Закрыто',rejected:'Отклонена'};
 var ROLE={claimant:'Заявитель',opponent:'Вторая сторона',admin:'Администратор Ex Delicto'};
@@ -190,7 +187,7 @@ var meId=null,meEmail='',IS_ADM=false,CUR=null,DM=null,FLASH=null,CHATT=[],ADD={
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function fmtDate(s){try{return new Date(s).toLocaleDateString('ru-RU')}catch(x){return ''}}
 function fmtDT(s){try{return new Date(s).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(x){return ''}}
-function fmtMoney(n){var v=Number(n)||0;return v?v.toLocaleString('ru-RU')+' ₽':'не указана'}
+function fmtMoney(n){var v=Number(n)||0;return v?v.toLocaleString('ru-RU')+' BYN':'не указана'}
 function fmtSize(b){return b>=1048576?(b/1048576).toFixed(1)+' МБ':Math.max(1,Math.round(b/1024))+' КБ'}
 function extOf(n){var m=/\.([A-Za-z0-9]+)$/.exec(n||'');return m?m[1].toLowerCase():''}
 function stopChats(){CHATT.forEach(function(f){try{f()}catch(x){}});CHATT=[]}
@@ -229,7 +226,8 @@ async function delFile(f){
   if(s.error||r.error||!r.data||!r.data.length){cardMsg(DM,'err','Не удалось удалить файл.');return}
   FLASH=['ok','Файл удалён.'];loadOne(CUR);
 }
-async function delAdd(a){if(!window.confirm('Удалить приложение '+a.number+' вместе с файлами?'))return;
+async function delAdd(a){
+  if(!window.confirm('Удалить приложение '+a.number+' вместе с файлами?'))return;
   var fl=FILES[a.id]||[];
   if(fl.length)await supabaseClient.storage.from('dispute-files').remove(fl.map(function(f){return f.path}));
   var f=await supabaseClient.from('dispute_files').delete().eq('addition_id',a.id);
@@ -279,7 +277,6 @@ async function addMaterial(did,role,text,files,shared){
   }
   return failed;
 }
-
 function makeTrack(status){
   var idx=0;STEPS.forEach(function(s,i){if(s[0]===status)idx=i});
   var ul=el('ul','track');
@@ -397,7 +394,11 @@ function hint(d,mine){
 async function setStatus(id,to,comment){
   try{
     var r=await supabaseClient.rpc('admin_set_status',{p_dispute:id,p_status:to,p_comment:comment||null});
-    if(r.error){cardMsg(DM,'err','Не удалось изменить решение: '+(r.error.message||'ошибка'));return}
+    if(r.error){
+      var m=r.error.message||'';
+      cardMsg(DM,'err',m.indexOf('prepayment_required')>-1?'Нельзя передать дело второй стороне: сначала выставьте счёт на медиацию и отметьте его оплаченным (блок «Оплата медиации» ниже).':'Не удалось изменить решение: '+(m||'ошибка'));
+      return;
+    }
     FLASH=['ok','Решение сохранено и записано в историю.'];loadOne(CUR);
   }catch(x){cardMsg(DM,'err','Нет соединения с сервером.')}
 }
@@ -405,8 +406,7 @@ async function loadNotes(id,box){
   box.textContent='Загрузка…';
   try{
     var r=await supabaseClient.from('dispute_notes').select('note,created_at').eq('dispute_id',id).order('created_at',{ascending:false});
-    box.textContent='';
-    if(r.error){box.appendChild(el('p','empty','Не удалось загрузить заметки.'));return}
+    box.textContent=''; if(r.error){box.appendChild(el('p','empty','Не удалось загрузить заметки.'));return}
     var ta=el('textarea');ta.maxLength=2000;ta.style.minHeight='70px';
     var add=actBtn('Добавить заметку','btn sec',async function(){
       var t=ta.value.trim();if(!t)return;
@@ -444,6 +444,56 @@ function adminActs(d,p){
     cardMsg(DM,'ok','Приглашение отправлено на '+d.opponent_email+'.');
   }));
   p.appendChild(btns);p.appendChild(box);
+}
+var PKIND={intro_meeting:'Встреча',mediation:'Медиация'};
+var PSTAT={pending:'Ожидает оплаты',paid:'Оплачен',cancelled:'Отменён',canceled:'Отменён'};
+function payActs(d,p){
+  var list=el('div'),out=el('div','msg cmsg');
+  var hrs=el('input');hrs.type='number';hrs.min='0.25';hrs.step='0.25';hrs.placeholder='Плановые часы, например 3';
+  var note=el('input');note.type='text';note.maxLength=200;note.placeholder='Примечание (необязательно)';
+  async function refresh(){
+    list.textContent='Загрузка…';
+    var r=await supabaseClient.rpc('admin_dispute_payments',{p_dispute:d.id});
+    list.textContent='';
+    if(r.error){list.appendChild(el('p','empty','Не удалось загрузить платежи.'));return}
+    if(!r.data.length)list.appendChild(el('p','empty','Платежей по делу нет.'));
+    r.data.forEach(function(x){
+      var row=el('div','note');
+      row.appendChild(el('div','dmeta',fmtDT(x.created_at)+' · '+(PKIND[x.kind]||x.kind)));
+      row.appendChild(el('b','',x.amount_byn+' BYN · '+(PSTAT[x.status]||x.status)+(x.paid_at?' · оплачен '+fmtDT(x.paid_at):'')));
+      if(x.note)row.appendChild(el('div','dtext',x.note));
+      if(x.status==='pending'){
+        var bw=el('div','btns');
+        bw.appendChild(actBtn('Отметить оплаченным','btn',async function(){
+          if(!window.confirm('Отметить платёж на '+x.amount_byn+' BYN оплаченным?'))return;
+          var q=await supabaseClient.rpc('admin_confirm_payment',{p_payment:x.id});
+          if(q.error){cardMsg(out,'err','Ошибка: '+(q.error.message||''));return}
+          cardMsg(out,'ok','Платёж отмечен оплаченным.');refresh();
+        }));
+        bw.appendChild(actBtn('Отменить','btn sec',async function(){
+          if(!window.confirm('Отменить этот счёт?'))return;
+          var q=await supabaseClient.rpc('admin_cancel_payment',{p_payment:x.id});
+          if(q.error){cardMsg(out,'err','Ошибка: '+(q.error.message||''));return}
+          cardMsg(out,'ok','Счёт отменён.');refresh();
+        }));
+        row.appendChild(bw);
+      }
+      list.appendChild(row);
+    });
+  }
+  p.appendChild(list);
+  p.appendChild(el('p','dmeta','Новый счёт на медиацию: сумма считается по тарифу из плановых часов.'));
+  p.appendChild(hrs);p.appendChild(note);
+  var bw2=el('div','btns');
+  bw2.appendChild(actBtn('Выставить счёт','btn sec',async function(){
+    var h=Number(hrs.value);
+    if(!isFinite(h)||h<=0){cardMsg(out,'err','Укажите плановые часы.');return}
+    var q=await supabaseClient.rpc('admin_create_mediation_invoice',{p_dispute:d.id,p_planned_hours:h,p_note:note.value.trim()||null});
+    if(q.error){cardMsg(out,'err','Ошибка: '+(q.error.message||''));return}
+    hrs.value='';note.value='';cardMsg(out,'ok','Счёт выставлен.');refresh();
+  }));
+  p.appendChild(bw2);p.appendChild(out);
+  refresh();
 }
 function canAttach(d,mine){
   if(IS_ADM)return d.status!=='closed';
@@ -488,8 +538,7 @@ function renderDetail(){
   DM=el('div','msg cmsg');if(FLASH){cardMsg(DM,FLASH[0],FLASH[1]);FLASH=null}root.appendChild(DM);
   var p=pane(),h=el('h3','',d.title);h.appendChild(badge(d));p.appendChild(h);
   var g=el('div','grid');
-  g.appendChild(kv('Подана',fmtDate(d.created_at)));g.appendChild(kv('Сумма',fmtMoney(d.amount)));
-  if(IS_ADM)g.appendChild(kv('Заявитель',(cl.full_name||'без имени')+' ('+(cl.email||'—')+')'));
+  g.appendChild(kv('Подана',fmtDate(d.created_at)));g.appendChild(kv('Сумма',fmtMoney(d.amount))); if(IS_ADM)g.appendChild(kv('Заявитель',(cl.full_name||'без имени')+' ('+(cl.email||'—')+')'));
   else g.appendChild(kv('Ваша роль',mine?'Заявитель':'Вторая сторона'));
   if(see)g.appendChild(kv('Вторая сторона',d.opponent_email));
   p.appendChild(g);p.appendChild(el('p','dtext',d.description));root.appendChild(p);
@@ -498,6 +547,7 @@ function renderDetail(){
   if(d.status!=='rejected'&&d.status!=='clarify')p.appendChild(makeTrack(d.status));
   root.appendChild(p);
   if(IS_ADM){p=pane('Решение администратора');adminActs(d,p);root.appendChild(p)}
+  if(IS_ADM){p=pane('Оплата медиации');payActs(d,p);root.appendChild(p)}
   if(mine&&!IS_ADM&&({new:1,review:1,clarify:1,negotiation:1})[d.status]){
     p=pane('Отзыв претензии');
     p.appendChild(el('p','dmeta','Если претензия больше не нужна, её можно отозвать. Спор закроется, материалы сохранятся в деле.'));
@@ -571,7 +621,7 @@ $('formDispute').addEventListener('submit',async function(e){
   busy('btnDispute',true);
   try{
     var r=await supabaseClient.from('disputes').insert({claimant_id:meId,opponent_email:opp,title:title,description:desc,amount:amount,status:'new'}).select('id').single();
-    if(r.error||!r.data){msg('msgDispute','err','Не удалось подать претензию. Попробуйте позже.')}
+    if(r.error||!r.data){msg('msgDispute','err','Не удалось подать претензию. Для подачи нужна оплаченная встреча с медиатором; если она уже оплачена, повторите попытку позже.')}
     else{
       var failed=files.length?await addMaterial(r.data.id,'claimant','Файлы, приложенные к претензии',files):0;
       if(failed)msg('msgDispute','info','Претензия подана, но файлы загрузились не полностью. Добавьте их в карточке дела.');
