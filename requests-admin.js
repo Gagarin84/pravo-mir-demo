@@ -36,28 +36,39 @@
   '#reqBox .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 24px;margin-bottom:14px}' +
   '#reqBox .grid small{display:block;color:var(--mute);font-size:12px}' +
   '#reqBox .ab{border:0;border-radius:99px;padding:9px 18px;font-size:14px;font-weight:600;cursor:pointer;margin-right:8px}' +
+  '#reqBox .ab:disabled{opacity:.55;cursor:wait}' +
   '#reqBox .ab.pr{background:var(--blue);color:#fff}#reqBox .ab.gh{background:#e8e8ed;color:var(--ink)}' +
   '#reqBox .ab.dn{background:#ffe9e8;color:#c4281c}' +
   '#reqBox .empty{padding:40px;text-align:center;color:var(--mute)}' +
-  '#reqBox .msg{min-height:0}';
+  '#reqBox .upd{font-size:12px;color:var(--mute)}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var LABEL = {new:'Новая', approved:'Одобрена', paid:'Оплачена', rejected:'Отклонена', registered:'Зарегистрирован'};
   var ORDER = ['new','approved','paid','registered','rejected'];
-  var state = { rows: [], filter: 'all', q: '', sort: 'created_at', dir: -1, open: null };
+  var state = { rows: [], filter: 'all', q: '', sort: 'created_at', dir: -1, open: null, busy: false, updated: null };
+  var REFRESH_MS = 30000;
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
   }
-  function say(t) { if (msg) msg.textContent = t || ''; }
+  // Сообщение всегда видно (в общем CSS .msg скрыт без класса err/ok/info)
+  function say(t, type) {
+    if (!msg) return;
+    msg.textContent = t || '';
+    msg.className = 'msg' + (type ? ' ' + type : '');
+    msg.style.display = t ? 'block' : 'none';
+    if (t && !type) { msg.style.background = '#f5f5f7'; msg.style.color = '#6e6e73'; }
+    else { msg.style.background = ''; msg.style.color = ''; }
+  }
   function nameOf(r) {
     return r.applicant_type === 'company'
       ? ((r.company_form || '') + ' ' + (r.company_name || '')).trim()
       : (r.full_name || '');
   }
   function fmt(d) { return d ? new Date(d).toLocaleString('ru-RU', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—'; }
+  function fmtTime(d) { return d ? d.toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit',second:'2-digit'}) : ''; }
 
   var db = null;
   function getDb() {
@@ -93,9 +104,9 @@
   }
 
   function actions(r) {
-    var id = esc(r.id);
-    if (r.status === 'new') return '<button class="ab pr" data-a="approve" data-id="' + id + '">Одобрить</button><button class="ab dn" data-a="reject" data-id="' + id + '">Отклонить</button>';
-    if (r.status === 'approved') return '<button class="ab pr" data-a="paid" data-id="' + id + '">Отметить оплату</button><button class="ab dn" data-a="reject" data-id="' + id + '">Отклонить</button>';
+    var id = esc(r.id), d = state.busy ? ' disabled' : '';
+    if (r.status === 'new') return '<button class="ab pr" data-a="approve" data-id="' + id + '"' + d + '>Одобрить</button><button class="ab dn" data-a="reject" data-id="' + id + '"' + d + '>Отклонить</button>';
+    if (r.status === 'approved') return '<button class="ab pr" data-a="paid" data-id="' + id + '"' + d + '>Отметить оплату</button><button class="ab dn" data-a="reject" data-id="' + id + '"' + d + '>Отклонить</button>';
     return '';
   }
 
@@ -123,14 +134,15 @@
       '<div class="seg"><button data-f="all" class="' + (state.filter === 'all' ? 'on' : '') + '">Все</button>' +
       '<button data-f="new" class="' + (state.filter === 'new' ? 'on' : '') + '">Новые</button>' +
       '<button data-f="approved" class="' + (state.filter === 'approved' ? 'on' : '') + '">К оплате</button></div>' +
-      '<button class="ab gh" data-a="reload">Обновить</button></div>';
+      '<button class="ab gh" data-a="reload">Обновить</button>' +
+      '<span class="upd">' + (state.updated ? 'Обновлено в ' + fmtTime(state.updated) : '') + '</span></div>';
     var rows = visibleRows();
     var arrow = function (k) { return state.sort === k ? (state.dir > 0 ? ' ↑' : ' ↓') : ''; };
     h += '<div class="tw"><table><thead><tr>' +
       '<th data-s="name">Заявитель' + arrow('name') + '</th><th data-s="applicant_type">Тип' + arrow('applicant_type') + '</th>' +
       '<th data-s="email">Контакты' + arrow('email') + '</th><th data-s="created_at">Дата' + arrow('created_at') + '</th>' +
       '<th data-s="status">Статус' + arrow('status') + '</th></tr></thead><tbody>';
-    if (!rows.length) h += '<tr><td colspan="5" class="empty">Заявок не найдено</td></tr>';
+    if (!rows.length) h += '<tr><td colspan="5" class="empty">' + (state.rows.length ? 'Заявок по этому фильтру нет' : 'Заявок пока нет') + '</td></tr>';
     rows.forEach(function (r) {
       h += '<tr class="r' + (state.open === r.id ? ' open' : '') + '" data-id="' + esc(r.id) + '">' +
         '<td><div class="nm">' + esc(nameOf(r)) + '</div></td>' +
@@ -146,34 +158,63 @@
     if (keep) { var s = document.getElementById('reqSearch'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
   }
 
-  async function load() {
+  var lastLoad = 0;
+  async function load(silent) {
     var c = getDb();
-    if (!c) { say('Не удалось определить клиент Supabase.'); return; }
-    say('Загрузка…');
-    var res = await c.rpc('admin_list_requests');
-    if (res.error) { say('Ошибка загрузки заявок: ' + res.error.message); return; }
+    if (!c) { say('Не удалось определить клиент Supabase. Обновите страницу.', 'err'); return; }
+    if (!silent) say('Загрузка…');
+    var res;
+    try { res = await c.rpc('admin_list_requests'); }
+    catch (e) { if (!silent) say('Нет соединения с сервером.', 'err'); return; }
+    lastLoad = Date.now();
+    if (res.error) { say('Ошибка загрузки заявок: ' + res.error.message, 'err'); return; }
     say('');
     state.rows = res.data || [];
+    state.updated = new Date();
     render();
   }
 
+  var ERR = {
+    not_admin: 'Недостаточно прав.',
+    not_found: 'Заявка не найдена.',
+    wrong_status: 'Статус заявки уже изменился. Нажмите «Обновить».'
+  };
+  function errText(e) {
+    var m = (e && e.message) || '';
+    for (var k in ERR) if (m.indexOf(k) > -1) return ERR[k];
+    return 'Ошибка: ' + (m || 'неизвестная');
+  }
+
   async function act(kind, id) {
+    if (state.busy) return;
     var c = getDb(), res;
-    if (kind === 'approve') res = await c.rpc('admin_approve_request', { p_request_id: id });
-    else if (kind === 'reject') {
-      var reason = prompt('Причина отказа:'); if (!reason) return;
-      res = await c.rpc('admin_reject_request', { p_request_id: id, p_reason: reason });
+    if (!c) { say('Не удалось определить клиент Supabase. Обновите страницу.', 'err'); return; }
+    var args, fn;
+    if (kind === 'approve') {
+      if (!window.confirm('Одобрить заявку? Заявитель получит письмо с дальнейшими шагами.')) return;
+      fn = 'admin_approve_request'; args = { p_request_id: id };
+    } else if (kind === 'reject') {
+      var reason = prompt('Причина отказа (её увидит заявитель):');
+      if (!reason || reason.trim().length < 3) { if (reason !== null) say('Укажите причину отказа (не короче 3 символов).', 'err'); return; }
+      fn = 'admin_reject_request'; args = { p_request_id: id, p_reason: reason.trim() };
     } else {
-      var num = prompt('Номер договора:'); if (!num) return;
-      res = await c.rpc('admin_mark_paid', { p_request_id: id, p_contract: num });
+      var num = prompt('Номер договора:');
+      if (!num || !num.trim()) return;
+      fn = 'admin_mark_paid'; args = { p_request_id: id, p_contract: num.trim() };
     }
-    if (res.error) { say('Ошибка: ' + res.error.message); return; }
-    await load();
+    state.busy = true; render(); say('Выполняем…');
+    try { res = await c.rpc(fn, args); }
+    catch (e) { res = { error: { message: 'network' } }; }
+    state.busy = false;
+    if (res.error) { say(errText(res.error), 'err'); render(); return; }
+    var okText = { approve: 'Заявка одобрена.', reject: 'Заявка отклонена.', paid: 'Оплата отмечена.' }[kind];
+    await load(true);
+    say(okText, 'ok');
   }
 
   list.addEventListener('click', function (e) {
     var a = e.target.closest('[data-a]');
-    if (a) { e.stopPropagation(); if (a.dataset.a === 'reload') load(); else act(a.dataset.a, a.dataset.id); return; }
+    if (a) { e.stopPropagation(); if (a.dataset.a === 'reload') { load().then(function () { if (!msg.textContent) say('Список обновлён.', 'ok'); }); } else act(a.dataset.a, a.dataset.id); return; }
     var f = e.target.closest('[data-f]');
     if (f) { state.filter = f.dataset.f; render(); return; }
     var s = e.target.closest('th[data-s]');
@@ -185,10 +226,12 @@
     if (e.target.id === 'reqSearch') { state.q = e.target.value; render(); }
   });
 
+  // Первая загрузка при открытии панели админа и автообновление каждые 30 секунд
   var loaded = false;
   setInterval(function () {
     var shown = adm.offsetParent !== null;
-    if (shown && !loaded) { loaded = true; load(); }
-    if (!shown) loaded = false;
-  }, 500);
+    if (shown && !loaded) { loaded = true; load(); return; }
+    if (!shown) { loaded = false; return; }
+    if (!document.hidden && !state.busy && Date.now() - lastLoad > REFRESH_MS) load(true);
+  }, 1000);
 })();

@@ -1,3 +1,4 @@
+/* Ex Delicto — account.js (версия с доработками: сообщения об ошибках, проверка права подачи спора, автообновление админки) */
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id)};
@@ -6,12 +7,13 @@ var recoveryMode=false;
 var EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 var REDIRECT=location.origin+location.pathname;
 function show(id){views.forEach(function(v){$(v).classList.toggle('hidden',v!==id)})}
-function msg(id,type,text){var e=$(id);e.className='msg'+(type?' '+type:'');e.textContent=text||''}
-function busy(btn,on){$(btn).disabled=on}
+function msg(id,type,text){var e=$(id);if(!e)return;e.className='msg'+(type?' '+type:'');e.textContent=text||''}
+function fail(id,text,err){if(err){try{console.error(text,err)}catch(x){}}msg(id,'err',text)}
+function busy(btn,on){var b=$(btn);if(b)b.disabled=on}
 function tr(err){
-  var m=(err&&err.message||'').toLowerCase();
+  var m=((err&&err.message)||'').toLowerCase();
   if(m.indexOf('database error saving new user')>-1||m.indexOf('registration_not_allowed')>-1)return 'Регистрация доступна после одобрения и оплаты заявки. Сначала подайте заявку.';
-  if(m.indexOf('captcha')>-1)return 'Проверка «Я не робот» не пройдена. Повторите попытку.';
+  if(m.indexOf('captcha')>-1||m.indexOf('turnstile')>-1)return 'Проверка «Я не робот» не пройдена. Повторите попытку.';
   if(m.indexOf('invalid login')>-1)return 'Неверный email или пароль.';
   if(m.indexOf('email not confirmed')>-1)return 'Email ещё не подтверждён. Откройте письмо со ссылкой подтверждения.';
   if(m.indexOf('rate limit')>-1||m.indexOf('too many')>-1||(err&&err.status===429))return 'Слишком много попыток. Подождите немного и повторите.';
@@ -23,19 +25,25 @@ function tr(err){
 
 var SITEKEY='0x4AAAAAAGqk0jQPdiR5wLVI';
 var capIds={};
-window.addEventListener('load',function(){
+var CAP_EL={login:'capLogin',register:'capRegister',forgot:'capForgot'};
+function renderCaps(){
   if(!window.turnstile)return;
-  [['login','capLogin'],['register','capRegister'],['forgot','capForgot']].forEach(function(p){
-    var el=document.getElementById(p[1]);
-    if(el)capIds[p[0]]=turnstile.render(el,{sitekey:SITEKEY,language:'ru'});
+  Object.keys(CAP_EL).forEach(function(k){
+    var el=document.getElementById(CAP_EL[k]);
+    if(el&&capIds[k]==null){try{capIds[k]=turnstile.render(el,{sitekey:SITEKEY,language:'ru'})}catch(x){}}
   });
-});
+}
+window.addEventListener('load',function(){renderCaps();setTimeout(renderCaps,2500);setTimeout(renderCaps,6000)});
 function capGet(k){return(window.turnstile&&capIds[k]!=null)?turnstile.getResponse(capIds[k]):''}
 function capReset(k){if(window.turnstile&&capIds[k]!=null)turnstile.reset(capIds[k])}
+function capHint(k){
+  return(window.turnstile&&capIds[k]!=null)
+    ?'Пройдите проверку «Я не робот».'
+    :'Проверка «Я не робот» не загрузилась. Обновите страницу (Ctrl+F5) или попробуйте другую сеть.';
+}
 if(typeof supabaseClient==='undefined'){
   show('viewAuth');msg('msgAuth','err','Не удалось подключиться к сервису. Обновите страницу.');return;
 }
-
 function setTab(login){
   $('tabLogin').classList.toggle('on',login);$('tabRegister').classList.toggle('on',!login);
   $('formLogin').classList.toggle('hidden',!login);$('formRegister').classList.toggle('hidden',login);
@@ -66,7 +74,7 @@ function openApply(t){
   $('gCompany').classList.toggle('hidden',t!=='company');
   $('hApply').textContent=t==='person'?'Регистрация: физическое лицо':'Регистрация: юридическое лицо';
   msg('msgApply');show('viewApply');
-  if(window.turnstile&&capIds.apply==null)capIds.apply=turnstile.render($('capApply'),{sitekey:SITEKEY,language:'ru'});
+  if(window.turnstile&&capIds.apply==null){try{capIds.apply=turnstile.render($('capApply'),{sitekey:SITEKEY,language:'ru'})}catch(x){}}
 }
 $('tpPerson').onclick=function(){openApply('person')};
 $('tpCompany').onclick=function(){openApply('company')};
@@ -91,18 +99,20 @@ $('formApply').addEventListener('submit',async function(e){
   if(phone.replace(/\D/g,'').length<10){msg('msgApply','err','Введите корректный телефон.');return}
   if(address.length<5){msg('msgApply','err','Укажите адрес.');return}
   var tok=capGet('apply');
-  if(!tok){msg('msgApply','err','Пройдите проверку «Я не робот».');return}
+  if(!tok){msg('msgApply','err',capHint('apply'));return}
   body.captcha=tok;
   busy('btnApply',true);
   try{
     var r=await supabaseClient.functions.invoke('submit-registration-request',{body:body});
-    if(r.error){msg('msgApply','err','Не удалось отправить заявку. Проверьте данные и повторите попытку.')}
-    else{
+    if(r.error){
+      var st=r.error.context&&r.error.context.status;
+      fail('msgApply',st===429?'Слишком много заявок. Подождите немного и повторите.':(st>=400&&st<500?'Не удалось принять заявку. Проверьте данные и пройдите проверку «Я не робот» заново.':'Сервис временно недоступен. Повторите попытку позже.'),r.error);
+    }else{
       $('formApply').reset();show('viewDone');
       clearTimeout(doneTimer);
-      doneTimer=setTimeout(function(){if(!$('viewDone').classList.contains('hidden'))goMain()},10000);
+      doneTimer=setTimeout(function(){if(!$('viewDone').classList.contains('hidden'))goMain()},30000);
     }
-  }catch(x){msg('msgApply','err',tr(x))}
+  }catch(x){fail('msgApply',tr(x),x)}
   busy('btnApply',false);
   capReset('apply');
 });
@@ -114,7 +124,7 @@ $('formLogin').addEventListener('submit',async function(e){
   busy('btnLogin',true);
   try{
     var tok=capGet('login');
-    if(!tok){msg('msgAuth','err','Пройдите проверку «Я не робот».');busy('btnLogin',false);return}
+    if(!tok){msg('msgAuth','err',capHint('login'));busy('btnLogin',false);return}
     var r=await supabaseClient.auth.signInWithPassword({email:email,password:pass,options:{captchaToken:tok}});
     if(r.error)msg('msgAuth','err',tr(r.error));
   }catch(x){msg('msgAuth','err',tr(x))}
@@ -130,7 +140,7 @@ $('formRegister').addEventListener('submit',async function(e){
   busy('btnRegister',true);
   try{
     var tok=capGet('register');
-    if(!tok){msg('msgAuth','err','Пройдите проверку «Я не робот».');busy('btnRegister',false);return}
+    if(!tok){msg('msgAuth','err',capHint('register'));busy('btnRegister',false);return}
     var r=await supabaseClient.auth.signUp({email:email,password:pass,options:{data:{full_name:name},emailRedirectTo:REDIRECT,captchaToken:tok}});
     if(r.error){msg('msgAuth','err',tr(r.error))}
     else if(!r.data.session){msg('msgAuth','ok','Подтвердите email по ссылке из письма. После подтверждения вы сможете войти.');$('formRegister').reset()}
@@ -145,7 +155,7 @@ $('formForgot').addEventListener('submit',async function(e){
   busy('btnForgot',true);
   try{
     var tok=capGet('forgot');
-    if(!tok){msg('msgForgot','err','Пройдите проверку «Я не робот».');busy('btnForgot',false);return}
+    if(!tok){msg('msgForgot','err',capHint('forgot'));busy('btnForgot',false);return}
     var r=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:REDIRECT,captchaToken:tok});
     if(r.error)msg('msgForgot','err',tr(r.error));
     else msg('msgForgot','ok','Если такой email зарегистрирован, мы отправили ссылку для сброса пароля.');
@@ -192,7 +202,7 @@ function fmtSize(b){return b>=1048576?(b/1048576).toFixed(1)+' МБ':Math.max(1,
 function extOf(n){var m=/\.([A-Za-z0-9]+)$/.exec(n||'');return m?m[1].toLowerCase():''}
 function stopChats(){CHATT.forEach(function(f){try{f()}catch(x){}});CHATT=[]}
 function actBtn(text,cls,fn){var b=el('button',cls,text);b.type='button';b.onclick=fn;return b}
-function cardMsg(n,type,text){n.className='msg cmsg'+(type?' '+type:'');n.textContent=text||''}
+function cardMsg(n,type,text){if(!n)return;n.className='msg cmsg'+(type?' '+type:'');n.textContent=text||''}
 function checkFiles(files){
   if(files.length>MAX_FILES)return 'Можно прикрепить не больше '+MAX_FILES+' файлов к одному приложению.';
   for(var i=0;i<files.length;i++){
@@ -203,6 +213,7 @@ function checkFiles(files){
   }
   return '';
 }
+function isDenied(err){return !!err&&(err.code==='42501'||/row-level security|permission denied/i.test(err.message||''))}
 async function openFile(path,holder,name){
   var ext=extOf(path),w=ext==='docx'?null:window.open('','_blank');
   holder.textContent='Открываем…';
@@ -238,7 +249,7 @@ async function delAdd(a){
 function authorLabel(a){return a.author_id===meId?'Вы':(ROLE[a.author_role]||'Участник')}
 async function wdAdd(a){
   if(!window.confirm('Отозвать приложение '+a.number+'? Вторая сторона его больше не увидит, но в деле оно сохранится.'))return;
-  var r=await supabaseClient.rpc('withdraw_addition',{p_addition:a.id});
+  var r=await supabaseClient.rpc('withdraw_addition',{p_addition:a.id,p_reason:null});
   if(r.error){cardMsg(DM,'err','Не удалось отозвать приложение.');return}
   FLASH=['ok','Приложение отозвано.'];loadOne(CUR);
 }
@@ -256,11 +267,12 @@ async function loadData(id){
       supabaseClient.from('dispute_files').select('addition_id,path,original_name,size_bytes').eq('dispute_id',id).order('created_at',{ascending:true}),
       supabaseClient.from('dispute_events').select('from_status,to_status,comment,created_at').eq('dispute_id',id)
     ]);
-    if(a[0].error)a[0]=await T.select(sel).eq('dispute_id',id).order('number',{ascending:true});
+    if(a[0].error)a[0]=await supabaseClient.from('dispute_additions').select(sel).eq('dispute_id',id).order('number',{ascending:true});
     ADD[id]=a[0].error?[]:a[0].data;
     ADD[id].forEach(function(x){FILES[x.id]=[]});
     if(!a[1].error)a[1].data.forEach(function(x){(FILES[x.addition_id]=FILES[x.addition_id]||[]).push(x)});
     EV[id]=a[2].error?[]:a[2].data;
+    [a[0],a[1],a[2]].forEach(function(q){if(q.error){try{console.warn('loadData:',q.error.message)}catch(x){}}});
   }catch(x){ADD[id]=ADD[id]||[];EV[id]=EV[id]||[]}
 }
 async function addMaterial(did,role,text,files,shared){
@@ -316,9 +328,11 @@ function buildChat(d){
     var send=actBtn('Отправить','btn',async function(){
       var t=ta.value.trim();if(!t){cardMsg(out,'err','Введите сообщение.');return}
       send.disabled=true;cardMsg(out);
-      var r=await supabaseClient.from('messages').insert({dispute_id:d.id,sender_id:meId,content:t});
+      var r;
+      try{r=await supabaseClient.from('messages').insert({dispute_id:d.id,sender_id:meId,content:t})}
+      catch(x){r={error:{message:'network'}}}
       send.disabled=false;
-      if(r.error){cardMsg(out,'err','Не удалось отправить. Возможно, статус спора изменился. Обновите страницу.');return}
+      if(r.error){cardMsg(out,'err',isDenied(r.error)?'Отправка недоступна: статус спора изменился. Обновите страницу.':'Не удалось отправить сообщение. Проверьте соединение и повторите.');return}
       ta.value='';await refresh();list.scrollTop=list.scrollHeight;
     });
     row.appendChild(ta);row.appendChild(send);box.appendChild(row);
@@ -406,7 +420,8 @@ async function loadNotes(id,box){
   box.textContent='Загрузка…';
   try{
     var r=await supabaseClient.from('dispute_notes').select('note,created_at').eq('dispute_id',id).order('created_at',{ascending:false});
-    box.textContent=''; if(r.error){box.appendChild(el('p','empty','Не удалось загрузить заметки.'));return}
+    box.textContent='';
+    if(r.error){box.appendChild(el('p','empty','Не удалось загрузить заметки.'));return}
     var ta=el('textarea');ta.maxLength=2000;ta.style.minHeight='70px';
     var add=actBtn('Добавить заметку','btn sec',async function(){
       var t=ta.value.trim();if(!t)return;
@@ -431,6 +446,7 @@ function adminActs(d,p){
   (FWD[d.status]||[]).forEach(function(f){
     btns.appendChild(actBtn(f[1],'btn',function(){
       if(f[0]==='negotiation'&&!window.confirm('Передать претензию второй стороне? Она увидит спор после регистрации с email '+d.opponent_email+'.'))return;
+      if(f[0]==='closed'&&!window.confirm('Закрыть дело? Его можно будет открыть заново.'))return;
       setStatus(d.id,f[0],null);
     }));
   });
@@ -538,7 +554,8 @@ function renderDetail(){
   DM=el('div','msg cmsg');if(FLASH){cardMsg(DM,FLASH[0],FLASH[1]);FLASH=null}root.appendChild(DM);
   var p=pane(),h=el('h3','',d.title);h.appendChild(badge(d));p.appendChild(h);
   var g=el('div','grid');
-  g.appendChild(kv('Подана',fmtDate(d.created_at)));g.appendChild(kv('Сумма',fmtMoney(d.amount))); if(IS_ADM)g.appendChild(kv('Заявитель',(cl.full_name||'без имени')+' ('+(cl.email||'—')+')'));
+  g.appendChild(kv('Подана',fmtDate(d.created_at)));g.appendChild(kv('Сумма',fmtMoney(d.amount)));
+  if(IS_ADM)g.appendChild(kv('Заявитель',(cl.full_name||'без имени')+' ('+(cl.email||'—')+')'));
   else g.appendChild(kv('Ваша роль',mine?'Заявитель':'Вторая сторона'));
   if(see)g.appendChild(kv('Вторая сторона',d.opponent_email));
   p.appendChild(g);p.appendChild(el('p','dtext',d.description));root.appendChild(p);
@@ -572,8 +589,7 @@ async function loadOne(id){
   if(CUR===id)renderDetail();
 }
 function closeDispute(quiet){
-  CUR=null;DM=null;stopChats();$('detail').classList.add('hidden');$('detail').textContent='';
-  $(IS_ADM?'stubAdmin':'stubUser').classList.remove('hidden');
+  CUR=null;DM=null;stopChats();$('detail').classList.add('hidden');$('detail').textContent='';$(IS_ADM?'stubAdmin':'stubUser').classList.remove('hidden');
   if(quiet)drawList();else loadList();
 }
 function card(d){
@@ -593,20 +609,35 @@ function drawList(){
   if(!list.length){box.appendChild(el('p','empty',IS_ADM?'Споров нет.':(curTab==='act'?'Активных споров нет.':'Архив пуст.')));return}
   list.forEach(function(d){box.appendChild(card(d))});
 }
-async function loadList(){
+async function loadList(silent){
   var box=$(IS_ADM?'admList':'disputeList');
-  if(!CUR)box.textContent='Загрузка…';
+  if(!CUR&&!silent)box.textContent='Загрузка…';
   try{
     var q=supabaseClient.from('disputes').select(COLS+(IS_ADM?CLAIM:'')).order('created_at',{ascending:false});
     var f=IS_ADM?$('admFilter').value:'';if(f)q=q.eq('status',f);
     var r=await q;
-    if(r.error){box.textContent='';box.appendChild(el('p','empty','Не удалось загрузить споры. Обновите страницу.'));return}
+    if(r.error){
+      if(silent)return;
+      box.textContent='';box.appendChild(el('p','empty',isDenied(r.error)?'Нет доступа к списку споров. Выйдите и войдите снова.':'Не удалось загрузить споры. Обновите страницу.'));return;
+    }
     DISP=r.data;if(!CUR)drawList();
-  }catch(x){box.textContent='';box.appendChild(el('p','empty','Не удалось загрузить споры.'))}
+  }catch(x){if(silent)return;box.textContent='';box.appendChild(el('p','empty','Не удалось загрузить споры. Проверьте соединение.'))}
 }
 $('tabAct').onclick=function(){curTab='act';$('tabAct').classList.add('on');$('tabArch').classList.remove('on');drawList()};
 $('tabArch').onclick=function(){curTab='arch';$('tabArch').classList.add('on');$('tabAct').classList.remove('on');drawList()};
 $('admFilter').onchange=function(){loadList()};
+
+function addCounter(id,min){
+  var t=$(id);if(!t||t.dataset.counter)return;
+  t.dataset.counter='1';
+  var c=el('p','hint','');t.parentNode.insertBefore(c,t.nextSibling);
+  function u(){var n=t.value.trim().length;c.textContent=n+' симв.'+(n<min?' (нужно не меньше '+min+')':'')}
+  t.addEventListener('input',u);
+  if(t.form)t.form.addEventListener('reset',function(){setTimeout(u,0)});
+  u();
+}
+addCounter('dDesc',20);
+
 $('formDispute').addEventListener('submit',async function(e){
   e.preventDefault();msg('msgDispute');
   var title=$('dTitle').value.trim(),desc=$('dDesc').value.trim(),opp=$('dOpp').value.trim().toLowerCase();
@@ -616,21 +647,67 @@ $('formDispute').addEventListener('submit',async function(e){
   if(!isFinite(amount)||amount<0){msg('msgDispute','err','Сумма не может быть отрицательной.');return}
   if(!EMAIL_RE.test(opp)){msg('msgDispute','err','Введите корректный email второй стороны.');return}
   if(opp===meEmail.toLowerCase()){msg('msgDispute','err','Email второй стороны должен отличаться от вашего.');return}
-  var files=Array.prototype.slice.call($('dFiles').files||[]),bad=checkFiles(files);
+  var files=Array.prototype.slice.call(($('dFiles')&&$('dFiles').files)||[]),bad=checkFiles(files);
   if(bad){msg('msgDispute','err',bad);return}
   busy('btnDispute',true);
   try{
     var r=await supabaseClient.from('disputes').insert({claimant_id:meId,opponent_email:opp,title:title,description:desc,amount:amount,status:'new'}).select('id').single();
-    if(r.error||!r.data){msg('msgDispute','err','Не удалось подать претензию. Для подачи нужна оплаченная встреча с медиатором; если она уже оплачена, повторите попытку позже.')}
-    else{
+    if(r.error||!r.data){
+      fail('msgDispute',isDenied(r.error)
+        ?'Подача претензии доступна после оплаты встречи с медиатором. Если встреча уже оплачена, а срок её действия не истёк, напишите нам.'
+        :'Не удалось подать претензию. Повторите попытку позже.',r.error);
+    }else{
       var failed=files.length?await addMaterial(r.data.id,'claimant','Файлы, приложенные к претензии',files):0;
       if(failed)msg('msgDispute','info','Претензия подана, но файлы загрузились не полностью. Добавьте их в карточке дела.');
       else msg('msgDispute','ok','Претензия подана. Статус: «Подана».');
       $('formDispute').reset();loadList();
     }
-  }catch(x){msg('msgDispute','err','Нет соединения с сервером.')}
+  }catch(x){fail('msgDispute','Нет соединения с сервером.',x)}
   busy('btnDispute',false);
 });
+
+var REQ_TXT={new:'Заявка принята и ожидает рассмотрения.',approved:'Заявка одобрена, ожидается оплата встречи.',paid:'Встреча оплачена.',registered:'Встреча оплачена.',rejected:'Заявка отклонена.'};
+async function checkRight(){
+  var f=$('formDispute');
+  if(IS_ADM){f.classList.remove('hidden');return}
+  var ok=true,seq=routeSeq,row=null;
+  msg('msgDispute');
+  try{
+    var r=await supabaseClient.rpc('can_open_dispute');
+    if(!r.error)ok=!!r.data;else{try{console.warn('can_open_dispute:',r.error.message)}catch(x){}}
+  }catch(x){}
+  try{
+    var q=await supabaseClient.rpc('my_registration_request');
+    if(!q.error)row=Array.isArray(q.data)?q.data[0]:q.data;
+  }catch(x){}
+  if(seq!==routeSeq)return;
+  var until=row&&row.meeting_expires_at?fmtDate(row.meeting_expires_at):'';
+  if(!ok){
+    f.classList.add('hidden');
+    var why=row&&REQ_TXT[row.status]?REQ_TXT[row.status]+' ':'';
+    if(row&&(row.status==='paid'||row.status==='registered')&&until)why='Срок действия встречи истёк '+until+'. ';
+    msg('msgDispute','info',why+'Подача претензии доступна после оплаты встречи с медиатором. Если встреча оплачена, а форма не появилась, напишите нам.');
+    return;
+  }
+  f.classList.remove('hidden');
+  if(until)msg('msgDispute','info','Встреча оплачена. Подача претензий доступна до '+until+'.');
+}
+
+function setupAdminRefresh(){
+  if($('btnAdmRefresh')||!$('admList'))return;
+  var wrap=el('div','btns'),stamp=el('span','dmeta','');
+  var b=actBtn('Обновить список','btn sec',async function(){
+    b.disabled=true;b.textContent='Обновляем…';
+    await loadList();
+    b.disabled=false;b.textContent='Обновить список';
+    stamp.textContent='Обновлено в '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  });
+  b.id='btnAdmRefresh';
+  wrap.appendChild(b);wrap.appendChild(stamp);
+  $('admList').parentNode.insertBefore(wrap,$('admList'));
+}
+setInterval(function(){if(IS_ADM&&loadedId&&!CUR&&!document.hidden)loadList(true)},60000);
+
 var loadedId=null,routeSeq=0,lastSession=null;
 async function fetchProfile(uid){
   for(var i=0;i<3;i++){
@@ -643,9 +720,9 @@ async function fetchProfile(uid){
   return null;
 }
 async function route(session){
-  var seq=++routeSeq; lastSession=session;
+  var seq=++routeSeq;lastSession=session;
   if(recoveryMode){show('viewRecovery');return}
-  if(!session){loadedId=null;if(location.hash==='#signup'){$('authTabs').classList.remove('hidden');show('viewAuth');setTab(false)}else show('viewChoice');return}
+  if(!session){loadedId=null;if(location.hash==='#signup'){if($('authTabs'))$('authTabs').classList.remove('hidden');show('viewAuth');setTab(false)}else show('viewChoice');return}
   show('viewLoading');
   var p=await fetchProfile(session.user.id);
   if(seq!==routeSeq)return;
@@ -664,7 +741,10 @@ async function route(session){
   IS_ADM=p.role==='admin';meId=session.user.id;meEmail=session.user.email||p.email||'';
   $('hello').textContent='Здравствуйте, '+(p.full_name||p.email||'пользователь');
   $('roleBadge').textContent=IS_ADM?'Администратор':'Пользователь';
-  $(IS_ADM?'stubAdmin':'stubUser').classList.remove('hidden');loadList();
+  $(IS_ADM?'stubAdmin':'stubUser').classList.remove('hidden');
+  if(IS_ADM)setupAdminRefresh();
+  checkRight();
+  loadList();
 }
 $('btnRetry').onclick=function(){route(lastSession)};
 
@@ -674,6 +754,9 @@ supabaseClient.auth.onAuthStateChange(function(event,session){
   if(event==='SIGNED_IN'&&session&&session.user.id===loadedId&&!recoveryMode){lastSession=session;return}
   setTimeout(function(){route(session)},0);
 });
-
-supabaseClient.auth.getSession().then(function(r){route(r.data.session)}).catch(function(){show('viewAuth');msg('msgAuth','err','Не удалось проверить вход. Обновите страницу.')});
+setTimeout(function(){
+  if(!loadedId&&!$('viewLoading').classList.contains('hidden')){
+    supabaseClient.auth.getSession().then(function(r){route(r.data&&r.data.session)}).catch(function(){show('viewChoice')});
+  }
+},4000);
 })();
