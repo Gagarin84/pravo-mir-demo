@@ -29,3 +29,16 @@ body:not(.app) .main .intro{color:#a8b4c8}
 body:not(.app) .main .intro,body:not(.app) .intro{color:#a8b4c8}
 body:not(.app) .footer{border-top:1px solid #26395e}
 }
+
+/* Защита от горизонтального «выпирания» страницы на телефоне: убирает лишнее отдаление и узкий вид */
+html,body{max-width:100%;overflow-x:hidden}
+@supports(overflow:clip){html,body{overflow-x:clip}}
+img,video,iframe,table,pre{max-width:100%}
+.c{box-sizing:border-box}
+@media(max-width:768px){
+ .c{width:calc(100% - 24px)}
+ .card{padding:18px!important;border-radius:16px}
+ .card.wide{padding:16px!important}
+ .main{padding:24px 0 60px!important}
+ .hero{padding-bottom:24px!important}
+}
