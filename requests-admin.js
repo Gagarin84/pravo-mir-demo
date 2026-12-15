@@ -40,7 +40,19 @@
   '#reqBox .ab.pr{background:var(--blue);color:#fff}#reqBox .ab.gh{background:#e8e8ed;color:var(--ink)}' +
   '#reqBox .ab.dn{background:#ffe9e8;color:#c4281c}' +
   '#reqBox .empty{padding:40px;text-align:center;color:var(--mute)}' +
-  '#reqBox .upd{font-size:12px;color:var(--mute)}';
+  '#reqBox .upd{font-size:12px;color:var(--mute)}' +
+  '#reqBox,#reqList{min-width:0;max-width:100%}#reqBox .tw{max-width:100%}' +
+  '@media(max-width:700px){' +
+  '#reqBox .tw{overflow:visible}' +
+  '#reqBox table,#reqBox tbody,#reqBox tr,#reqBox td{display:block;width:100%;box-sizing:border-box}' +
+  '#reqBox thead{display:none}' +
+  '#reqBox tr.r{padding:12px 16px;border-bottom:1px solid var(--line)}' +
+  '#reqBox tr.r td{border:0;padding:2px 0}' +
+  '#reqBox tr.r td:nth-child(2){color:var(--mute);font-size:13px}' +
+  '#reqBox tr.det td{padding:14px 16px;word-break:break-word}' +
+  '#reqBox .bar{flex-direction:column;align-items:stretch}#reqBox .search{min-width:0;width:100%;box-sizing:border-box}' +
+  '#reqBox .ab{margin-bottom:8px}' +
+  '}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var LABEL = {new:'Новая', approved:'Одобрена', paid:'Оплачена', rejected:'Отклонена', registered:'Зарегистрирован'};
