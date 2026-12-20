@@ -265,31 +265,14 @@ h1,h2,p,.t,.hint{text-shadow:0 1px 0 rgba(0,0,0,.35)}
 
 <script>
 var $=function(i){return document.getElementById(i)};
-var ROLE='client';
-try{var u=JSON.parse(localStorage.getItem('ed_user')||'null');}catch(e){var u=null}
-if(!u&&typeof supabaseClient!=='undefined'){
-  supabaseClient.auth.getSession().then(function(r){
-    if(!r.data.session&&location.protocol!=='file:')location.replace('account.html');
-  }).catch(function(){});
-}
-if(u&&u.role==='admin'){ROLE='admin';$('rolePill').textContent='Администратор';$('menuReq').classList.remove('hidden')}
-if(u&&u.name)$('pageTitle').textContent='Сводка';
-(async function(){
-  try{
-    if(typeof supabaseClient==='undefined')return;
-    var g=await supabaseClient.auth.getUser();
-    if(!g.data.user)return;
-    var pr=await supabaseClient.from('profiles').select('role,full_name,email').eq('id',g.data.user.id).maybeSingle();
-    var p=pr.data||{};
-    var adm=(p.role==='admin');
-    ROLE=adm?'admin':'client';
-    var pill=$('rolePill'); if(pill)pill.textContent=adm?'Администратор':'Клиент';
-    var mr=$('menuReq'); if(mr)mr.classList.toggle('hidden',!adm);
-    try{localStorage.setItem('ed_user',JSON.stringify({email:p.email||'',role:ROLE,name:p.full_name||''}))}catch(e){}
-  }catch(e){}
-})();
-
+var ROLE='client', ME=null, MYNAME='', DISPUTES=[];
+var ST={new:'Подана',review:'Проверка',negotiation:'Переговоры',payment:'Ожидает оплаты',paid:'Оплачено',work:'В работе',closed:'Закрыто',rejected:'Отклонено'};
 var SECT={sum:'Сводка',claims:'Мои претензии',new:'Новая претензия',files:'Документы',chat:'Переписка',req:'Заявки'};
+function esc(s){return String(s||'').replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]})}
+function money(n,c){return n?Number(n).toLocaleString('ru-RU')+' '+(c||'BYN'):'—'}
+function dt(v){if(!v)return'';var d=new Date(v);return d.toLocaleDateString('ru-RU')}
+function stLabel(v){return ST[v]||v||'—'}
+function stCls(v){return (v==='closed')?'done':(v==='rejected')?'rej':(v==='new'||v==='review')?'new':'neg'}
 function open(s){
   Object.keys(SECT).forEach(function(k){var el=$('s-'+k);if(el)el.classList.toggle('hidden',k!==s)});
   Array.prototype.forEach.call(document.querySelectorAll('#menu button'),function(b){b.classList.toggle('on',b.dataset.s===s)});
@@ -297,10 +280,7 @@ function open(s){
 }
 Array.prototype.forEach.call(document.querySelectorAll('#menu button'),function(b){b.onclick=function(){open(b.dataset.s)}});
 $('goNew').onclick=function(){open('new')};
-$('btnBack').onclick=function(){
-  if(document.referrer&&document.referrer.indexOf(location.host)>-1)history.back();
-  else location.href='index.html';
-};
+$('btnBack').onclick=function(){if(document.referrer&&document.referrer.indexOf(location.host)>-1)history.back();else location.href='index.html'};
 $('btnOut').onclick=function(){
   localStorage.removeItem('ed_user');
   if(typeof supabaseClient!=='undefined')supabaseClient.auth.signOut().catch(function(){});
@@ -308,79 +288,84 @@ $('btnOut').onclick=function(){
 };
 open('sum');
 
-/* претензия */
-var CLAIMS=[];
-try{CLAIMS=JSON.parse(localStorage.getItem('ed_claims')||'[]')}catch(e){}
-var ST={new:'Подана',review:'Проверка',neg:'Переговоры',done:'Урегулировано',rej:'Отклонена'};
-function money(n){return n?Number(n).toLocaleString('ru-RU')+' ₽':'—'}
-function renderClaims(){
-  var box=$('claimsList'),last=$('lastList');
-  $('kActive').textContent=CLAIMS.filter(function(c){return c.st!=='done'&&c.st!=='rej'}).length;
-  $('kSum').textContent=money(CLAIMS.reduce(function(s,c){return s+(+c.amount||0)},0));
-  if(!CLAIMS.length)return;
-  box.innerHTML='';last.innerHTML='';
-  CLAIMS.slice().reverse().forEach(function(c){
-    var row='<div class="row"><div class="t"><b>'+esc(c.title)+'</b><span>'+money(c.amount)+' · '+esc(c.date)+'</span></div>'+
-      '<span class="st '+c.st+'">'+ST[c.st]+'</span></div>';
-    box.insertAdjacentHTML('beforeend',row);
-  });
-  CLAIMS.slice(-3).reverse().forEach(function(c){
-    last.insertAdjacentHTML('beforeend','<div class="row"><div class="t"><b>'+esc(c.title)+'</b><span>'+money(c.amount)+'</span></div><span class="st '+c.st+'">'+ST[c.st]+'</span></div>');
-  });
+function rowHtml(d){
+  return '<a class="row" href="case.html?id='+encodeURIComponent(d.id)+'" style="text-decoration:none;color:inherit">'+
+    '<div class="t"><b>'+esc(d.number||'')+' · '+esc(d.title||'Без названия')+'</b>'+
+    '<span>'+money(d.amount,d.currency)+' · '+dt(d.created_at)+'</span></div>'+
+    '<span class="st '+stCls(d.status)+'">'+stLabel(d.status)+'</span></a>';
 }
-function esc(s){return String(s||'').replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]})}
-renderClaims();
+function render(){
+  var mine=DISPUTES;
+  var act=mine.filter(function(d){return d.status!=='closed'&&d.status!=='rejected'});
+  var sum=mine.reduce(function(a,d){return a+(+d.amount||0)},0);
+  if($('kActive'))$('kActive').textContent=act.length;
+  if($('kSum'))$('kSum').textContent=money(sum,'BYN');
+  if($('kDocs'))$('kDocs').textContent=mine.length;
+  if($('kMsg'))$('kMsg').textContent=mine.length;
+  var box=$('claimsList'),last=$('lastList');
+  if(box)box.innerHTML=mine.length?mine.map(rowHtml).join(''):'<p class="hint">Дел пока нет.</p>';
+  if(last)last.innerHTML=mine.slice(0,3).map(rowHtml).join('')||'<p class="hint">Дел пока нет.</p>';
+}
 
-$('formClaim').addEventListener('submit',function(e){
+async function boot(){
+  if(typeof supabaseClient==='undefined')return;
+  try{
+    var g=await supabaseClient.auth.getUser();
+    var user=g.data&&g.data.user;
+    if(!user){location.replace('account.html');return}
+    ME=user.id;
+    var pr=await supabaseClient.from('profiles').select('role,full_name,email').eq('id',ME).maybeSingle();
+    var p=pr.data||{};
+    ROLE=(p.role==='admin')?'admin':'client';
+    MYNAME=p.full_name||p.email||'';
+    if($('rolePill'))$('rolePill').textContent=(ROLE==='admin')?'Администратор':'Клиент';
+    if($('menuReq'))$('menuReq').classList.toggle('hidden',ROLE!=='admin');
+    if(MYNAME&&$('pageTitle'))$('pageTitle').textContent='Сводка';
+    var q=supabaseClient.from('disputes').select('id,number,title,amount,currency,status,created_at,claimant_id').order('created_at',{ascending:false});
+    if(ROLE!=='admin')q=q.eq('claimant_id',ME);
+    var res=await q;
+    if(res.error){console.warn('disputes',res.error.message);DISPUTES=[]}
+    else DISPUTES=res.data||[];
+    render();
+    if(ROLE==='admin')loadReq();
+  }catch(e){console.warn(e)}
+}
+
+async function loadReq(){
+  try{
+    var r=await supabaseClient.from('registration_requests').select('*').order('created_at',{ascending:false}).limit(50);
+    var box=$('reqList');if(!box)return;
+    var rows=r.data||[];
+    if($('reqCount'))$('reqCount').textContent=rows.filter(function(x){return (x.status||'new')==='new'}).length;
+    if(!rows.length){box.innerHTML='<p class="hint">Новых заявок нет.</p>';return}
+    box.innerHTML=rows.map(function(x){
+      return '<div class="row"><div class="t"><b>'+esc(x.email||x.full_name||'—')+'</b>'+
+        '<span>'+dt(x.created_at)+' · '+esc(x.status||'new')+'</span></div></div>';
+    }).join('');
+  }catch(e){console.warn(e)}
+}
+
+$('formClaim').addEventListener('submit',async function(e){
   e.preventDefault();
   var t=$('cTitle').value.trim(),d=$('cDesc').value.trim(),opp=$('cOpp').value.trim();
   var m=$('claimMsg');
   if(t.length<5){m.textContent='Укажите тему (не короче 5 символов).';return}
   if(d.length<20){m.textContent='Опишите суть спора (не короче 20 символов).';return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(opp)){m.textContent='Введите корректный email второй стороны.';return}
-  var c={title:t,desc:d,amount:$('cAmount').value,opp:opp,st:'new',
-    date:new Date().toLocaleDateString('ru-RU')};
-  CLAIMS.push(c);localStorage.setItem('ed_claims',JSON.stringify(CLAIMS));
-  $('formClaim').reset();m.textContent='';
-  renderClaims();open('claims');
+  m.textContent='Отправляем…';
+  try{
+    var ins=await supabaseClient.from('disputes').insert({
+      claimant_id:ME,title:t,description:d,opponent_email:opp,
+      amount:Number($('cAmount').value)||0,status:'new',currency:'BYN'
+    }).select('id').single();
+    if(ins.error){m.textContent='Не удалось создать: '+ins.error.message;return}
+    $('formClaim').reset();m.textContent='';
+    var res=await supabaseClient.from('disputes').select('id,number,title,amount,currency,status,created_at,claimant_id').order('created_at',{ascending:false});
+    DISPUTES=res.data||[];render();open('claims');
+  }catch(err){m.textContent='Ошибка соединения.'}
 });
 
-/* файлы */
-var FILES=[];
-$('fileIn').addEventListener('change',function(){
-  var box=$('fileList');box.innerHTML='';
-  Array.prototype.forEach.call(this.files,function(f){
-    var ok=/\.(pdf|jpg|jpeg|png|docx)$/i.test(f.name)&&f.size<=5*1024*1024;
-    box.insertAdjacentHTML('beforeend','<div class="row"><div class="t"><b>'+esc(f.name)+'</b><span>'+
-      (f.size>=1048576?(f.size/1048576).toFixed(1)+' МБ':Math.round(f.size/1024)+' КБ')+'</span></div>'+
-      '<span class="st '+(ok?'done':'rej')+'">'+(ok?'Принят':'Не подходит')+'</span></div>');
-    if(ok)FILES.push(f.name);
-  });
-  $('kDocs').textContent=FILES.length;
-});
-
-/* админ: заявки */
-var REQ=[];
-try{REQ=JSON.parse(localStorage.getItem('ed_requests')||'[]')}catch(e){}
-function renderReq(){
-  $('reqCount').textContent=REQ.filter(function(r){return r.st==='new'}).length;
-  var box=$('reqList');if(!REQ.length)return;
-  box.innerHTML='';
-  REQ.slice().reverse().forEach(function(r,i){
-    box.insertAdjacentHTML('beforeend','<div class="row"><div class="t"><b>'+esc(r.name||r.company||'Заявка')+'</b><span>'+
-      esc(r.email||'')+' · '+(r.type==='company'?'Юрлицо':'Физлицо')+'</span></div>'+
-      '<button class="btn sm sec" data-i="'+i+'" data-a="ok">Одобрить</button>'+
-      '<button class="btn sm sec" data-i="'+i+'" data-a="no">Отклонить</button></div>');
-  });
-  Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){
-    b.onclick=function(){
-      var idx=REQ.length-1-(+b.dataset.i);
-      REQ[idx].st=b.dataset.a==='ok'?'ok':'no';
-      localStorage.setItem('ed_requests',JSON.stringify(REQ));renderReq();
-    };
-  });
-}
-renderReq();
+boot();
 </script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
