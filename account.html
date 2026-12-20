@@ -321,8 +321,7 @@ $('formLogin').addEventListener('submit',function(e){
   if(!OK.p){msg('msgAuth','err','Пароль должен быть не короче 8 символов.');return}
   if(typeof supabaseClient==='undefined'){msg('msgAuth','err','Нет подключения к сервису. Проверьте config.js.');return}
   btn.disabled=true;btn.innerHTML='<span style="width:18px;height:18px;border:2px solid rgba(15,23,34,.35);border-top-color:#0f1722;border-radius:50%;display:inline-block;animation:sp .7s linear infinite"></span>';
-  var ctok='';
-  try{ctok=window.turnstile?turnstile.getResponse(document.getElementById('capLogin')):''}catch(x){}
+  var ctok=edTok('capLogin');
   if(!ctok){btn.disabled=false;btn.textContent='Войти';msg('msgAuth','err','Пройдите проверку «Я не робот».');return}
   supabaseClient.auth.signInWithPassword({email:em.value.trim(),password:pw.value,options:{captchaToken:ctok}})
   .then(function(r){
@@ -340,8 +339,7 @@ $('formForgot').addEventListener('submit',function(e){
   if(!EMAIL_RE.test(v)){msg('msgForgot','err','Введите корректный email.');return}
   if(typeof supabaseClient==='undefined'){msg('msgForgot','err','Нет подключения к сервису.');return}
   var b=$('btnForgot');b.disabled=true;
-  var ftok='';
-  try{ftok=window.turnstile?turnstile.getResponse(document.getElementById('capForgot')):''}catch(x){}
+  var ftok=edTok('capForgot');
   if(!ftok){b.disabled=false;msg('msgForgot','err','Пройдите проверку «Я не робот».');return}
   supabaseClient.auth.resetPasswordForEmail(v,{redirectTo:location.origin+location.pathname,captchaToken:ftok})
   .then(function(r){b.disabled=false;
@@ -407,6 +405,32 @@ $('formApply').addEventListener('submit',function(e){
     fail('Не удалось создать клиент Supabase: '+e.message);
   }
 })();
+</script>
+<script>
+var TSITE='0x4AAAAAAGqk0jQPdiR5wLVI';
+var TIDS={};
+function edCap(){
+  if(!window.turnstile||!turnstile.render){setTimeout(edCap,300);return}
+  ['capLogin','capForgot'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(!el||TIDS[id]!=null)return;
+    try{TIDS[id]=turnstile.render(el,{sitekey:TSITE,language:'ru',theme:'dark',size:'normal',callback:function(t){el.dataset.tok=t},'error-callback':function(c){el.dataset.err=c||'err'},'expired-callback':function(){el.dataset.tok=''}})}catch(e){}
+  });
+}
+edCap();
+window.addEventListener('load',edCap);
+setTimeout(edCap,2000);
+setTimeout(edCap,5000);
+function edTok(id){
+  if(!window.turnstile)return '';
+  var w=TIDS[id];
+  try{
+    if(w!=null){var t=turnstile.getResponse(w);if(t)return t}
+    var g=turnstile.getResponse();if(g)return g
+  }catch(e){}
+  return '';
+}
+function edTokReset(id){var w=TIDS[id];if(w==null)return;try{turnstile.reset(w)}catch(e){}}
 </script>
 <style>@keyframes sp{to{transform:rotate(360deg)}}</style>
 </body></html>
