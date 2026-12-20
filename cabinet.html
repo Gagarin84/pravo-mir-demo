@@ -186,6 +186,11 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ring);bo
 var $=function(i){return document.getElementById(i)};
 var ROLE='client';
 try{var u=JSON.parse(localStorage.getItem('ed_user')||'null');}catch(e){var u=null}
+if(!u&&typeof supabaseClient!=='undefined'){
+  supabaseClient.auth.getSession().then(function(r){
+    if(!r.data.session&&location.protocol!=='file:')location.replace('account.html');
+  }).catch(function(){});
+}
 if(u&&u.role==='admin'){ROLE='admin';$('rolePill').textContent='Администратор';$('menuReq').classList.remove('hidden')}
 if(u&&u.name)$('pageTitle').textContent='Сводка';
 
@@ -280,5 +285,28 @@ renderReq();
 </script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.supabaseClient=window.supabase.createClient(window.CONFIG.SUPABASE_URL,window.CONFIG.SUPABASE_ANON_KEY);</script>
+<script>
+(function(){
+  function fail(t){
+    var m=document.getElementById('msgAuth');
+    if(m){m.className='msg err';m.textContent=t}
+    var a=document.getElementById('msgApply');
+    if(a){a.className='msg err';a.textContent=t}
+  }
+  window.addEventListener('error',function(e){
+    if(String(e.message||'').indexOf('Failed to fetch')>-1||String(e.message||'').indexOf('NetworkError')>-1)
+      fail('Нет связи с сервером. Проверьте адрес в config.js и доступность проекта Supabase.');
+  });
+  if(!window.CONFIG||!window.CONFIG.SUPABASE_URL||!window.CONFIG.SUPABASE_ANON_KEY){
+    fail('Не загрузился config.js. Проверьте, что файл лежит рядом со страницей.');
+    return;
+  }
+  try{
+    if(/localhost|127\.0\.0\.1/.test(window.CONFIG.SUPABASE_URL))throw 0;
+    window.supabaseClient=window.supabase.createClient(window.CONFIG.SUPABASE_URL,window.CONFIG.SUPABASE_ANON_KEY);
+  }catch(err){
+    fail('Не удалось подключиться к Supabase. Проверьте адрес проекта и публичный ключ.');
+  }
+})();
+</script>
 </body></html>
