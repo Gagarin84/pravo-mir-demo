@@ -1,177 +1,368 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Личный кабинет | Ex Delicto</title>
-<meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Вход и личный кабинет Ex Delicto: статус обращения, документы и переписка по досудебному урегулированию спора.">
-<meta property="og:title" content="Личный кабинет | Ex Delicto">
-<meta property="og:description" content="Вход и личный кабинет Ex Delicto: статус обращения, документы и переписка по досудебному урегулированию спора.">
-<meta property="og:url" content="https://conflikt.by/account.html">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="ru_RU">
-<meta property="og:site_name" content="Ex Delicto">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Личный кабинет | Ex Delicto">
-<meta name="twitter:description" content="Вход и личный кабинет Ex Delicto: статус обращения, документы и переписка по досудебному урегулированию спора."><link rel="stylesheet" href="account.css?v=4"><style>
-#viewChoice .btn,#viewType .btn{transition:background .18s,color .18s,border-color .18s,transform .12s}
-#viewChoice .btn:hover,#viewType .btn:hover{background:#0071e3!important;border-color:#0071e3!important;color:#fff!important}
-#viewChoice .btn:active,#viewType .btn:active{transform:scale(.99)}
-#regModal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:1000}
-#regModal.hidden{display:none}
-#regModal .box{background:#fff;border-radius:20px;max-width:580px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;color:#1d1d1f}
-#regModal .hd{display:flex;justify-content:space-between;align-items:center;padding:20px 24px 8px}
-#regModal .hd h2{margin:0;font-size:22px;letter-spacing:-.02em}
-#regModal .x{border:0;background:#f5f5f7;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;color:#6e6e73}
-#regModal .bd{padding:8px 24px;overflow:auto;font-size:14px;line-height:1.5}
-#regModal .bd ol{padding-left:20px;margin:8px 0}
-#regModal .bd li{margin-bottom:8px}
-#regModal .ck{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:14px;cursor:pointer}
-#regModal .ck input{width:auto;margin-top:3px;flex:none}
-#regModal .ft{padding:12px 24px 20px;display:flex;gap:10px;flex-wrap:wrap}
-#regModal .ft .btn{flex:1;min-width:150px;margin-top:0}
-#regModal .ft .btn:disabled{opacity:.45;cursor:not-allowed}
-#regModal .ft .btn:not(:disabled):hover{background:#0071e3;color:#fff}
-</style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet"><link rel="stylesheet" href="site-mobile.css"></head><body class="app">
-<header class="hero"><div class="c nav"><a class="brand" href="index.html" aria-label="Ex Delicto — главная страница"><span class="xd">Ex Delicto</span></a><a class="cta" href="account.html">Подать заявку</a></div><div class="c"><h1>Личный кабинет</h1><p>Вход и регистрация. Здесь вы подаёте претензии и следите за статусом споров.</p></div></header>
-<main class="main"><div class="c">
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вход | Ex Delicto</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#0B132B; --bg2:#1C2541; --blue:#354D8D;
+--gold:#FEDC00; --ring:#FFD700; --glow:#FFBA0A;
+--ice:#DBEAFE; --fg:#F4F6FA; --muted:#C4CCDB;
+--fh:'Playfair Display',Georgia,serif; --fb:'PT Serif',Georgia,serif;
+--r-win:28px; --r-card:24px; --r-in:20px; --r-fld:18px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;
+color:var(--fg);font:16px/1.6 var(--fb);
+background:linear-gradient(180deg,#010306 0%,#040813 20%,#0B132B 50%,#1C2541 80%,#354D8D 100%)}
+.screen{width:min(520px,100%);min-height:520px;padding:30px 34px 24px;position:relative;
+display:flex;flex-direction:column;border-radius:var(--r-win);
+background:rgba(11,19,43,.28);border:1px solid rgba(255,255,255,.25);
+box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14);
+overflow:hidden}
+.screen::before{content:"";position:absolute;top:0;left:0;width:60%;height:55%;pointer-events:none;
+background:radial-gradient(circle at 0% 0%,rgba(255,255,255,.10),transparent 70%)}
+.hidden{display:none!important}
+/* логотип */
+.ring{display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--ring);
+border-radius:50%;font:700 14px/1 var(--fh);color:var(--ring);letter-spacing:.04em;flex:none}
+.ring.sm{width:32px;height:32px;font-size:13px}
+.ring.lg{width:72px;height:72px;font-size:24px}
+.topring{position:absolute;top:22px;left:24px}
+/* название с короткой линией 44% */
+.brand{font:700 44px/1.1 var(--fh);color:#fff;display:inline-block;position:relative;padding-bottom:10px}
+.brand::after{content:"";position:absolute;left:0;bottom:0;width:44%;height:2px;background:var(--ring)}
+.brand.b40{font-size:40px}
+.brand.center{align-self:center;text-align:center}
+/* текст */
+h1{font:700 34px/1.2 var(--fh);margin:26px 0 22px;align-self:center;text-align:center}
+.sub{color:var(--muted);font-size:13px;letter-spacing:.16em;text-transform:uppercase;align-self:center;
+margin-top:12px;text-align:center}
+/* поля */
+form{display:flex;flex-direction:column}
+.fld{position:relative;margin-bottom:12px}
+.fld .ic{position:absolute;left:16px;top:50%;transform:translateY(-50%);pointer-events:none}
+.fld .ic svg{width:19px;height:19px;fill:none;stroke:var(--muted);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fld input{width:100%;height:50px;border-radius:999px;padding:0 46px;background:rgba(255,255,255,.06);
+border:1px solid rgba(255,255,255,.24);color:var(--fg);font:16px var(--fb)}
+.fld input::placeholder{color:#93a1b8}
+.fld input:focus{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px rgba(255,215,0,.16)}
+.fld .ok{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;
+border:1px solid rgba(255,255,255,.22);display:grid;place-items:center;opacity:0;transition:.2s}
+.fld .ok svg{width:12px;height:12px;fill:none;stroke:#0B132B;stroke-width:3;stroke-linecap:round}
+.fld.valid .ok{opacity:1;background:var(--ring);border-color:var(--ring)}
+.fld .eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;
+background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}
+.fld .eye svg{width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:1.7}
+.fld.valid .eye{right:38px}
+/* прогресс */
+.prog{display:flex;align-items:center;gap:8px;margin:2px 0 16px;font:12.5px/1 system-ui,sans-serif;color:var(--muted)}
+.prog .seg{height:3px;flex:1;border-radius:99px;background:rgba(255,255,255,.20);transition:.2s}
+.prog .seg.on{background:var(--ring)}
+.prog .cnt{min-width:26px;text-align:right}
+/* кнопки */
+.btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 30px;border:0;
+border-radius:999px;background:var(--gold);color:#0f1722;font:700 16px/1 var(--fb);cursor:pointer;
+transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.btn:hover{box-shadow:0 0 24px rgba(254,220,0,.45)}
+.btn.block{display:flex;width:100%}
+.btn.sec{background:rgba(255,255,255,.07);color:var(--ice);border:1px solid rgba(255,255,255,.30);box-shadow:none}
+.btn.sec:hover{background:rgba(255,255,255,.12)}
+.btn.done{background:rgba(219,234,254,.16);color:var(--ice);border:1px solid rgba(219,234,254,.45)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.bw{position:relative;height:46px;margin-top:2px}
+.bw .btn{position:absolute;left:0;right:0;width:100%;transform:translateX(var(--dx,0px))}
+/* ссылки */
+.links{margin-top:16px;display:flex;justify-content:space-between;align-items:center}
+.lk{background:none;border:0;color:var(--ice);font:15px var(--fb);cursor:pointer;text-decoration:none;padding:4px 2px}
+.lk:hover{color:var(--ring)}
+.backwrap{flex:1;display:flex;align-items:flex-end;justify-content:center;padding-top:14px}
+.msg{display:none;margin-top:12px;font-size:14px;color:var(--ice);text-align:center}
+.msg.err{display:block;color:#ffb4bc}.msg.ok{display:block;color:#a9f0c6}
+.grow{flex:1}
+.foot{margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12);
+font:11.5px/1.5 system-ui,sans-serif;color:var(--muted);text-align:center}
+/* условия */
+.box{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.18);border-radius:var(--r-in);
+padding:14px 16px;max-height:190px;overflow:auto;font:13.5px/1.55 var(--fb);color:#dbe2ee;text-align:left}
+.box b{color:var(--ring)}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:9px;cursor:pointer;font:13.5px/1.4 var(--fb);text-align:left}
+.chk input{margin-top:3px;width:16px;height:16px;accent-color:var(--gold);flex:none}
+@media(max-width:768px){
+body{padding:14px 10px}
+.screen{min-height:auto;padding:24px 20px 20px;border-radius:22px}
+.brand{font-size:34px}.brand.b40{font-size:32px}
+.brand::after{width:44%}
+h1{font-size:27px;margin:20px 0 16px}
+.btn{height:48px}
+}
+</style></head><body>
 
-<section id="viewLoading" class="card"><p>Загрузка…</p></section>
-
-<section id="viewChoice" class="card hidden">
-<button type="button" class="btn full" id="chLogin" style="padding:18px;font-size:18px">Вход</button>
-<button type="button" class="btn sec full" id="chReg" style="padding:18px;font-size:18px">Регистрация</button>
+<!-- 1. Окно выбора -->
+<section class="screen" id="viewChoice">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center">
+    <div class="ring lg">ED</div>
+    <div class="brand b40 center" style="margin-top:20px">Ex Delicto</div>
+    <div class="sub">Личный кабинет</div>
+    <div style="width:100%;margin-top:32px;display:flex;flex-direction:column;gap:12px">
+      <button class="btn block" id="chLogin" type="button">Войти</button>
+      <button class="btn block sec" id="chReg" type="button">Регистрация</button>
+    </div>
+  </div>
+  <div class="foot">© 2026 АБП ТЕХНОЛОДЖИС. Центр урегулирования споров и медиации «Ex Delicto». Все права защищены.</div>
 </section>
 
-<section id="viewType" class="card hidden">
-<button type="button" class="btn full" id="tpPerson" style="padding:18px;font-size:18px">Физическое лицо</button>
-<button type="button" class="btn sec full" id="tpCompany" style="padding:18px;font-size:18px">Юридическое лицо</button>
-<p class="hint"><button type="button" class="link" id="tpBack">← Назад</button></p>
+<!-- 2. Окно входа -->
+<section class="screen hidden" id="viewAuth">
+  <div class="topring"><div class="ring sm">ED</div></div>
+  <div class="brand center" style="margin-top:14px">Ex Delicto</div>
+  <h1>Добро пожаловать</h1>
+  <form id="formLogin" novalidate>
+    <div class="fld" id="fEmail">
+      <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg></span>
+      <input id="loginEmail" type="email" placeholder="Email" autocomplete="email" maxlength="254">
+      <span class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+    </div>
+    <div class="fld" id="fPass">
+      <span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>
+      <input id="loginPass" type="password" placeholder="Пароль" autocomplete="current-password" maxlength="72">
+      <button class="eye" id="eyeBtn" type="button" aria-label="Показать пароль"></button>
+      <span class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+    </div>
+    <div class="prog"><span class="seg"></span><span class="seg"></span><span class="cnt">0/2</span></div>
+    <div class="bw" id="loginBw"><button class="btn block" id="btnLogin" type="submit">Войти</button></div>
+    <div class="msg" id="msgAuth"></div>
+  </form>
+  <div class="links">
+    <button class="lk" id="toForgot" type="button">Забыли?</button>
+    <button class="lk" id="toRecovery" type="button">Восстановить</button>
+  </div>
+  <div class="backwrap"><button class="lk" id="authBack" type="button">Назад</button></div>
+  <div class="foot">© 2026 АБП ТЕХНОЛОДЖИС. Центр урегулирования споров и медиации «Ex Delicto».</div>
 </section>
 
-<section id="viewApply" class="card hidden">
-<h2 id="hApply">Регистрация</h2>
-<form id="formApply" novalidate>
-<div id="gPerson">
-<label for="apName">ФИО</label><input id="apName" type="text" autocomplete="name" maxlength="150">
-</div>
-<div id="gCompany" class="hidden">
-<label for="apForm">Организационно-правовая форма</label>
-<select id="apForm"><option>ООО</option><option>ОДО</option><option>ОАО</option><option>ЗАО</option><option>УП</option><option>ЧУП</option><option>ИП</option><option>Иная</option></select>
-<label for="apCompany">Наименование организации</label><input id="apCompany" type="text" maxlength="200">
-<label for="apContact">Контактное лицо</label><input id="apContact" type="text" maxlength="150">
-</div>
-<label for="apEmail">Email</label><input id="apEmail" type="email" autocomplete="email" maxlength="254">
-<label for="apPhone">Телефон</label><input id="apPhone" type="tel" autocomplete="tel" maxlength="30" placeholder="+375 29 123-45-67">
-<label for="apAddress">Адрес</label><input id="apAddress" type="text" autocomplete="street-address" maxlength="300">
-<div id="capApply" style="margin:12px 0"></div>
-<button class="btn full" id="btnApply" type="submit">Отправить заявку</button>
-<p class="hint"><button type="button" class="link" id="apBack">← Назад</button></p>
-</form>
-<div id="msgApply" class="msg" role="alert"></div>
+<!-- 2б. Сброс пароля -->
+<section class="screen hidden" id="viewForgot">
+  <div class="topring"><div class="ring sm">ED</div></div>
+  <div class="brand center" style="margin-top:14px">Ex Delicto</div>
+  <h1>Сброс пароля</h1>
+  <form id="formForgot" novalidate>
+    <div class="fld">
+      <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg></span>
+      <input id="forgotEmail" type="email" placeholder="Email" autocomplete="email" maxlength="254">
+    </div>
+    <button class="btn block" id="btnForgot" type="submit">Отправить ссылку</button>
+    <div class="msg" id="msgForgot"></div>
+  </form>
+  <div class="backwrap"><button class="lk" id="forgotBack" type="button">Назад</button></div>
+  <div class="foot">© 2026 АБП ТЕХНОЛОДЖИС. Центр урегулирования споров и медиации «Ex Delicto».</div>
 </section>
 
-<section id="viewDone" class="card hidden">
-<h2>Заявка принята</h2>
-<p>Ваша информация на модерации. Модерация занимает до 24 часов, подтверждение придёт на указанный email.</p>
-<button type="button" class="btn full" id="doneBtn">В главное меню</button>
-<p class="hint">Это окно закроется автоматически через 10 секунд.</p>
+<!-- 3. Условия -->
+<section class="screen hidden" id="viewConsent">
+  <div class="brand center" style="margin-top:6px">Ex Delicto</div>
+  <h1>Условия регистрации</h1>
+  <form id="formConsent" style="flex:1">
+    <div class="box">
+      <p>Регистрация открывает доступ к кабинету и подаче претензий. Подать претензию можно после оплаты встречи с медиатором.</p>
+      <p><b>Данные:</b> имя, email, телефон, адрес, материалы дела. Хранятся на защищённых серверах.</p>
+      <p><b>Права:</b> запросить копию, исправить или удалить данные можно через поддержку в кабинете.</p>
+    </div>
+    <label class="chk"><input type="checkbox" id="c1"> Мне исполнилось 18 лет</label>
+    <label class="chk"><input type="checkbox" id="c2"> Принимаю Пользовательское соглашение</label>
+    <label class="chk"><input type="checkbox" id="c3"> Согласен на обработку персональных данных</label>
+    <label class="chk"><input type="checkbox" id="c4"> Ознакомлен с Политикой конфиденциальности</label>
+    <div class="grow"></div>
+    <button class="btn block" id="consGo" type="submit" disabled style="margin-top:14px">Принимаю и продолжить</button>
+  </form>
+  <div class="backwrap"><button class="lk" id="consBack" type="button">Назад</button></div>
 </section>
 
-<section id="viewAuth" class="card hidden">
-<div class="tabs hidden" id="authTabs"><button type="button" class="tab on" id="tabLogin">Вход</button><button type="button" class="tab" id="tabRegister">Регистрация</button></div>
-<form id="formLogin" novalidate>
-<label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="email" maxlength="254" required>
-<label for="loginPass">Пароль</label><input id="loginPass" type="password" autocomplete="current-password" maxlength="72" required>
-<div id="capLogin" style="margin:12px 0"></div>
-  <button class="btn full" id="btnLogin" type="submit">Войти</button>
-<p class="hint"><button type="button" class="link" id="toForgot">Забыли пароль?</button></p>
-<p class="hint"><button type="button" class="link" id="loginBack">← Назад</button></p>
-</form>
-<form id="formRegister" class="hidden" novalidate>
-<label for="regName">Имя</label><input id="regName" type="text" autocomplete="name" maxlength="100" required>
-<label for="regEmail">Email</label><input id="regEmail" type="email" autocomplete="email" maxlength="254" required>
-<label for="regPass">Пароль (не короче 8 символов)</label><input id="regPass" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
-<div id="capRegister" style="margin:12px 0"></div>
-  <button class="btn full" id="btnRegister" type="submit">Зарегистрироваться</button>
-<p class="hint">Регистрация доступна после одобрения и оплаты заявки. <a href="account.html">Подать заявку</a></p>
-<p class="hint">После регистрации мы отправим письмо со ссылкой для подтверждения email.</p>
-</form>
-<div id="msgAuth" class="msg" role="alert"></div>
-</section> <section id="viewForgot" class="card hidden">
-<h2>Сброс пароля</h2><p>Укажите email, и мы отправим ссылку для создания нового пароля.</p>
-<form id="formForgot" novalidate>
-<label for="forgotEmail">Email</label><input id="forgotEmail" type="email" autocomplete="email" maxlength="254" required>
-<div id="capForgot" style="margin:12px 0"></div>
-<button class="btn full" id="btnForgot" type="submit">Отправить ссылку</button>
-<p class="hint"><button type="button" class="link" id="backToLogin">← Назад ко входу</button></p>
-</form>
-<div id="msgForgot" class="msg" role="alert"></div>
+<!-- 4. Тип лица -->
+<section class="screen hidden" id="viewType">
+  <div class="brand center" style="margin-top:6px">Ex Delicto</div>
+  <h1>Кто регистрируется?</h1>
+  <div style="display:flex;flex-direction:column;gap:12px;margin-top:6px">
+    <button class="btn block" id="tpPerson" type="button">Физическое лицо</button>
+    <button class="btn block sec" id="tpCompany" type="button">Юридическое лицо</button>
+  </div>
+  <div class="backwrap"><button class="lk" id="typeBack" type="button">Назад</button></div>
 </section>
 
-<section id="viewRecovery" class="card hidden">
-<h2>Новый пароль</h2><p>Придумайте новый пароль для входа.</p>
-<form id="formRecovery" novalidate>
-<label for="newPass">Новый пароль (не короче 8 символов)</label><input id="newPass" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
-<button class="btn full" id="btnRecovery" type="submit">Сохранить пароль</button>
-</form>
-<div id="msgRecovery" class="msg" role="alert"></div>
-</section> <section id="viewCabinet" class="card wide hidden">
-<div class="top"><div><span class="role" id="roleBadge"></span><h2 id="hello" style="margin-top:8px"></h2></div><button type="button" class="btn sec" id="btnLogout" style="margin-top:0">Выйти</button></div>
-<div id="stubUser" class="hidden">
-<div class="sec2"><h3>Новая претензия</h3>
-<form id="formDispute" novalidate>
-<label for="dTitle">Тема (до 200 символов)</label><input id="dTitle" type="text" maxlength="200" required>
-<label for="dDesc">Суть спора (до 5000 символов)</label><textarea id="dDesc" maxlength="5000" required></textarea>
-<label for="dAmount">Сумма спора, ₽ (если есть)</label><input id="dAmount" type="number" min="0" step="0.01" inputmode="decimal">
-<label for="dOpp">Email второй стороны</label><input id="dOpp" type="email" maxlength="254" autocomplete="off" required>
-<label for="dFiles">Файлы (необязательно)</label><input id="dFiles" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.docx"><p class="hint">PDF, JPG, PNG, DOCX, до 5 файлов, каждый до 5 МБ. Файлы уйдут вместе с претензией при нажатии «Подать претензию».</p>
-<button class="btn full" id="btnDispute" type="submit">Подать претензию</button>
-</form><div id="msgDispute" class="msg" role="alert"></div></div>
-<div class="sec2"><h3>Мои споры</h3><div class="tabs"><button type="button" class="tab on" id="tabAct">Активные</button><button type="button" class="tab" id="tabArch">Архив</button></div><div id="disputeList"></div></div>
-</div>
-<div id="stubAdmin" class="hidden"><div class="sec2" id="reqBox"><h3>Заявки на регистрацию</h3><div id="msgReq" class="msg" role="alert"></div><div id="reqList"></div></div><div class="sec2"><h3>Споры</h3>
-<label for="admFilter">Показать</label>
-<select id="admFilter"><option value="">Все</option><option value="new">Подана (ждёт проверки)</option><option value="review">Проверка</option><option value="negotiation">Переговоры</option><option value="resolved">Урегулировано</option><option value="closed">Закрыто</option><option value="clarify">Нужны уточнения</option><option value="rejected">Отклонена</option></select>
-<div id="msgAdmin" class="msg" role="alert"></div><div id="admList"></div></div></div>
-<div id="detail" class="hidden"></div><div id="msgCabinet" class="msg" role="alert"></div><button type="button" class="btn sec hidden" id="btnRetry">Повторить</button>
-<p class="hint">Материалы сайта носят информационный характер и не заменяют индивидуальную юридическую консультацию.</p>
+<!-- 5. Заявка -->
+<section class="screen hidden" id="viewApply">
+  <div class="brand center" style="margin-top:6px">Ex Delicto</div>
+  <h1 id="hApply">Физическое лицо</h1>
+  <form id="formApply" style="flex:1" novalidate>
+    <div id="gPerson">
+      <div class="fld"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6"/></svg></span>
+        <input id="apName" placeholder="ФИО полностью" maxlength="120"></div>
+    </div>
+    <div id="gCompany" class="hidden">
+      <div class="fld"><select id="apForm" style="width:100%;height:50px;border-radius:999px;padding:0 44px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.24);color:#F4F6FA;font:16px 'PT Serif',Georgia,serif">
+        <option>ООО</option><option>ОДО</option><option>ЗАО</option><option>ОАО</option><option>УП</option><option>ИП</option></select></div>
+      <div class="fld"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7V4h8v3"/></svg></span>
+        <input id="apCompany" placeholder="Наименование" maxlength="160"></div>
+      <div class="fld"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6"/></svg></span>
+        <input id="apContact" placeholder="Контактное лицо" maxlength="120"></div>
+    </div>
+    <div class="fld"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg></span>
+      <input id="apEmail" type="email" placeholder="Email" maxlength="254"></div>
+    <div class="fld"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 006 6L16 14l5 2v4a1 1 0 01-1 1A17 17 0 014 5a1 1 0 011-1z"/></svg></span>
+      <input id="apPhone" placeholder="Телефон" maxlength="24"></div>
+    <div class="fld"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+      <input id="apAddress" placeholder="Адрес" maxlength="200"></div>
+    <div class="grow"></div>
+    <button class="btn block" id="btnApply" type="submit" style="margin-top:10px">Отправить заявку</button>
+    <div class="msg" id="msgApply"></div>
+  </form>
+  <div class="backwrap"><button class="lk" id="apBack" type="button">Назад</button></div>
 </section>
 
-</div></main>
-<footer class="foot"><div class="c"><a href="index.html">Главная</a> <a href="resources.html">Ресурсы</a> <a href="terms.html">Условия использования</a> <a href="privacy.html">Конфиденциальность</a> <a href="contacts.html">Контакты</a> <a href="cookies.html">Политика cookie</a> <a href="#" data-cookie-settings>Настройки cookie</a><p>© 2026 ООО «АБП Технолоджис», Центр урегулирования споров и медиации «Экс Деликто». Все права защищены. Копирование и использование материалов сайта без письменного разрешения правообладателя запрещено.</p></div></footer>
+<!-- 6. Готово -->
+<section class="screen hidden" id="viewDone">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+    <div class="ring lg">ED</div>
+    <div class="brand center" style="margin-top:20px">Ex Delicto</div>
+    <p style="color:var(--muted);margin:16px 0 24px">Заявка отправлена. Мы проверим данные и напишем на указанную почту.</p>
+    <button class="btn" id="doneBtn" type="button" style="width:100%">На главную</button>
+  </div>
+</section>
 
-<div id="regModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="rmTitle">
-<div class="box">
-<div class="hd"><h2 id="rmTitle">Условия регистрации</h2><button type="button" class="x" id="rmClose" aria-label="Закрыть">×</button></div>
-<div class="bd">
-<p>Прежде чем подать заявку, ознакомьтесь с условиями. Они составлены в соответствии с Законом Республики Беларусь от 7 мая 2021 г. № 99-З «О защите персональных данных».</p>
-<ol>
-<li><b>Модерация.</b> Заявка рассматривается модератором в течение 24 часов. Результат придёт на указанный email. Доступ в кабинет открывается после одобрения заявки и оплаты.</li>
-<li><b>Достоверность и правоспособность.</b> Указывайте точные данные. Физическое лицо подтверждает, что ему исполнилось 18 лет. Представитель организации или индивидуального предпринимателя подтверждает, что вправе действовать от их имени.</li>
-<li><b>Оператор персональных данных:</b> <span id="rmOp"></span>.</li>
-<li><b>Цели обработки.</b> Рассмотрение заявки, заключение и исполнение договора (пользовательского соглашения), создание и работа личного кабинета, связь с вами, организация досудебного урегулирования споров, исполнение требований законодательства.</li>
-<li><b>Какие данные обрабатываются.</b> ФИО (для организации: наименование, организационно-правовая форма и ФИО контактного лица), email, телефон, адрес, пароль в защищённом виде, а также сведения, которые вы сами указываете в претензиях, переписке и файлах.</li>
-<li><b>Действия с данными.</b> Сбор, систематизация, хранение, изменение, использование, блокирование, предоставление уполномоченным лицам и удаление, с использованием средств автоматизации и без них.</li>
-<li><b>Срок согласия.</b> Если заявка отклонена, данные хранятся 2 месяца со дня направления ответа. Если одобрена, обработка продолжается на основании договора, сроки указаны в Приложении 1 к Политике.</li>
-<li><b>Уполномоченные лица.</b> Работу платформы обеспечивают поставщики хостинга и базы данных, отправки электронной почты и защиты форм от автоматических запросов (Supabase, Resend, Cloudflare, GitHub Pages). Они обрабатывают данные по поручению оператора.</li>
-<li><b>Трансграничная передача.</b> Серверы этих поставщиков могут находиться за пределами Республики Беларусь, в том числе в государствах, где не обеспечивается надлежащий уровень защиты прав субъектов персональных данных. Это создаёт риски: доступ к данным по законодательству иностранного государства и ограниченные возможности защиты ваших прав. Передача допускается, только если вы отметите отдельное согласие ниже.</li>
-<li><b>Ваши права.</b> Вы вправе получать информацию об обработке своих данных, требовать их изменения, прекращения обработки и удаления, а также в любое время без объяснения причин отозвать согласие, если обработка идёт на его основании. Это можно сделать в той форме, в которой согласие дано, или заявлением оператору. Оператор в пятнадцатидневный срок прекращает обработку и удаляет данные, если нет иных оснований, предусмотренных законом (например, договора). Отзыв не имеет обратной силы. Действия оператора можно обжаловать в Национальный центр защиты персональных данных.</li>
-<li><b>Последствия отказа.</b> Без согласия мы не сможем рассмотреть заявку и зарегистрировать вас на платформе.</li>
-<li><b>Характер сервиса.</b> Платформа помогает организовать досудебное урегулирование споров. Материалы сайта носят информационный характер и не заменяют индивидуальную юридическую консультацию. Результат урегулирования не гарантируется.</li>
-<li><b>Правила использования.</b> Нельзя загружать незаконные материалы, подавать заведомо ложные претензии, передавать доступ третьим лицам и использовать платформу для злоупотреблений. При нарушении доступ может быть ограничен.</li>
-<li><b>Документы.</b> Подробности в <a href="terms.html" target="_blank" rel="noopener">Пользовательском соглашении</a> и <a href="privacy.html" target="_blank" rel="noopener">Политике в отношении обработки персональных данных</a>.</li>
-</ol>
-<label class="ck"><input type="checkbox" id="rmC1"><span>Даю согласие на обработку моих персональных данных на условиях, указанных выше.</span></label>
-<label class="ck"><input type="checkbox" id="rmC2"><span>Даю согласие на трансграничную передачу моих персональных данных. Я проинформирован(а) о рисках, связанных с отсутствием надлежащего уровня защиты в иностранных государствах.</span></label>
-<label class="ck"><input type="checkbox" id="rmC3"><span>Принимаю <a href="terms.html" target="_blank" rel="noopener">Пользовательское соглашение</a> и правила платформы.</span></label>
-<label class="ck"><input type="checkbox" id="rmC4"><span>Подтверждаю достоверность данных и свою правоспособность, а также то, что модерация заявки занимает до 24 часов.</span></label>
-</div>
-<div class="ft"><button type="button" class="btn" id="rmGo" disabled>Принимаю и продолжить</button><button type="button" class="btn sec" id="rmCancel">Не принимаю, закрыть</button></div>
-</div>
-</div>
+<script>
+var $=function(i){return document.getElementById(i)};
+var views=['viewChoice','viewAuth','viewForgot','viewConsent','viewType','viewApply','viewDone'];
+function show(id){views.forEach(function(v){$(v).classList.toggle('hidden',v!==id)});window.scrollTo(0,0)}
+function msg(id,type,text){var e=$(id);if(!e)return;e.className='msg'+(type?' '+type:'');e.textContent=text||''}
+var EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+$('chLogin').onclick=function(){show('viewAuth')};
+$('chReg').onclick=function(){show('viewConsent')};
+$('authBack').onclick=function(){show('viewChoice')};
+$('consBack').onclick=function(){show('viewChoice')};
+$('typeBack').onclick=function(){show('viewConsent')};
+$('apBack').onclick=function(){show('viewType')};
+$('doneBtn').onclick=function(){location.href='index.html'};
+$('toForgot').onclick=function(){msg('msgForgot');show('viewForgot')};
+$('forgotBack').onclick=function(){show('viewAuth')};
+$('toRecovery').onclick=function(){show('viewForgot')};
+
+var C=['c1','c2','c3','c4'];
+C.forEach(function(i){$(i).onchange=function(){$('consGo').disabled=!C.every(function(k){return $(k).checked})}});
+$('formConsent').addEventListener('submit',function(e){e.preventDefault();if($('consGo').disabled)return;show('viewType')});
+
+var applyType='person';
+function openApply(t){
+  applyType=t;
+  $('gPerson').classList.toggle('hidden',t!=='person');
+  $('gCompany').classList.toggle('hidden',t!=='company');
+  $('hApply').textContent=t==='person'?'Физическое лицо':'Юридическое лицо';
+  show('viewApply');
+}
+$('tpPerson').onclick=function(){openApply('person')};
+$('tpCompany').onclick=function(){openApply('company')};
+
+/* вход */
+var em=$('loginEmail'),pw=$('loginPass'),btn=$('btnLogin'),bw=$('loginBw');
+var fE=$('fEmail'),fP=$('fPass');
+var segs=document.querySelectorAll('.prog .seg'),cnt=document.querySelector('.prog .cnt');
+var EYE_ON='<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+var EYE_OFF='<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.2A9.9 9.9 0 0112 6c6.4 0 10 6 10 6a17 17 0 01-3.2 3.8M6.5 7.6C3.9 9.3 2 12 2 12s3.6 6.5 10 6.5c1.5 0 2.8-.3 4-.9"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/></svg>';
+var eye=$('eyeBtn');eye.innerHTML=EYE_ON;
+eye.onclick=function(){var s=pw.type==='password';pw.type=s?'text':'password';eye.innerHTML=s?EYE_OFF:EYE_ON};
+
+var OK={e:false,p:false};
+function upd(){
+  OK.e=EMAIL_RE.test(em.value.trim());
+  OK.p=pw.value.length>=8;
+  fE.classList.toggle('valid',OK.e);
+  fP.classList.toggle('valid',OK.p);
+  segs[0].classList.toggle('on',OK.e);
+  segs[1].classList.toggle('on',OK.p);
+  cnt.textContent=((OK.e?1:0)+(OK.p?1:0))+'/2';
+}
+em.addEventListener('input',upd);pw.addEventListener('input',upd);upd();
+
+/* убегание: только на компьютере, пока форма не заполнена */
+var lockUntil=0,prevD=1e9;
+function maybeDodge(px,py,moving){
+  if(window.matchMedia('(pointer:coarse)').matches)return;
+  if(window.innerWidth<=768)return;
+  if(OK.e&&OK.p)return;
+  var now=performance.now();if(now<lockUntil)return;
+  var b=btn.getBoundingClientRect();
+  var dx=Math.max(b.left-px,0,px-b.right),dy=Math.max(b.top-py,0,py-b.bottom);
+  var d=Math.hypot(dx,dy),was=prevD;prevD=d;
+  if(!(d===0||(moving&&d<110&&d<was-6)))return;
+  var off=px-(b.left+b.width/2);
+  var max=(bw.clientWidth-btn.offsetWidth)/2;
+  var tg=(Math.abs(off)<14?0:(off>0?-1:1));
+  if(parseFloat(btn.style.getPropertyValue('--dx'))>0&&tg>0)tg=-1;
+  else if(parseFloat(btn.style.getPropertyValue('--dx'))<0&&tg<0)tg=1;
+  lockUntil=now+520;
+  btn.style.setProperty('--dx',(tg*max)+'px');
+}
+document.addEventListener('pointermove',function(e){maybeDodge(e.clientX,e.clientY,true)});
+
+
+$('formLogin').addEventListener('submit',function(e){
+  e.preventDefault();msg('msgAuth');
+  if(!OK.e){msg('msgAuth','err','Введите корректный email.');return}
+  if(!OK.p){msg('msgAuth','err','Пароль должен быть не короче 8 символов.');return}
+  if(typeof supabaseClient==='undefined'){msg('msgAuth','err','Нет подключения к сервису. Проверьте config.js.');return}
+  btn.disabled=true;btn.innerHTML='<span style="width:18px;height:18px;border:2px solid rgba(15,23,34,.35);border-top-color:#0f1722;border-radius:50%;display:inline-block;animation:sp .7s linear infinite"></span>';
+  supabaseClient.auth.signInWithPassword({email:em.value.trim(),password:pw.value})
+  .then(function(r){
+    btn.disabled=false;
+    if(r.error){btn.textContent='Войти';msg('msgAuth','err','Неверный email или пароль.');return}
+    btn.classList.add('done');btn.textContent='Добро пожаловать';
+    setTimeout(function(){location.href='index.html'},1400);
+  }).catch(function(){btn.disabled=false;btn.textContent='Войти';msg('msgAuth','err','Нет соединения с сервером.')});
+});
+
+$('formForgot').addEventListener('submit',function(e){
+  e.preventDefault();msg('msgForgot');
+  var v=$('forgotEmail').value.trim();
+  if(!EMAIL_RE.test(v)){msg('msgForgot','err','Введите корректный email.');return}
+  if(typeof supabaseClient==='undefined'){msg('msgForgot','err','Нет подключения к сервису.');return}
+  var b=$('btnForgot');b.disabled=true;
+  supabaseClient.auth.resetPasswordForEmail(v,{redirectTo:location.origin+location.pathname})
+  .then(function(r){b.disabled=false;
+    if(r.error){msg('msgForgot','err','Не удалось отправить письмо.');return}
+    msg('msgForgot','ok','Если email зарегистрирован, ссылка отправлена.');
+  }).catch(function(){b.disabled=false;msg('msgForgot','err','Нет соединения с сервером.')});
+});
+
+$('formApply').addEventListener('submit',function(e){
+  e.preventDefault();msg('msgApply');
+  var email=$('apEmail').value.trim(),phone=$('apPhone').value.trim(),addr=$('apAddress').value.trim();
+  var body={type:applyType,email:email,phone:phone,address:addr,consent:true};
+  if(applyType==='person'){
+    var n=$('apName').value.trim();
+    if(n.length<5){msg('msgApply','err','Укажите ФИО полностью.');return}
+    body.full_name=n;
+  }else{
+    var cn=$('apCompany').value.trim(),cp=$('apContact').value.trim();
+    if(cn.length<2){msg('msgApply','err','Укажите наименование организации.');return}
+    if(cp.length<5){msg('msgApply','err','Укажите контактное лицо.');return}
+    body.company_form=$('apForm').value;body.company_name=cn;body.contact_person=cp;
+  }
+  if(!EMAIL_RE.test(email)){msg('msgApply','err','Введите корректный email.');return}
+  if(phone.replace(/\D/g,'').length<10){msg('msgApply','err','Введите корректный телефон.');return}
+  if(addr.length<5){msg('msgApply','err','Укажите адрес.');return}
+  if(typeof supabaseClient==='undefined'){msg('msgApply','err','Нет подключения к сервису.');return}
+  var b=$('btnApply');b.disabled=true;b.textContent='Отправляем…';
+  supabaseClient.functions.invoke('submit-registration-request',{body:body})
+  .then(function(r){b.disabled=false;b.textContent='Отправить заявку';
+    if(r.error){msg('msgApply','err','Не удалось принять заявку.');return}
+    $('formApply').reset();show('viewDone');
+  }).catch(function(){b.disabled=false;b.textContent='Отправить заявку';msg('msgApply','err','Сервис недоступен.')});
+});
+</script>
 <script src="config.js"></script>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
-<script src="account.js?v=15"></script>
-<script src="requests-admin.js?v=6"></script>
-<nav class="tabbar" aria-label="Основная навигация"><a href="index.html">Главная</a><a href="resources.html">База знаний</a><a class="on" href="account.html">Кабинет</a></nav><script src="cookie-banner.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>window.supabaseClient=window.supabase.createClient(window.CONFIG.SUPABASE_URL,window.CONFIG.SUPABASE_ANON_KEY);</script>
+<style>@keyframes sp{to{transform:rotate(360deg)}}</style>
 </body></html>

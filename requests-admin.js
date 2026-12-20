@@ -1,3 +1,4 @@
+/* Ex Delicto — requests-admin.js (заявки на регистрацию) */
 (function () {
   var box = document.getElementById('reqBox');
   var list = document.getElementById('reqList');
@@ -6,42 +7,43 @@
   if (!box || !list || !adm) return;
 
   var css = '' +
-  '#reqBox{--ink:#1d1d1f;--mute:#6e6e73;--line:#e8e8ed;--bg:#f5f5f7;--blue:#0071e3;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink)}' +
-  '#reqBox h3{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:0 0 16px}' +
+  '#reqBox{--ink:#f4f6fa;--mute:#b8c0cc;--line:#ffffff26;--bg:#ffffff12;--blue:#FEDC00;font-family:"PT Serif",Georgia,serif;color:var(--ink)}' +
+  '#reqBox h3{font-family:"Playfair Display",Georgia,serif;font-size:22px;font-weight:700;margin:0 0 16px}' +
   '#reqBox .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:18px}' +
-  '#reqBox .kpi{background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05);cursor:pointer;border:2px solid transparent;transition:transform .15s,border-color .15s}' +
+  '#reqBox .kpi{background:rgba(28,37,65,.46);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:16px 18px;cursor:pointer;border:2px solid transparent;transition:transform .15s,border-color .15s}' +
   '#reqBox .kpi:hover{transform:translateY(-2px)}' +
   '#reqBox .kpi.on{border-color:var(--blue)}' +
-  '#reqBox .kpi b{display:block;font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.1}' +
+  '#reqBox .kpi b{display:block;font-size:30px;font-weight:700;line-height:1.1}' +
   '#reqBox .kpi span{font-size:13px;color:var(--mute)}' +
   '#reqBox .bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}' +
-  '#reqBox .search{flex:1;min-width:200px;border:0;background:var(--bg);border-radius:12px;padding:11px 14px;font-size:15px;outline:none}' +
-  '#reqBox .search:focus{box-shadow:0 0 0 3px rgba(0,113,227,.25)}' +
+  '#reqBox .search{flex:1;min-width:200px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px 14px;font-size:15px;outline:none}' +
+  '#reqBox .search:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(254,220,0,.2)}' +
   '#reqBox .seg{display:inline-flex;background:var(--bg);border-radius:12px;padding:3px}' +
   '#reqBox .seg button{border:0;background:transparent;padding:7px 14px;border-radius:9px;font-size:14px;cursor:pointer;color:var(--mute)}' +
-  '#reqBox .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}' +
-  '#reqBox .tw{background:#fff;border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05);overflow:auto}' +
+  '#reqBox .seg button.on{background:#ffffff1f;color:var(--ink);font-weight:600}' +
+  '#reqBox .tw{background:rgba(28,37,65,.46);border:1px solid rgba(255,255,255,.16);border-radius:18px;overflow:auto}' +
   '#reqBox table{width:100%;border-collapse:collapse;font-size:14px}' +
-  '#reqBox th{position:sticky;top:0;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);text-align:left;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none}' +
+  '#reqBox th{position:sticky;top:0;background:rgba(11,19,43,.9);text-align:left;font-weight:600;font-size:12px;letter-spacing:.04em;color:var(--mute);padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none}' +
   '#reqBox td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:middle}' +
-  '#reqBox tr.r{cursor:pointer;transition:background .12s}' +
-  '#reqBox tr.r:hover{background:#fafafc}' +
-  '#reqBox tr.open{background:#f5f9ff}' +
+  '#reqBox tr.r{cursor:pointer}' +
+  '#reqBox tr.r:hover{background:#ffffff0d}' +
+  '#reqBox tr.open{background:#ffffff14}' +
   '#reqBox .nm{font-weight:600}#reqBox .sub{color:var(--mute);font-size:13px}' +
   '#reqBox .pill{display:inline-block;padding:4px 11px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}' +
-  '#reqBox .p-new{background:#e8f1ff;color:#0058b9}#reqBox .p-approved{background:#fff4e0;color:#a15c00}' +
-  '#reqBox .p-paid{background:#e6f7ec;color:#1a7f3c}#reqBox .p-rejected{background:#ffe9e8;color:#c4281c}' +
-  '#reqBox .p-registered{background:#efe9ff;color:#5b3cc4}' +
-  '#reqBox .det td{background:#f5f9ff;padding:16px 20px}' +
+  '#reqBox .p-new{background:rgba(254,220,0,.16);color:#FEDC00}' +
+  '#reqBox .p-approved{background:#ffc2661f;color:#ffd28a}' +
+  '#reqBox .p-paid{background:#3ddc9a1f;color:#7fe0b0}' +
+  '#reqBox .p-rejected{background:#ff4d6a1f;color:#ff9aa6}' +
+  '#reqBox .p-registered{background:#a58bff1f;color:#c9bcff}' +
+  '#reqBox .det td{background:#ffffff0d;padding:16px 20px}' +
   '#reqBox .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 24px;margin-bottom:14px}' +
   '#reqBox .grid small{display:block;color:var(--mute);font-size:12px}' +
   '#reqBox .ab{border:0;border-radius:99px;padding:9px 18px;font-size:14px;font-weight:600;cursor:pointer;margin-right:8px}' +
   '#reqBox .ab:disabled{opacity:.55;cursor:wait}' +
-  '#reqBox .ab.pr{background:var(--blue);color:#fff}#reqBox .ab.gh{background:#e8e8ed;color:var(--ink)}' +
-  '#reqBox .ab.dn{background:#ffe9e8;color:#c4281c}' +
+  '#reqBox .ab.pr{background:var(--blue);color:#0f1722}#reqBox .ab.gh{background:#ffffff1f;color:var(--ink)}' +
+  '#reqBox .ab.dn{background:#ff4d6a26;color:#ff9aa6}' +
   '#reqBox .empty{padding:40px;text-align:center;color:var(--mute)}' +
   '#reqBox .upd{font-size:12px;color:var(--mute)}' +
-  '#reqBox,#reqList{min-width:0;max-width:100%}#reqBox .tw{max-width:100%}' +
   '@media(max-width:700px){' +
   '#reqBox .tw{overflow:visible}' +
   '#reqBox table,#reqBox tbody,#reqBox tr,#reqBox td{display:block;width:100%;box-sizing:border-box}' +
@@ -65,14 +67,11 @@
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
   }
-  // Сообщение всегда видно (в общем CSS .msg скрыт без класса err/ok/info)
   function say(t, type) {
     if (!msg) return;
     msg.textContent = t || '';
     msg.className = 'msg' + (type ? ' ' + type : '');
     msg.style.display = t ? 'block' : 'none';
-    if (t && !type) { msg.style.background = '#f5f5f7'; msg.style.color = '#6e6e73'; }
-    else { msg.style.background = ''; msg.style.color = ''; }
   }
   function nameOf(r) {
     return r.applicant_type === 'company'
@@ -91,7 +90,7 @@
       var c = window[names[i]];
       if (c && c.rpc && c.auth) { db = c; return db; }
     }
-    var cfg = window.CONFIG || window.APP_CONFIG || window.SUPABASE_CONFIG || window.config || window;
+    var cfg = window.CONFIG || window.APP_CONFIG || window.SUPABASE_CONFIG || window.config || {};
     var url = cfg.SUPABASE_URL || cfg.supabaseUrl || cfg.url;
     var key = cfg.SUPABASE_ANON_KEY || cfg.supabaseAnonKey || cfg.anonKey || cfg.SUPABASE_KEY || cfg.key;
     if (url && key && window.supabase && window.supabase.createClient) {
@@ -212,12 +211,13 @@
       fn = 'admin_approve_request'; args = { p_request_id: id };
     } else if (kind === 'reject') {
       var reason = prompt('Причина отказа (её увидит заявитель):');
-      if (!reason || reason.trim().length < 3) { if (reason !== null) say('Укажите причину отказа (не короче 3 символов).', 'err'); return; }
+      if (reason === null) return;
+      if (!reason || reason.trim().length < 3) { say('Укажите причину отказа (не короче 3 символов).', 'err'); return; }
       fn = 'admin_reject_request'; args = { p_request_id: id, p_reason: reason.trim() };
     } else if (kind === 'unpay') {
       var why = prompt('Причина отмены оплаты (запишется в журнал):');
       if (why === null) return;
-      if (why.trim().length < 5) { say('Укажите причину (не короче 5 символов).', 'err'); return; }
+      if (!why || why.trim().length < 5) { say('Укажите причину (не короче 5 символов).', 'err'); return; }
       if (!window.confirm('Отменить оплату? Заявка вернётся в статус «Одобрена», номер договора и срок встречи будут сброшены.')) return;
       fn = 'admin_revert_paid'; args = { p_request_id: id, p_reason: why.trim() };
     } else {
@@ -249,7 +249,6 @@
     if (e.target.id === 'reqSearch') { state.q = e.target.value; render(); }
   });
 
-  // Первая загрузка при открытии панели админа и автообновление каждые 30 секунд
   var loaded = false;
   setInterval(function () {
     var shown = adm.offsetParent !== null;

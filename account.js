@@ -124,8 +124,7 @@ $('formLogin').addEventListener('submit',async function(e){
   if(!pass){msg('msgAuth','err','Введите пароль.');return}
   busy('btnLogin',true);
   try{
-    var tok=capGet('login');
-    if(!tok){msg('msgAuth','err',capHint('login'));busy('btnLogin',false);return}
+    var tok=capGet('login'); if(!tok){msg('msgAuth','err',capHint('login'));busy('btnLogin',false);return}
     var r=await supabaseClient.auth.signInWithPassword({email:email,password:pass,options:{captchaToken:tok}});
     if(r.error)msg('msgAuth','err',tr(r.error));
   }catch(x){msg('msgAuth','err',tr(x))}
@@ -176,7 +175,6 @@ $('formRecovery').addEventListener('submit',async function(e){
   }catch(x){msg('msgRecovery','err',tr(x))}
   busy('btnRecovery',false);
 });
-
 $('btnLogout').onclick=async function(){
   stopChats();
   try{await supabaseClient.auth.signOut()}catch(x){}
@@ -292,7 +290,7 @@ async function loadData(id){
   }catch(x){ADD[id]=ADD[id]||[];EV[id]=EV[id]||[]}
 }
 async function addMaterial(did,role,text,files,shared){
-  var r=await supabaseClient.from('dispute_additions').insert({dispute_id:did,author_id:meId,author_role:role,visible_to_opponent:role==='opponent'||!!shared,content:text}).select('id').single();
+  var r=await supabaseClient.from('dispute_additions').insert({dispute_id:did,author_id:meId,author_role:role,visible_to_opponent:role==='opponent'?!shared:!!shared,content:text}).select('id').single();
   if(r.error||!r.data)return -1;
   var failed=0;
   for(var i=0;i<files.length;i++){
@@ -362,7 +360,6 @@ function buildChat(d){
   var tm=setInterval(function(){if(!document.hidden)refresh()},15000);CHATT.push(function(){clearInterval(tm)});
   return box;
 }
-
 function timeline(d,see){
   var it=[{t:d.created_at,h:'Претензия подана'}];
   (ADD[d.id]||[]).forEach(function(x){it.push({t:x.created_at,h:'Приложение '+x.number+' · '+authorLabel(x),x:x.content,f:FILES[x.id],a:x})});
@@ -387,7 +384,6 @@ function timeline(d,see){
   });
   return ul;
 }
-
 function shareRow(a){
   var r=el('div','dmeta',a.visible_to_opponent?'👁 Видно второй стороне · ':'🔒 Только админ и заявитель · ');
   r.appendChild(actBtn(a.visible_to_opponent?'Скрыть':'Показать второй стороне','link',async function(){
@@ -667,7 +663,6 @@ async function loadList(silent){
 $('tabAct').onclick=function(){curTab='act';$('tabAct').classList.add('on');$('tabArch').classList.remove('on');drawList()};
 $('tabArch').onclick=function(){curTab='arch';$('tabArch').classList.add('on');$('tabAct').classList.remove('on');drawList()};
 $('admFilter').onchange=function(){loadList()};
-
 function addCounter(id,min){
   var t=$(id);if(!t||t.dataset.counter)return;
   t.dataset.counter='1';
@@ -678,7 +673,6 @@ function addCounter(id,min){
   u();
 }
 addCounter('dDesc',20);
-
 $('formDispute').addEventListener('submit',async function(e){
   e.preventDefault();msg('msgDispute');
   var title=$('dTitle').value.trim(),desc=$('dDesc').value.trim(),opp=$('dOpp').value.trim().toLowerCase();
@@ -706,7 +700,6 @@ $('formDispute').addEventListener('submit',async function(e){
   }catch(x){fail('msgDispute','Нет соединения с сервером.',x)}
   busy('btnDispute',false);
 });
-
 var REQ_TXT={new:'Заявка принята и ожидает рассмотрения.',approved:'Заявка одобрена, ожидается оплата встречи.',paid:'Встреча оплачена.',registered:'Встреча оплачена.',rejected:'Заявка отклонена.'};
 async function checkRight(){
   var f=$('formDispute');
@@ -733,7 +726,6 @@ async function checkRight(){
   f.classList.remove('hidden');
   if(until)msg('msgDispute','info','Встреча оплачена. Подача претензий доступна до '+until+'.');
 }
-
 function setupAdminRefresh(){
   if($('btnAdmRefresh')||!$('admList'))return;
   var wrap=el('div','btns'),stamp=el('span','dmeta','');
@@ -748,9 +740,8 @@ function setupAdminRefresh(){
   wrap.appendChild(b);wrap.appendChild(stamp);wrap.appendChild(sum);
   $('admList').parentNode.insertBefore(wrap,$('admList'));
 }
-setInterval(function(){if(IS_ADM&&loadedId&&!CUR&&!document.hidden)loadList(true)},60000);
-
 var loadedId=null,routeSeq=0,lastSession=null;
+setInterval(function(){if(IS_ADM&&loadedId&&!CUR&&!document.hidden)loadList(true)},60000);
 async function fetchProfile(uid){
   for(var i=0;i<3;i++){
     try{
@@ -789,7 +780,6 @@ async function route(session){
   loadList();
 }
 $('btnRetry').onclick=function(){route(lastSession)};
-
 supabaseClient.auth.onAuthStateChange(function(event,session){
   if(event==='PASSWORD_RECOVERY'){recoveryMode=true}
   if(event==='TOKEN_REFRESHED'){lastSession=session;return}

@@ -1,0 +1,284 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кабинет | Ex Delicto</title>
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B132B;--bg2:#1C2541;--blue:#354D8D;--gold:#FEDC00;--ring:#FFD700;--ice:#DBEAFE;
+--fg:#F4F6FA;--muted:#C4CCDB;--line:rgba(255,255,255,.14);--fh:'Playfair Display',Georgia,serif;--fb:'PT Serif',Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:16px/1.6 var(--fb);min-height:100vh;
+background:linear-gradient(180deg,#010306 0%,#040813 18%,#0B132B 50%,#1C2541 82%,#354D8D 100%)}
+a{color:inherit;text-decoration:none}
+.wrap{display:flex;gap:24px;padding:24px;max-width:1200px;margin:0 auto;align-items:flex-start}
+/* боковое меню-капсула */
+.side{width:240px;flex:none;border-radius:28px;padding:20px 16px;position:sticky;top:24px;
+background:rgba(11,19,43,.42);border:1px solid rgba(255,255,255,.22);box-shadow:0 18px 48px rgba(0,0,0,.42)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.ring{width:34px;height:34px;border:1.5px solid var(--ring);border-radius:50%;display:grid;place-items:center;
+font:700 13px/1 var(--fh);color:var(--ring);flex:none}
+.bname{font:700 18px/1.1 var(--fh);color:#fff}
+.bname small{display:block;font:400 9.5px/1.4 system-ui,sans-serif;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-top:4px}
+.menu{display:flex;flex-direction:column;gap:5px}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;border:0;border-radius:999px;
+background:transparent;color:var(--muted);font:15px var(--fb);cursor:pointer;text-align:left;transition:.18s}
+.menu button:hover{background:rgba(255,255,255,.06);color:var(--fg)}
+.menu button.on{background:rgba(254,220,0,.14);color:var(--ring);font-weight:700}
+.menu .badge{margin-left:auto;background:var(--gold);color:#0f1722;font:700 11px/1 system-ui;border-radius:99px;padding:3px 7px}
+.side .out{margin-top:20px;width:100%}
+/* контент */
+.main{flex:1;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+h1{font:700 30px/1.2 var(--fh);margin:0}
+h1 small{display:block;font:400 14px/1.5 var(--fb);color:var(--muted);margin-top:4px}
+.pill{background:rgba(254,220,0,.14);color:var(--ring);border-radius:99px;padding:6px 14px;font:700 12px/1 system-ui}
+/* плитки */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.tile{border-radius:24px;padding:18px;background:rgba(11,19,43,.4);border:1px solid rgba(255,255,255,.2);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.tile b{display:block;font:700 27px/1.1 var(--fh);color:#fff}
+.tile span{font:12.5px/1.4 system-ui,sans-serif;color:var(--muted)}
+/* статусы */
+.stripe{display:flex;gap:0;border-radius:999px;overflow:hidden;margin-bottom:20px;border:1px solid var(--line)}
+.stripe div{flex:1;padding:9px 6px;text-align:center;font:12px/1.2 system-ui,sans-serif;color:#0f1722;background:var(--gold)}
+.stripe .s2{background:#c9ae00}.stripe .s3{background:#8a7a1c;color:#fff}
+.stripe .s4{background:#354D8D;color:#fff}.stripe .s5{background:#1C2541;color:var(--muted)}
+/* сетка 12 колонок */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{grid-column:span 12;border-radius:24px;padding:22px;background:rgba(11,19,43,.4);
+border:1px solid rgba(255,255,255,.2);box-shadow:0 18px 48px rgba(0,0,0,.32)}
+.card.half{grid-column:span 6}
+.card h2{font:700 20px/1.3 var(--fh);margin:0 0 14px;color:#fff}
+.card p{color:var(--muted);margin:0 0 12px}
+/* список дел */
+.row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font:700 15px/1.35 var(--fb);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t span{font:12.5px/1.4 system-ui,sans-serif;color:var(--muted)}
+.st{padding:4px 10px;border-radius:99px;font:700 11px/1.4 system-ui;white-space:nowrap}
+.st.new{background:#16294d;color:#93c5fd}.st.review{background:#3a3318;color:var(--ring)}
+.st.neg{background:#10261a;color:#86efac}.st.done{background:#1C2541;color:var(--ice)}
+.st.rej{background:#2a1417;color:#fca5a5}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 24px;border:0;border-radius:999px;
+background:var(--gold);color:#0f1722;font:700 15px/1 var(--fb);cursor:pointer}
+.btn.sec{background:rgba(255,255,255,.08);color:var(--ice);border:1px solid rgba(255,255,255,.26)}
+.btn.sm{height:36px;padding:0 16px;font-size:13.5px}
+label{display:block;font:13px/1.4 system-ui,sans-serif;color:var(--muted);margin:12px 0 6px}
+input,textarea,select{width:100%;padding:12px 16px;border-radius:999px;background:rgba(255,255,255,.06);
+border:1px solid rgba(255,255,255,.22);color:var(--fg);font:15px var(--fb)}
+textarea{border-radius:18px;min-height:110px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px rgba(255,215,0,.16)}
+.hint{font:12px/1.5 system-ui,sans-serif;color:var(--muted)}
+.hidden{display:none!important}
+@media(max-width:900px){
+.wrap{flex-direction:column;padding:14px}
+.side{width:100%;position:static;border-radius:22px}
+.menu{flex-direction:row;overflow:auto;gap:6px}
+.menu button{white-space:nowrap;padding:9px 14px}
+.tiles{grid-template-columns:repeat(2,1fr)}
+.card.half{grid-column:span 12}
+}
+</style></head><body>
+<div class="wrap">
+  <aside class="side">
+    <div class="brand"><div class="ring">ED</div><div class="bname">Ex Delicto<small>Личный кабинет</small></div></div>
+    <nav class="menu" id="menu">
+      <button data-s="sum" class="on">Сводка</button>
+      <button data-s="claims">Мои претензии</button>
+      <button data-s="new">Новая претензия</button>
+      <button data-s="files">Документы</button>
+      <button data-s="chat">Переписка</button>
+      <button data-s="req" id="menuReq" class="hidden">Заявки <span class="badge" id="reqCount">0</span></button>
+    </nav>
+    <button class="btn sec out" id="btnOut">Выйти</button>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <h1 id="pageTitle">Сводка</h1>
+      <span class="pill" id="rolePill">Клиент</span>
+    </div>
+
+    <!-- Сводка -->
+    <section id="s-sum">
+      <div class="tiles">
+        <div class="tile"><b id="kActive">0</b><span>Активных дел</span></div>
+        <div class="tile"><b id="kSum">0 ₽</b><span>Сумма споров</span></div>
+        <div class="tile"><b id="kDocs">0</b><span>Документов</span></div>
+        <div class="tile"><b id="kMsg">0</b><span>Сообщений</span></div>
+      </div>
+      <div class="stripe">
+        <div>Подана</div><div class="s2">Проверка</div><div class="s3">Переговоры</div><div class="s4">Урегулировано</div><div class="s5">Закрыто</div>
+      </div>
+      <div class="grid">
+        <div class="card half">
+          <h2>Последние дела</h2>
+          <div id="lastList"><p class="hint">Пока нет дел. Подайте первую претензию.</p></div>
+        </div>
+        <div class="card half">
+          <h2>Что дальше</h2>
+          <p>После оплаты встречи с медиатором открывается подача претензии и переписка со второй стороной.</p>
+          <button class="btn" id="goNew">Подать претензию</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Мои претензии -->
+    <section id="s-claims" class="hidden">
+      <div class="card">
+        <h2>Мои претензии</h2>
+        <div id="claimsList"><p class="hint">Здесь появятся ваши обращения.</p></div>
+      </div>
+    </section>
+
+    <!-- Новая претензия -->
+    <section id="s-new" class="hidden">
+      <div class="card">
+        <h2>Новая претензия</h2>
+        <form id="formClaim">
+          <label for="cTitle">Тема</label>
+          <input id="cTitle" maxlength="200" placeholder="Коротко о споре">
+          <label for="cDesc">Суть спора</label>
+          <textarea id="cDesc" maxlength="5000" placeholder="Что произошло, чего вы хотите"></textarea>
+          <label for="cAmount">Сумма спора, ₽</label>
+          <input id="cAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0">
+          <label for="cOpp">Email второй стороны</label>
+          <input id="cOpp" type="email" maxlength="254" placeholder="name@example.com">
+          <div style="margin-top:16px"><button class="btn" type="submit">Подать претензию</button></div>
+          <div class="hint" id="claimMsg" style="margin-top:10px"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Документы -->
+    <section id="s-files" class="hidden">
+      <div class="card">
+        <h2>Документы</h2>
+        <p>Приложите PDF, JPG, PNG или DOCX. Не больше 5 файлов, до 5 МБ каждый.</p>
+        <input type="file" id="fileIn" multiple accept=".pdf,.jpg,.jpeg,.png,.docx">
+        <div id="fileList" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <!-- Переписка -->
+    <section id="s-chat" class="hidden">
+      <div class="card">
+        <h2>Переписка по делу</h2>
+        <div id="chatBox"><p class="hint">Выберите дело, чтобы открыть переписку.</p></div>
+      </div>
+    </section>
+
+    <!-- Админ: заявки -->
+    <section id="s-req" class="hidden">
+      <div class="card">
+        <h2>Заявки на регистрацию</h2>
+        <div class="hint" style="margin-bottom:12px">Одобрение открывает доступ к кабинету.</div>
+        <div id="reqList"><p class="hint">Новых заявок нет.</p></div>
+      </div>
+    </section>
+
+    <div class="hint" id="footNote" style="margin-top:18px;text-align:center">© 2026 АБП ТЕХНОЛОДЖИС. Центр урегулирования споров и медиации «Ex Delicto».</div>
+  </main>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var ROLE='client';
+try{var u=JSON.parse(localStorage.getItem('ed_user')||'null');}catch(e){var u=null}
+if(u&&u.role==='admin'){ROLE='admin';$('rolePill').textContent='Администратор';$('menuReq').classList.remove('hidden')}
+if(u&&u.name)$('pageTitle').textContent='Сводка';
+
+var SECT={sum:'Сводка',claims:'Мои претензии',new:'Новая претензия',files:'Документы',chat:'Переписка',req:'Заявки'};
+function open(s){
+  Object.keys(SECT).forEach(function(k){var el=$('s-'+k);if(el)el.classList.toggle('hidden',k!==s)});
+  Array.prototype.forEach.call(document.querySelectorAll('#menu button'),function(b){b.classList.toggle('on',b.dataset.s===s)});
+  $('pageTitle').textContent=SECT[s]||'';
+}
+Array.prototype.forEach.call(document.querySelectorAll('#menu button'),function(b){b.onclick=function(){open(b.dataset.s)}});
+$('goNew').onclick=function(){open('new')};
+$('btnOut').onclick=function(){
+  localStorage.removeItem('ed_user');
+  if(typeof supabaseClient!=='undefined')supabaseClient.auth.signOut().catch(function(){});
+  location.href='account.html';
+};
+open('sum');
+
+/* претензия */
+var CLAIMS=[];
+try{CLAIMS=JSON.parse(localStorage.getItem('ed_claims')||'[]')}catch(e){}
+var ST={new:'Подана',review:'Проверка',neg:'Переговоры',done:'Урегулировано',rej:'Отклонена'};
+function money(n){return n?Number(n).toLocaleString('ru-RU')+' ₽':'—'}
+function renderClaims(){
+  var box=$('claimsList'),last=$('lastList');
+  $('kActive').textContent=CLAIMS.filter(function(c){return c.st!=='done'&&c.st!=='rej'}).length;
+  $('kSum').textContent=money(CLAIMS.reduce(function(s,c){return s+(+c.amount||0)},0));
+  if(!CLAIMS.length)return;
+  box.innerHTML='';last.innerHTML='';
+  CLAIMS.slice().reverse().forEach(function(c){
+    var row='<div class="row"><div class="t"><b>'+esc(c.title)+'</b><span>'+money(c.amount)+' · '+esc(c.date)+'</span></div>'+
+      '<span class="st '+c.st+'">'+ST[c.st]+'</span></div>';
+    box.insertAdjacentHTML('beforeend',row);
+  });
+  CLAIMS.slice(-3).reverse().forEach(function(c){
+    last.insertAdjacentHTML('beforeend','<div class="row"><div class="t"><b>'+esc(c.title)+'</b><span>'+money(c.amount)+'</span></div><span class="st '+c.st+'">'+ST[c.st]+'</span></div>');
+  });
+}
+function esc(s){return String(s||'').replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]})}
+renderClaims();
+
+$('formClaim').addEventListener('submit',function(e){
+  e.preventDefault();
+  var t=$('cTitle').value.trim(),d=$('cDesc').value.trim(),opp=$('cOpp').value.trim();
+  var m=$('claimMsg');
+  if(t.length<5){m.textContent='Укажите тему (не короче 5 символов).';return}
+  if(d.length<20){m.textContent='Опишите суть спора (не короче 20 символов).';return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(opp)){m.textContent='Введите корректный email второй стороны.';return}
+  var c={title:t,desc:d,amount:$('cAmount').value,opp:opp,st:'new',
+    date:new Date().toLocaleDateString('ru-RU')};
+  CLAIMS.push(c);localStorage.setItem('ed_claims',JSON.stringify(CLAIMS));
+  $('formClaim').reset();m.textContent='';
+  renderClaims();open('claims');
+});
+
+/* файлы */
+var FILES=[];
+$('fileIn').addEventListener('change',function(){
+  var box=$('fileList');box.innerHTML='';
+  Array.prototype.forEach.call(this.files,function(f){
+    var ok=/\.(pdf|jpg|jpeg|png|docx)$/i.test(f.name)&&f.size<=5*1024*1024;
+    box.insertAdjacentHTML('beforeend','<div class="row"><div class="t"><b>'+esc(f.name)+'</b><span>'+
+      (f.size>=1048576?(f.size/1048576).toFixed(1)+' МБ':Math.round(f.size/1024)+' КБ')+'</span></div>'+
+      '<span class="st '+(ok?'done':'rej')+'">'+(ok?'Принят':'Не подходит')+'</span></div>');
+    if(ok)FILES.push(f.name);
+  });
+  $('kDocs').textContent=FILES.length;
+});
+
+/* админ: заявки */
+var REQ=[];
+try{REQ=JSON.parse(localStorage.getItem('ed_requests')||'[]')}catch(e){}
+function renderReq(){
+  $('reqCount').textContent=REQ.filter(function(r){return r.st==='new'}).length;
+  var box=$('reqList');if(!REQ.length)return;
+  box.innerHTML='';
+  REQ.slice().reverse().forEach(function(r,i){
+    box.insertAdjacentHTML('beforeend','<div class="row"><div class="t"><b>'+esc(r.name||r.company||'Заявка')+'</b><span>'+
+      esc(r.email||'')+' · '+(r.type==='company'?'Юрлицо':'Физлицо')+'</span></div>'+
+      '<button class="btn sm sec" data-i="'+i+'" data-a="ok">Одобрить</button>'+
+      '<button class="btn sm sec" data-i="'+i+'" data-a="no">Отклонить</button></div>');
+  });
+  Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){
+    b.onclick=function(){
+      var idx=REQ.length-1-(+b.dataset.i);
+      REQ[idx].st=b.dataset.a==='ok'?'ok':'no';
+      localStorage.setItem('ed_requests',JSON.stringify(REQ));renderReq();
+    };
+  });
+}
+renderReq();
+</script>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>window.supabaseClient=window.supabase.createClient(window.CONFIG.SUPABASE_URL,window.CONFIG.SUPABASE_ANON_KEY);</script>
+</body></html>
