@@ -540,11 +540,21 @@ $('formLogin').addEventListener('submit',function(e){
   var ctok=edTok('capLogin');
   if(!ctok){btn.disabled=false;btn.textContent='Войти';msg('msgAuth','err','Пройдите проверку «Я не робот».');return}
   supabaseClient.auth.signInWithPassword({email:em.value.trim(),password:pw.value,options:{captchaToken:ctok}})
-  .then(function(r){
+  .then(async function(r){
     btn.disabled=false;
     if(r.error){btn.textContent='Войти';msg('msgAuth','err','Неверный email или пароль.');edTokReset('capLogin');return}
     btn.classList.add('done');btn.textContent='Добро пожаловать';
-    try{localStorage.setItem('ed_user',JSON.stringify({email:em.value.trim(),role:'client',name:''}))}catch(e){}
+    var eml=em.value.trim();
+    try{
+      var uid=r.data&&r.data.user?r.data.user.id:null;
+      var pr=uid?await supabaseClient.from('profiles').select('role,full_name,email').eq('id',uid).maybeSingle():null;
+      var pd=(pr&&pr.data)||{};
+      localStorage.setItem('ed_user',JSON.stringify({
+        email:pd.email||eml,
+        role:pd.role==='admin'?'admin':'client',
+        name:pd.full_name||''
+      }));
+    }catch(e){try{localStorage.setItem('ed_user',JSON.stringify({email:eml,role:'client',name:''}))}catch(_){}}
     setTimeout(function(){location.href='cabinet.html'},900);
   }).catch(function(){btn.disabled=false;btn.textContent='Войти';msg('msgAuth','err','Нет соединения с сервером.')});
 });
