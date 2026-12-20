@@ -14,7 +14,7 @@ a{color:inherit;text-decoration:none}
 /* боковое меню-капсула */
 .side{width:240px;flex:none;border-radius:28px;padding:20px 16px;position:sticky;top:24px;
 background:rgba(11,19,43,.42);border:1px solid rgba(255,255,255,.22);box-shadow:0 18px 48px rgba(0,0,0,.42)}
-.brand{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:22px;text-decoration:none;color:inherit}
 .ring{width:34px;height:34px;border:1.5px solid var(--ring);border-radius:50%;display:grid;place-items:center;
 font:700 13px/1 var(--fh);color:var(--ring);flex:none}
 .bname{font:700 18px/1.1 var(--fh);color:#fff}
@@ -82,7 +82,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ring);bo
 </style></head><body>
 <div class="wrap">
   <aside class="side">
-    <div class="brand"><div class="ring">ED</div><div class="bname">Ex Delicto<small>Личный кабинет</small></div></div>
+    <a class="brand" href="index.html" title="На главную"><div class="ring">ED</div><div class="bname">Ex Delicto<small>Личный кабинет</small></div></a>
     <nav class="menu" id="menu">
       <button data-s="sum" class="on">Сводка</button>
       <button data-s="claims">Мои претензии</button>
@@ -91,13 +91,18 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ring);bo
       <button data-s="chat">Переписка</button>
       <button data-s="req" id="menuReq" class="hidden">Заявки <span class="badge" id="reqCount">0</span></button>
     </nav>
-    <button class="btn sec out" id="btnOut">Выйти</button>
+    <a class="btn sec out" href="index.html" style="text-decoration:none">На главную</a>
+    <button class="btn sec out" id="btnOut" style="margin-top:8px">Выйти</button>
   </aside>
 
   <main class="main">
     <div class="top">
       <h1 id="pageTitle">Сводка</h1>
-      <span class="pill" id="rolePill">Клиент</span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn sec sm" id="btnBack" type="button">← Назад</button>
+        <a class="btn sec sm" href="index.html" style="text-decoration:none">На главную</a>
+        <span class="pill" id="rolePill">Клиент</span>
+      </div>
     </div>
 
     <!-- Сводка -->
@@ -202,6 +207,10 @@ function open(s){
 }
 Array.prototype.forEach.call(document.querySelectorAll('#menu button'),function(b){b.onclick=function(){open(b.dataset.s)}});
 $('goNew').onclick=function(){open('new')};
+$('btnBack').onclick=function(){
+  if(document.referrer&&document.referrer.indexOf(location.host)>-1)history.back();
+  else location.href='index.html';
+};
 $('btnOut').onclick=function(){
   localStorage.removeItem('ed_user');
   if(typeof supabaseClient!=='undefined')supabaseClient.auth.signOut().catch(function(){});
