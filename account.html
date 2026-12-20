@@ -110,8 +110,10 @@ h1{font-size:27px;margin:20px 0 16px}
       <button class="btn block" id="chLogin" type="button">Войти</button>
       <button class="btn block sec" id="chReg" type="button">Регистрация</button>
     </div>
+    <button class="lk" id="chBack" type="button" style="margin-top:18px">Назад</button>
   </div>
-  <div class="foot">© 2026 АБП ТЕХНОЛОДЖИС. Центр урегулирования споров и медиации «Ex Delicto». Все права защищены.</div>
+  <div class="foot">© 2026 АБП ТЕХНОЛОДЖИС. Центр урегулирования споров и медиации «Ex Delicto». Все права защищены.<br>
+  <a href="index.html" style="color:#DBEAFE;text-decoration:none;margin-top:6px;display:inline-block">На главную</a></div>
 </section>
 
 <!-- 2. Окно входа -->
@@ -238,6 +240,10 @@ function show(id){views.forEach(function(v){$(v).classList.toggle('hidden',v!==i
 function msg(id,type,text){var e=$(id);if(!e)return;e.className='msg'+(type?' '+type:'');e.textContent=text||''}
 var EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+$('chBack').onclick=function(){
+  if(document.referrer&&document.referrer.indexOf(location.host)>-1)history.back();
+  else location.href='index.html';
+};
 $('chLogin').onclick=function(){show('viewAuth')};
 $('chReg').onclick=function(){show('viewConsent')};
 $('authBack').onclick=function(){show('viewChoice')};
