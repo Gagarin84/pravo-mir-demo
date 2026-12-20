@@ -79,7 +79,83 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ring);bo
 .tiles{grid-template-columns:repeat(2,1fr)}
 .card.half{grid-column:span 12}
 }
-</style></head><body>
+</style><style>
+/* ==== Стеклянная тема по спецификации: ночь #0B132B, золото, сильный градиент ==== */
+:root{
+--glass:rgba(11,19,43,.28);
+--edge:rgba(255,255,255,.24);
+--blur:24px;
+}
+body{
+background:linear-gradient(180deg,
+  rgba(1,3,6,.94) 0%,
+  #0B132B 18%,
+  #0B132B 46%,
+  #1C2541 72%,
+  #2C4270 90%,
+  #3A548F 100%)!important;
+background-attachment:fixed!important;
+}
+.side,.card,.tile,.top,.menu,.wrap>.main{
+background:var(--glass)!important;
+border:1px solid var(--edge)!important;
+-webkit-backdrop-filter:blur(var(--blur)) saturate(1.15);
+backdrop-filter:blur(var(--blur)) saturate(1.15);
+box-shadow:0 18px 48px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.16);
+}
+/* лента бокового меню */
+.side{
+border-radius:26px;
+padding:18px 14px;
+}
+.menu{display:flex;flex-direction:column;gap:6px;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+.menu a,.menu button{
+display:flex;align-items:center;gap:10px;
+padding:11px 14px;border-radius:14px;
+color:var(--ice);font:15px var(--fb);
+border:1px solid transparent;
+transition:background .2s,border-color .2s,color .2s;
+}
+.menu a:hover,.menu button:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
+.menu .on,.menu a.on,.menu button.on{
+background:rgba(254,220,0,.14);
+border-color:rgba(255,215,0,.45);
+color:#FFE873;font-weight:700;
+box-shadow:inset 0 0 0 1px rgba(255,215,0,.12);
+}
+/* окна: тонкая рамка */
+.card,.tile{border-radius:24px;padding:22px}
+.card.half{min-width:0}
+h1,h2,h3,.brand,.bname,.t{font-family:var(--fh)}
+h1{font-size:26px;line-height:1.2;margin:0 0 4px}
+h2{font-size:19px;margin:22px 0 12px;color:#FFE873}
+.brand{position:relative;padding-bottom:8px;margin-bottom:22px}
+.brand::after{content:"";position:absolute;left:0;bottom:0;width:44%;height:2px;background:var(--ring)}
+.bname{font-size:20px;letter-spacing:.01em}
+.hint,.pill,.badge{font-size:12.5px}
+.badge,.pill{
+background:rgba(255,255,255,.08);
+border:1px solid rgba(255,255,255,.22);
+color:#FFE873;border-radius:999px;padding:4px 11px;
+}
+/* кнопки */
+.btn{
+background:var(--gold);color:#0f1722;border:0;border-radius:999px;height:40px;padding:0 22px;
+font:700 15px/1 var(--fb);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.btn:hover{box-shadow:0 0 20px rgba(254,220,0,.4)}
+.btn.sec{background:rgba(255,255,255,.07);color:var(--ice);border:1px solid rgba(255,255,255,.28)}
+.btn.sec:hover{background:rgba(255,255,255,.12);box-shadow:none}
+.btn.sm,.btn.sec.sm{height:34px;padding:0 14px;font-size:13.5px}
+h1,h2,p,.t,.hint{text-shadow:0 1px 0 rgba(0,0,0,.35)}
+@media(max-width:900px){
+.wrap{flex-direction:column;padding:16px}
+.side{width:100%;position:static}
+.menu{flex-direction:row;overflow-x:auto;padding-bottom:2px}
+.menu a,.menu button{white-space:nowrap}
+}
+</style>
+</head><body>
 <div class="wrap">
   <aside class="side">
     <a class="brand" href="index.html" title="На главную"><div class="ring">ED</div><div class="bname">Ex Delicto<small>Личный кабинет</small></div></a>
@@ -297,24 +373,29 @@ renderReq();
 <script>
 (function(){
   function fail(t){
-    var m=document.getElementById('msgAuth');
-    if(m){m.className='msg err';m.textContent=t}
-    var a=document.getElementById('msgApply');
-    if(a){a.className='msg err';a.textContent=t}
+    var m=document.getElementById('msgAuth');if(m){m.className='msg err';m.textContent=t}
+    var a=document.getElementById('msgApply');if(a){a.className='msg err';a.textContent=t}
   }
-  window.addEventListener('error',function(e){
-    if(String(e.message||'').indexOf('Failed to fetch')>-1||String(e.message||'').indexOf('NetworkError')>-1)
-      fail('Нет связи с сервером. Проверьте адрес в config.js и доступность проекта Supabase.');
-  });
-  if(!window.CONFIG||!window.CONFIG.SUPABASE_URL||!window.CONFIG.SUPABASE_ANON_KEY){
-    fail('Не загрузился config.js. Проверьте, что файл лежит рядом со страницей.');
+  var C=window.CONFIG||{};
+  var url=C.SUPABASE_URL||C.SUPABASE_URL_||C.url||'';
+  var key=C.SUPABASE_ANON_KEY||C.SUPABASE_KEY||C.ANON_KEY||C.anonKey||C.key||C.publishableKey||'';
+  key=String(key).trim();
+  if(!url||!key){
+    fail('В config.js нет адреса или ключа. Нужны поля SUPABASE_URL и SUPABASE_ANON_KEY.');
+    return;
+  }
+  if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/i.test(url.replace(/\/$/,''))){
+    fail('Адрес Supabase в config.js указан неверно.');
+    return;
+  }
+  if(key.length<20){
+    fail('Ключ в config.js обрезан или пустой.');
     return;
   }
   try{
-    if(/localhost|127\.0\.0\.1/.test(window.CONFIG.SUPABASE_URL))throw 0;
-    window.supabaseClient=window.supabase.createClient(window.CONFIG.SUPABASE_URL,window.CONFIG.SUPABASE_ANON_KEY);
-  }catch(err){
-    fail('Не удалось подключиться к Supabase. Проверьте адрес проекта и публичный ключ.');
+    window.supabaseClient=window.supabase.createClient(url.replace(/\/$/,''),key);
+  }catch(e){
+    fail('Не удалось создать клиент Supabase: '+e.message);
   }
 })();
 </script>
