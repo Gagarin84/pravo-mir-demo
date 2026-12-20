@@ -25,22 +25,18 @@ overflow:hidden}
 .screen::before{content:"";position:absolute;top:0;left:0;width:60%;height:55%;pointer-events:none;
 background:radial-gradient(circle at 0% 0%,rgba(255,255,255,.10),transparent 70%)}
 .hidden{display:none!important}
-/* логотип */
 .ring{display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--ring);
 border-radius:50%;font:700 14px/1 var(--fh);color:var(--ring);letter-spacing:.04em;flex:none}
 .ring.sm{width:32px;height:32px;font-size:13px}
 .ring.lg{width:72px;height:72px;font-size:24px}
 .topring{position:absolute;top:22px;left:24px}
-/* название с короткой линией 44% */
 .brand{font:700 44px/1.1 var(--fh);color:#fff;display:inline-block;position:relative;padding-bottom:10px}
 .brand::after{content:"";position:absolute;left:0;bottom:0;width:44%;height:2px;background:var(--ring)}
 .brand.b40{font-size:40px}
 .brand.center{align-self:center;text-align:center}
-/* текст */
 h1{font:700 34px/1.2 var(--fh);margin:26px 0 22px;align-self:center;text-align:center}
 .sub{color:var(--muted);font-size:13px;letter-spacing:.16em;text-transform:uppercase;align-self:center;
 margin-top:12px;text-align:center}
-/* поля */
 form{display:flex;flex-direction:column}
 .fld{position:relative;margin-bottom:12px}
 .fld .ic{position:absolute;left:16px;top:50%;transform:translateY(-50%);pointer-events:none}
@@ -57,12 +53,9 @@ border:1px solid rgba(255,255,255,.22);display:grid;place-items:center;opacity:0
 background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}
 .fld .eye svg{width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:1.7}
 .fld.valid .eye{right:38px}
-/* прогресс */
 .prog{display:flex;align-items:center;gap:8px;margin:2px 0 16px;font:12.5px/1 system-ui,sans-serif;color:var(--muted)}
 .prog .seg{height:3px;flex:1;border-radius:99px;background:rgba(255,255,255,.20);transition:.2s}
-.prog .seg.on{background:var(--ring)}
-.prog .cnt{min-width:26px;text-align:right}
-/* кнопки */
+.prog .seg.on{background:var(--ring)} .prog .cnt{min-width:26px;text-align:right}
 .btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 30px;border:0;
 border-radius:999px;background:var(--gold);color:#0f1722;font:700 16px/1 var(--fb);cursor:pointer;
 transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
@@ -74,7 +67,6 @@ transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
 .btn[disabled]{opacity:.55;cursor:not-allowed}
 .bw{position:relative;height:46px;margin-top:2px}
 .bw .btn{position:absolute;left:0;right:0;width:100%;transform:translateX(var(--dx,0px))}
-/* ссылки */
 .links{margin-top:16px;display:flex;justify-content:space-between;align-items:center}
 .lk{background:none;border:0;color:var(--ice);font:15px var(--fb);cursor:pointer;text-decoration:none;padding:4px 2px}
 .lk:hover{color:var(--ring)}
@@ -84,12 +76,12 @@ transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
 .grow{flex:1}
 .foot{margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12);
 font:11.5px/1.5 system-ui,sans-serif;color:var(--muted);text-align:center}
-/* условия */
 .box{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.18);border-radius:var(--r-in);
 padding:14px 16px;max-height:190px;overflow:auto;font:13.5px/1.55 var(--fb);color:#dbe2ee;text-align:left}
 .box b{color:var(--ring)}
 .chk{display:flex;gap:10px;align-items:flex-start;margin-top:9px;cursor:pointer;font:13.5px/1.4 var(--fb);text-align:left}
 .chk input{margin-top:3px;width:16px;height:16px;accent-color:var(--gold);flex:none}
+.cap{display:flex;justify-content:center;min-height:70px;margin:10px 0 4px}
 @media(max-width:768px){
 body{padding:14px 10px}
 .screen{min-height:auto;padding:24px 20px 20px;border-radius:22px}
@@ -100,7 +92,6 @@ h1{font-size:27px;margin:20px 0 16px}
 }
 </style></head><body>
 
-<!-- 1. Окно выбора -->
 <section class="screen" id="viewChoice">
   <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center">
     <div class="ring lg">ED</div>
@@ -116,7 +107,6 @@ h1{font-size:27px;margin:20px 0 16px}
   <a href="index.html" style="color:#DBEAFE;text-decoration:none;margin-top:6px;display:inline-block">На главную</a></div>
 </section>
 
-<!-- 2. Окно входа -->
 <section class="screen hidden" id="viewAuth">
   <div class="topring"><div class="ring sm">ED</div></div>
   <div class="brand center" style="margin-top:14px">Ex Delicto</div>
@@ -134,7 +124,7 @@ h1{font-size:27px;margin:20px 0 16px}
       <span class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
     </div>
     <div class="prog"><span class="seg"></span><span class="seg"></span><span class="cnt">0/2</span></div>
-    <div class="cap" id="capLogin" style="display:flex;justify-content:center;margin:10px 0 4px"></div>
+    <div class="cap" id="capLogin"></div>
     <div class="bw" id="loginBw"><button class="btn block" id="btnLogin" type="submit">Войти</button></div>
     <div class="msg" id="msgAuth"></div>
   </form>
@@ -146,7 +136,6 @@ h1{font-size:27px;margin:20px 0 16px}
   <div class="foot">© 2026 АБП ТЕХНОЛОДЖИС. Центр урегулирования споров и медиации «Ex Delicto».</div>
 </section>
 
-<!-- 2б. Сброс пароля -->
 <section class="screen hidden" id="viewForgot">
   <div class="topring"><div class="ring sm">ED</div></div>
   <div class="brand center" style="margin-top:14px">Ex Delicto</div>
@@ -156,7 +145,7 @@ h1{font-size:27px;margin:20px 0 16px}
       <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg></span>
       <input id="forgotEmail" type="email" placeholder="Email" autocomplete="email" maxlength="254">
     </div>
-    <div class="cap" id="capForgot" style="display:flex;justify-content:center;margin:10px 0 4px"></div>
+    <div class="cap" id="capForgot"></div>
     <button class="btn block" id="btnForgot" type="submit">Отправить ссылку</button>
     <div class="msg" id="msgForgot"></div>
   </form>
@@ -164,7 +153,6 @@ h1{font-size:27px;margin:20px 0 16px}
   <div class="foot">© 2026 АБП ТЕХНОЛОДЖИС. Центр урегулирования споров и медиации «Ex Delicto».</div>
 </section>
 
-<!-- 3. Условия -->
 <section class="screen hidden" id="viewConsent">
   <div class="brand center" style="margin-top:6px">Ex Delicto</div>
   <h1>Условия регистрации</h1>
@@ -184,7 +172,6 @@ h1{font-size:27px;margin:20px 0 16px}
   <div class="backwrap"><button class="lk" id="consBack" type="button">Назад</button></div>
 </section>
 
-<!-- 4. Тип лица -->
 <section class="screen hidden" id="viewType">
   <div class="brand center" style="margin-top:6px">Ex Delicto</div>
   <h1>Кто регистрируется?</h1>
@@ -195,7 +182,6 @@ h1{font-size:27px;margin:20px 0 16px}
   <div class="backwrap"><button class="lk" id="typeBack" type="button">Назад</button></div>
 </section>
 
-<!-- 5. Заявка -->
 <section class="screen hidden" id="viewApply">
   <div class="brand center" style="margin-top:6px">Ex Delicto</div>
   <h1 id="hApply">Физическое лицо</h1>
@@ -218,6 +204,7 @@ h1{font-size:27px;margin:20px 0 16px}
       <input id="apPhone" placeholder="Телефон" maxlength="24"></div>
     <div class="fld"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
       <input id="apAddress" placeholder="Адрес" maxlength="200"></div>
+    <div class="cap" id="capApply"></div>
     <div class="grow"></div>
     <button class="btn block" id="btnApply" type="submit" style="margin-top:10px">Отправить заявку</button>
     <div class="msg" id="msgApply"></div>
@@ -225,7 +212,6 @@ h1{font-size:27px;margin:20px 0 16px}
   <div class="backwrap"><button class="lk" id="apBack" type="button">Назад</button></div>
 </section>
 
-<!-- 6. Готово -->
 <section class="screen hidden" id="viewDone">
   <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
     <div class="ring lg">ED</div>
@@ -238,8 +224,8 @@ h1{font-size:27px;margin:20px 0 16px}
 <script>
 var $=function(i){return document.getElementById(i)};
 var views=['viewChoice','viewAuth','viewForgot','viewConsent','viewType','viewApply','viewDone'];
-function show(id){views.forEach(function(v){$(v).classList.toggle('hidden',v!==id)});window.scrollTo(0,0)}
-function msg(id,type,text){var e=$(id);if(!e)return;e.className='msg'+(type?' '+type:'');e.textContent=text||''}
+window.show=function(id){views.forEach(function(v){$(v).classList.toggle('hidden',v!==id)});window.scrollTo(0,0);if(window.edCap){setTimeout(window.edCap,60)}}
+var msg=function(id,type,text){var e=$(id);if(!e)return;e.className='msg'+(type?' '+type:'');e.textContent=text||''}
 var EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 $('chBack').onclick=function(){
@@ -272,7 +258,6 @@ function openApply(t){
 $('tpPerson').onclick=function(){openApply('person')};
 $('tpCompany').onclick=function(){openApply('company')};
 
-/* вход */
 var em=$('loginEmail'),pw=$('loginPass'),btn=$('btnLogin'),bw=$('loginBw');
 var fE=$('fEmail'),fP=$('fPass');
 var segs=document.querySelectorAll('.prog .seg'),cnt=document.querySelector('.prog .cnt');
@@ -293,7 +278,6 @@ function upd(){
 }
 em.addEventListener('input',upd);pw.addEventListener('input',upd);upd();
 
-/* убегание: только на компьютере, пока форма не заполнена */
 var lockUntil=0,prevD=1e9;
 function maybeDodge(px,py,moving){
   if(window.matchMedia('(pointer:coarse)').matches)return;
@@ -314,7 +298,6 @@ function maybeDodge(px,py,moving){
 }
 document.addEventListener('pointermove',function(e){maybeDodge(e.clientX,e.clientY,true)});
 
-
 $('formLogin').addEventListener('submit',function(e){
   e.preventDefault();msg('msgAuth');
   if(!OK.e){msg('msgAuth','err','Введите корректный email.');return}
@@ -326,7 +309,7 @@ $('formLogin').addEventListener('submit',function(e){
   supabaseClient.auth.signInWithPassword({email:em.value.trim(),password:pw.value,options:{captchaToken:ctok}})
   .then(function(r){
     btn.disabled=false;
-    if(r.error){btn.textContent='Войти';msg('msgAuth','err','Неверный email или пароль.');return}
+    if(r.error){btn.textContent='Войти';msg('msgAuth','err','Неверный email или пароль.');edTokReset('capLogin');return}
     btn.classList.add('done');btn.textContent='Добро пожаловать';
     try{localStorage.setItem('ed_user',JSON.stringify({email:em.value.trim(),role:'client',name:''}))}catch(e){}
     setTimeout(function(){location.href='cabinet.html'},900);
@@ -366,14 +349,18 @@ $('formApply').addEventListener('submit',function(e){
   if(phone.replace(/\D/g,'').length<10){msg('msgApply','err','Введите корректный телефон.');return}
   if(addr.length<5){msg('msgApply','err','Укажите адрес.');return}
   if(typeof supabaseClient==='undefined'){msg('msgApply','err','Нет подключения к сервису.');return}
+  var atok=edTok('capApply');
+  if(!atok){msg('msgApply','err','Пройдите проверку «Я не робот».');return}
+  body.captcha=atok;
   var b=$('btnApply');b.disabled=true;b.textContent='Отправляем…';
   supabaseClient.functions.invoke('submit-registration-request',{body:body})
   .then(function(r){b.disabled=false;b.textContent='Отправить заявку';
-    if(r.error){msg('msgApply','err','Не удалось принять заявку.');return}
+    if(r.error){msg('msgApply','err','Не удалось принять заявку.');edTokReset('capApply');return}
     $('formApply').reset();show('viewDone');
   }).catch(function(){b.disabled=false;b.textContent='Отправить заявку';msg('msgApply','err','Сервис недоступен.')});
 });
 </script>
+
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
@@ -387,42 +374,39 @@ $('formApply').addEventListener('submit',function(e){
   var url=C.SUPABASE_URL||C.SUPABASE_URL_||C.url||'';
   var key=C.SUPABASE_ANON_KEY||C.SUPABASE_KEY||C.ANON_KEY||C.anonKey||C.key||C.publishableKey||'';
   key=String(key).trim();
-  if(!url||!key){
-    fail('В config.js нет адреса или ключа. Нужны поля SUPABASE_URL и SUPABASE_ANON_KEY.');
-    return;
-  }
-  if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/i.test(url.replace(/\/$/,''))){
-    fail('Адрес Supabase в config.js указан неверно.');
-    return;
-  }
-  if(key.length<20){
-    fail('Ключ в config.js обрезан или пустой.');
-    return;
-  }
-  try{
-    window.supabaseClient=window.supabase.createClient(url.replace(/\/$/,''),key);
-  }catch(e){
-    fail('Не удалось создать клиент Supabase: '+e.message);
-  }
+  if(!url||!key){fail('В config.js нет адреса или ключа. Нужны поля SUPABASE_URL и SUPABASE_ANON_KEY.');return}
+  if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/i.test(url.replace(/\/$/,'')){fail('Адрес Supabase в config.js указан неверно.');return}
+  if(key.length<20){fail('Ключ в config.js обрезан или пустой.');return}
+  try{window.supabaseClient=window.supabase.createClient(url.replace(/\/$/,''),key)}
+  catch(e){fail('Не удалось создать клиент Supabase: '+e.message)}
 })();
 </script>
 <script>
 var TSITE='0x4AAAAAAGqk0jQPdiR5wLVI';
 var TIDS={};
-function edCap(){
-  if(!window.turnstile||!turnstile.render){setTimeout(edCap,300);return}
-  ['capLogin','capForgot'].forEach(function(id){
+window.edCap=function(){
+  if(!window.turnstile||!turnstile.render){setTimeout(window.edCap,250);return}
+  ['capLogin','capForgot','capApply'].forEach(function(id){
     var el=document.getElementById(id);
     if(!el||TIDS[id]!=null)return;
-    try{TIDS[id]=turnstile.render(el,{sitekey:TSITE,language:'ru',theme:'dark',size:'normal',callback:function(t){el.dataset.tok=t},'error-callback':function(c){el.dataset.err=c||'err'},'expired-callback':function(){el.dataset.tok=''}})}catch(e){}
+    if(!el.offsetParent)return;
+    try{
+      TIDS[id]=turnstile.render(el,{sitekey:TSITE,language:'ru',theme:'dark',size:'normal',
+        callback:function(t){el.dataset.tok=t},
+        'expired-callback':function(){el.dataset.tok=''},
+        'error-callback':function(){el.dataset.tok=''}});
+    }catch(e){}
   });
-}
-edCap();
-window.addEventListener('load',edCap);
-setTimeout(edCap,2000);
-setTimeout(edCap,5000);
+};
+window.edCap();
+window.addEventListener('load',function(){window.edCap()});
+setTimeout(function(){window.edCap()},800);
+setTimeout(function(){window.edCap()},2000);
+setTimeout(function(){window.edCap()},5000);
 function edTok(id){
   if(!window.turnstile)return '';
+  var el=document.getElementById(id);
+  if(el&&el.dataset&&el.dataset.tok)return el.dataset.tok;
   var w=TIDS[id];
   try{
     if(w!=null){var t=turnstile.getResponse(w);if(t)return t}
@@ -430,7 +414,7 @@ function edTok(id){
   }catch(e){}
   return '';
 }
-function edTokReset(id){var w=TIDS[id];if(w==null)return;try{turnstile.reset(w)}catch(e){}}
+function edTokReset(id){var w=TIDS[id];if(w==null)return;try{turnstile.reset(w)}catch(e){}var el=document.getElementById(id);if(el&&el.dataset)el.dataset.tok=''}
 </script>
 <style>@keyframes sp{to{transform:rotate(360deg)}}</style>
 </body></html>
