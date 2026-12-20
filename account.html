@@ -375,7 +375,7 @@ $('formApply').addEventListener('submit',function(e){
   var key=C.SUPABASE_ANON_KEY||C.SUPABASE_KEY||C.ANON_KEY||C.anonKey||C.key||C.publishableKey||'';
   key=String(key).trim();
   if(!url||!key){fail('В config.js нет адреса или ключа. Нужны поля SUPABASE_URL и SUPABASE_ANON_KEY.');return}
-  if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/i.test(url.replace(/\/$/,'')){fail('Адрес Supabase в config.js указан неверно.');return}
+  if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/i.test(url.replace(/\/$/,''))){fail('Адрес Supabase в config.js указан неверно.');return}
   if(key.length<20){fail('Ключ в config.js обрезан или пустой.');return}
   try{window.supabaseClient=window.supabase.createClient(url.replace(/\/$/,''),key)}
   catch(e){fail('Не удалось создать клиент Supabase: '+e.message)}
