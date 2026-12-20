@@ -365,7 +365,7 @@ $('formClaim').addEventListener('submit',async function(e){
   }catch(err){m.textContent='Ошибка соединения.'}
 });
 
-boot();
+if(document.readyState==='complete'){boot()}else{window.addEventListener('load',boot)}
 </script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
