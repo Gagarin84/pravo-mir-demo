@@ -1,0 +1,408 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дело | Ex Delicto</title>
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>:root{--bg:#0B132B;--bg2:#1C2541;--blue:#354D8D;--gold:#FEDC00;--ring:#FFD700;--ice:#DBEAFE;
+--fg:#F4F6FA;--muted:#C4CCDB;--line:rgba(255,255,255,.14);--fh:'Playfair Display',Georgia,serif;--fb:'PT Serif',Georgia,serif;
+--glass:rgba(11,19,43,.28);--edge:rgba(255,255,255,.24);--blur:24px}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:16px/1.6 var(--fb);min-height:100vh;
+background:linear-gradient(180deg,#010306 0%,#040813 18%,#0B132B 46%,#1C2541 72%,#2C4270 90%,#3A548F 100%)}
+a{color:inherit;text-decoration:none}
+.wrap{display:flex;gap:24px;padding:24px;width:100%;max-width:none;margin:0;align-items:flex-start}
+.side{width:240px;flex:none;border-radius:28px;padding:20px 16px;position:sticky;top:24px;
+background:var(--glass);backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur));border:1px solid var(--edge);box-shadow:0 18px 48px rgba(0,0,0,.42)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.ring{width:34px;height:34px;border:1.5px solid var(--ring);border-radius:50%;display:grid;place-items:center;
+font:700 13px/1 var(--fh);color:var(--ring);flex:none}
+.bname{font:700 18px/1.1 var(--fh);color:#fff}
+.bname small{display:block;font:400 9.5px/1.4 system-ui,sans-serif;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-top:4px}
+.menu{display:flex;flex-direction:column;gap:5px}
+.menu a{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;border-radius:999px;
+color:var(--muted);font:15px var(--fb);transition:.18s}
+.menu a:hover{background:rgba(255,255,255,.06);color:var(--fg)}
+.menu a.on{background:rgba(254,220,0,.14);color:var(--ring);font-weight:700}
+.main{flex:1;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+h1{font:700 30px/1.2 var(--fh);margin:0}
+h1 small{display:block;font:400 14px/1.5 var(--fb);color:var(--muted);margin-top:4px}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:18px}
+.tile{border-radius:24px;padding:18px;background:var(--glass);backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur));border:1px solid var(--edge);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.tile b{display:block;font:700 27px/1.1 var(--fh);color:#fff}
+.tile span{font:12.5px/1.4 system-ui,sans-serif;color:var(--muted)}
+.dash{display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:start}
+.feedcard{position:sticky;top:24px;max-height:calc(100vh - 48px);overflow:auto}
+.feedcard::-webkit-scrollbar{width:0}
+.ev{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.ev:last-child{border:0}
+.ev .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none;margin-top:8px}
+.ev .b{flex:1;min-width:0}
+.ev .b b{display:block;font:700 14px/1.35 var(--fb);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .b span{font:12px/1.4 system-ui,sans-serif;color:var(--muted)}
+.card{border-radius:24px;padding:22px;background:var(--glass);backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur));
+border:1px solid var(--edge);box-shadow:0 18px 48px rgba(0,0,0,.32);margin-bottom:18px}
+.card h2{font:700 20px/1.3 var(--fh);margin:0 0 14px;color:#fff}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filters button{height:34px;padding:0 16px;border-radius:999px;border:1px solid var(--edge);
+background:transparent;color:var(--muted);font:13px var(--fb);cursor:pointer;transition:.18s}
+.filters button:hover{border-color:var(--ring);color:var(--fg)}
+.filters button.on{background:rgba(254,220,0,.14);border-color:rgba(254,220,0,.4);color:var(--ring);font-weight:700}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font:12px/1.4 system-ui,sans-serif;color:var(--muted);text-transform:uppercase;
+letter-spacing:.08em;padding:0 12px 10px;border-bottom:1px solid var(--edge);font-weight:400}
+td{padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:middle;font:15px var(--fb)}
+tr:last-child td{border:0}
+td b{display:block;font:700 15px/1.35 var(--fb);color:#fff}
+td small{font:12px/1.4 system-ui,sans-serif;color:var(--muted)}
+.sum{font:700 15px/1.2 var(--fh);color:var(--gold);white-space:nowrap}
+select.st{background:rgba(255,255,255,.08);color:var(--fg);border:1px solid var(--edge);
+border-radius:999px;padding:6px 12px;font:700 11.5px/1.4 system-ui;cursor:pointer}
+select.st:focus{outline:none;border-color:var(--ring)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 24px;border:0;border-radius:999px;
+background:var(--gold);color:#0f1722;font:700 15px/1 var(--fb);cursor:pointer}
+.empty{color:var(--muted);padding:18px 0;text-align:center}
+.msg{font-size:14px;margin-top:12px;color:#FFB4B4}
+.hidden{display:none!important}
+@media(max-width:1100px){.tiles{grid-template-columns:repeat(3,1fr)}.dash{grid-template-columns:1fr}.feedcard{position:static;max-height:none}}
+@media(max-width:900px){
+.wrap{flex-direction:column;padding:14px}
+.side{width:100%;position:static;border-radius:22px}
+.menu{flex-direction:row;overflow:auto;gap:6px}
+.menu a{white-space:nowrap;padding:9px 14px}
+.tiles{grid-template-columns:repeat(2,1fr)}
+table{display:block;overflow-x:auto}
+}tr:hover td{background:rgba(254,220,0,.06)}
+.row:hover{background:rgba(254,220,0,.06);border-radius:14px}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+
+.kv{display:grid;grid-template-columns:160px 1fr;gap:8px 16px;margin:0 0 16px}
+.kv .k{font:12px/1.6 system-ui,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.kv .v{font:15px/1.6 var(--fb);color:var(--fg)}
+.note{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.note .m{font:11.5px/1.4 system-ui,sans-serif;color:var(--muted);margin-bottom:4px}
+.file{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.file:last-child{border:0}
+.file a{color:var(--ice);text-decoration:underline;text-underline-offset:3px}
+.file small{color:var(--muted);font:12px system-ui,sans-serif}
+textarea{width:100%;min-height:92px;border-radius:18px;padding:12px 16px;background:rgba(255,255,255,.06);
+border:1px solid var(--edge);color:var(--fg);font:15px var(--fb);resize:vertical}
+textarea:focus{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px rgba(255,215,0,.16)}
+.evline{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.evline:last-child{border:0}
+.evline time{font:12px system-ui,sans-serif;color:var(--muted);white-space:nowrap;min-width:92px}
+.evline span{font:14px var(--fb);color:var(--fg)}
+</style></head>
+<body>
+<div class="wrap">
+  <aside class="side">
+    <div class="brand"><div class="ring">ED</div>
+      <div class="bname">Ex Delicto<small>Панель</small></div></div>
+    <nav class="menu">
+      <a href="admin.html">Все дела</a>
+      <a href="analytics.html">Аналитика</a>
+      <a href="disputes.html">Мои дела</a>
+      <a href="account.html">Настройки</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <h1 id="hTitle">Дело<small id="hSub"></small></h1>
+      <a class="btn" href="admin.html">К списку</a>
+    </div>
+
+    <div class="two">
+      <div class="card">
+        <h2>Сведения</h2>
+        <div class="kv" id="kv"><div class="empty">Загрузка…</div></div>
+        <div id="statusWrap"></div>
+      </div>
+      <div class="card">
+        <h2>Файлы</h2>
+        <div id="files"><div class="empty">Загрузка…</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Счёт на медиацию</h2>
+      <div id="pays"><div class="empty">Загрузка…</div></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px">
+        <input id="payAmount" inputmode="decimal" placeholder="Сумма счёта"
+          style="width:180px;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.06);
+          border:1px solid var(--edge);color:var(--fg);font:15px var(--fb)">
+        <select id="payCur" class="sel" style="padding:9px 16px">
+          <option value="BYN">BYN</option><option value="RUB">RUB</option><option value="KZT">KZT</option>
+        </select>
+        <button class="btn" id="payBtn">Выставить счёт</button>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="card">
+        <h2>Заметки админа</h2>
+        <div id="notes"><div class="empty">Загрузка…</div></div>
+        <textarea id="noteText" placeholder="Новая заметка по делу…"></textarea>
+        <button class="btn" style="margin-top:10px" id="noteBtn">Добавить</button>
+        <div class="msg hidden" id="err"></div>
+      </div>
+      <div class="card">
+        <h2>История</h2>
+        <div id="events"><div class="empty">Загрузка…</div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var id=new URLSearchParams(location.search).get('id');
+var STATUS={new:'Подана',review:'Проверка',clarify:'Уточнения',negotiation:'Переговоры',
+resolved:'Урегулировано',closed:'Закрыто',rejected:'Отклонена'};
+var CAT={money:'Денежные',contract:'Договорные',family:'Семейные',labor:'Трудовые',
+property:'Имущественные',corporate:'Корпоративные',other:'Прочее'};
+var COUNTRY={BY:'Беларусь',RU:'Россия',KZ:'Казахстан'};
+var D=null;
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function money(n,c){var v=Number(n);if(!isFinite(v)||n===null||n==='')return 'не указана';
+  return v.toLocaleString('ru-RU',{maximumFractionDigits:2})+' '+(c||'BYN')}
+function dt(s){try{return new Date(s).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(x){return ''}}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function err(t){var e=$('err');e.classList.remove('hidden');e.textContent=t}
+
+async function boot(){
+  if(!id){location.href='admin.html';return}
+  var u=await supabaseClient.auth.getUser();
+  if(!u.data.user){location.href='account.html';return}
+  var pr=await supabaseClient.from('profiles').select('role').eq('id',u.data.user.id).maybeSingle();
+  if(!pr.data||pr.data.role!=='admin'){
+    document.body.innerHTML='<div style="padding:40px;font:16px PT Serif,serif;color:#F4F6FA">'+
+      'Раздел доступен только администратору.</div>';return;
+  }
+  var r=await supabaseClient.from('disputes')
+    .select('*,claimant:profiles!claimant_id(full_name,email)')
+    .eq('id',id).maybeSingle();
+  if(r.error||!r.data){$('kv').textContent='Дело не найдено.';return}
+  D=r.data;
+  $('hTitle').firstChild.nodeValue=D.title||'Дело';
+  $('hSub').textContent='№ '+D.id.slice(0,8)+' · создано '+dt(D.created_at);
+  info();statusCtl();files();notes();events();pays();
+}
+
+function info(){
+  var kv=$('kv');kv.innerHTML='';
+  var cl=D.claimant||{};
+  [['Клиент',(cl.full_name||'без имени')+' ('+(cl.email||'—')+')'],
+   ['Вторая сторона',D.opponent_email||'не указана'],
+   ['Сумма',money(D.amount,D.currency)],
+   ['Категория',CAT[D.category||'other']||'—'],
+   ['Страна',COUNTRY[D.country||'BY']||'—'],
+   ['Регион',D.region||'не указан'],
+   ['Описание',D.description||'—']].forEach(function(p){
+    kv.appendChild(el('div','k',p[0]));
+    kv.appendChild(el('div','v',p[1]));
+  });
+}
+
+function statusCtl(){
+  var w=$('statusWrap');w.innerHTML='';
+  var s=el('select','st');
+  Object.keys(STATUS).forEach(function(k){var o=el('option',null,STATUS[k]);o.value=k;if(k===D.status)o.selected=true;s.appendChild(o)});
+  s.addEventListener('change',async function(){
+    s.disabled=true;
+    var r=await supabaseClient.from('disputes').update({status:s.value}).eq('id',D.id);
+    s.disabled=false;
+    if(r.error){err('Статус не изменён: '+r.error.message);s.value=D.status;return}
+    D.status=s.value;events();
+  });
+  w.appendChild(el('div','hint','Статус дела'));
+  w.appendChild(s);
+}
+
+async function files(){
+  var box=$('files');
+  var r=await supabaseClient.from('dispute_files')
+    .select('id,path,original_name,size_bytes').eq('dispute_id',D.id);
+  box.innerHTML='';
+  if(r.error){box.appendChild(el('div','empty','Не удалось загрузить файлы.'));return}
+  if(!r.data.length){box.appendChild(el('div','empty','Файлов нет.'));return}
+  r.data.forEach(function(f){
+    var row=el('div','file');
+    var a=el('a',null,f.original_name||'файл');
+    a.href='#';
+    a.addEventListener('click',async function(e){
+      e.preventDefault();
+      var s=await supabaseClient.storage.from('dispute-files').createSignedUrl(f.path,300);
+      if(s.data&&s.data.signedUrl)window.open(s.data.signedUrl,'_blank');
+      else err('Ссылка не создана: '+(s.error?s.error.message:''));
+    });
+    row.appendChild(a);
+    row.appendChild(el('small',null,Math.max(1,Math.round((f.size_bytes||0)/1024))+' КБ'));
+    box.appendChild(row);
+  });
+}
+
+async function notes(){
+  var box=$('notes');
+  var r=await supabaseClient.from('dispute_notes')
+    .select('id,note,created_at').eq('dispute_id',D.id).order('created_at',{ascending:false});
+  box.innerHTML='';
+  if(r.error){box.appendChild(el('div','empty','Заметки недоступны: '+r.error.message));return}
+  if(!r.data.length){box.appendChild(el('div','empty','Заметок нет.'));}
+  (r.data||[]).forEach(function(n){
+    var d=el('div','note');
+    d.appendChild(el('div','m',dt(n.created_at)));
+    d.appendChild(el('div',null,n.note));
+    box.appendChild(d);
+  });
+}
+
+async function events(){
+  var box=$('events');
+  var r=await supabaseClient.from('dispute_events')
+    .select('id,event,from_status,to_status,comment,created_at').eq('dispute_id',D.id).order('created_at',{ascending:false});
+  box.innerHTML='';
+  var ST={new:'Создано',review:'На проверке',negotiation:'Переговоры',payment:'Ожидает оплаты',paid:'Оплачено',work:'В работе',closed:'Закрыто',rejected:'Отклонено'};
+  function st(v){return ST[v]||v||'—';}
+  var rows=r.data||[];
+  if(!rows.length)box.appendChild(el('div','empty','Событий нет.'));
+  rows.forEach(function(x){
+    var line=el('div','evline');
+    line.appendChild(el('time',null,dt(x.created_at)));
+    var txt=x.event;
+    if(!txt&&x.to_status){txt=st(x.from_status)+' \u2192 '+st(x.to_status);}
+    if(!txt&&x.from_status){txt='\u2192 '+st(x.from_status);}
+    line.appendChild(el('span',null,txt||'—'));
+    if(x.comment){var c=el('div','evnote',x.comment);line.appendChild(c);}
+    box.appendChild(line);
+  });
+}
+
+function payStatus(x){
+  return x.status==='paid'?'Оплачен':x.status==='canceled'?'Отменён':'Ожидает оплаты';
+}
+
+async function pays(){
+  var box=$('pays');
+  var r=await supabaseClient.from('payments')
+    .select('id,number,amount,currency,status,paid_at,created_at,kind,bank_ref')
+    .eq('dispute_id',D.id).order('created_at',{ascending:false});
+  box.innerHTML='';
+  if(r.error){box.appendChild(el('div','empty','Счета недоступны: '+r.error.message));return}
+  if(!r.data.length){box.appendChild(el('div','empty','Счетов нет.'));}
+  (r.data||[]).forEach(function(x){
+    var row=el('div','note');
+    row.appendChild(el('div','m',(x.number||'—')+' · '+dt(x.created_at)));
+    row.appendChild(el('b',null,money(x.amount,x.currency)+' · '+payStatus(x)
+      +(x.paid_at?' · оплачен '+dt(x.paid_at):'')));
+    var btns=el('div');btns.style.cssText='display:flex;gap:8px;margin-top:8px;flex-wrap:wrap';
+
+    var pr=el('button','btn');pr.textContent='Счёт для печати';
+    pr.style.cssText='height:34px;padding:0 14px;font-size:13px';
+    pr.addEventListener('click',function(){printInvoice(x)});
+    btns.appendChild(pr);
+
+    if(x.status==='pending'){
+      var ok=el('button','btn');ok.textContent='Оплачен';
+      ok.style.cssText='height:34px;padding:0 14px;font-size:13px;background:rgba(134,239,172,.18);color:#86EFAC';
+      ok.addEventListener('click',async function(){
+        if(!confirm('Отметить счёт '+(x.number||'')+' оплаченным?'))return;
+        var q=await supabaseClient.from('payments')
+          .update({status:'paid',paid_at:new Date().toISOString()}).eq('id',x.id);
+        if(q.error){err('Не сохранено: '+q.error.message);return}
+        pays();events();
+      });
+      btns.appendChild(ok);
+
+      var no=el('button','btn');no.textContent='Отменить';
+      no.style.cssText='height:34px;padding:0 14px;font-size:13px;background:rgba(252,165,165,.16);color:#FCA5A5';
+      no.addEventListener('click',async function(){
+        if(!confirm('Отменить счёт '+(x.number||'')+'?'))return;
+        var q=await supabaseClient.from('payments').update({status:'canceled'}).eq('id',x.id);
+        if(q.error){err('Не сохранено: '+q.error.message);return}
+        pays();
+      });
+      btns.appendChild(no);
+    }
+    var ref=el('input');
+    ref.value=x.bank_ref||'';
+    ref.placeholder='№ платёжного поручения';
+    ref.style.cssText='width:210px;margin-top:8px;padding:7px 12px;border-radius:999px;'+
+      'background:rgba(255,255,255,.06);border:1px solid var(--edge);color:var(--fg);font:13px var(--fb)';
+    ref.addEventListener('change',async function(){
+      var q=await supabaseClient.from('payments')
+        .update({bank_ref:ref.value.trim()||null}).eq('id',x.id);
+      if(q.error)err('Номер не сохранён: '+q.error.message);
+    });
+    row.appendChild(ref);
+
+    row.appendChild(btns);
+    box.appendChild(row);
+  });
+}
+
+function printInvoice(x){
+  var cl=D.claimant||{};
+  var w=window.open('','_blank','width=780,height=900');
+  if(!w){err('Разрешите всплывающие окна, чтобы открыть счёт.');return}
+  var html='<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>'+
+    (x.number||'Счёт')+'</title><style>'+
+    'body{font:14px/1.6 Georgia,serif;color:#111;margin:0;padding:40px}'+
+    'h1{font-size:22px;margin:0 0 4px}.sub{color:#666;font-size:12px;letter-spacing:.12em;text-transform:uppercase}'+
+    'table{width:100%;border-collapse:collapse;margin:26px 0}td,th{padding:9px 0;border-bottom:1px solid #ddd;text-align:left}'+
+    'th{font-size:11px;text-transform:uppercase;color:#666;letter-spacing:.08em}'+
+    '.tot{font-size:18px;font-weight:700}.row{display:flex;justify-content:space-between;margin:6px 0}'+
+    '.muted{color:#666}.box{border:1px solid #ddd;border-radius:10px;padding:16px;margin:18px 0}'+
+    '@media print{body{padding:20px}}'+
+    '</style></head><body>'+
+    '<div class="sub">Ex Delicto</div><h1>Счёт '+(x.number||'')+'</h1>'+
+    '<div class="muted">от '+dt(x.created_at)+'</div>'+
+    '<div class="box"><div class="row"><span>Плательщик</span><b>'+esc(cl.full_name||'—')+'</b></div>'+
+    '<div class="row"><span>Email</span><span>'+esc(cl.email||'—')+'</span></div>'+
+    '<div class="row"><span>Дело</span><span>№ '+D.id.slice(0,8)+' · '+esc(D.title||'')+'</span></div></div>'+
+    '<table><tr><th>Наименование</th><th>Сумма</th></tr>'+
+    '<tr><td>Услуга медиации по делу</td><td>'+money(x.amount,x.currency)+'</td></tr></table>'+
+    '<div class="row tot"><span>Итого к оплате</span><span>'+money(x.amount,x.currency)+'</span></div>'+
+    '<p class="muted" style="margin-top:30px">Счёт действителен до оплаты. Назначение платежа: '+
+    (x.number||'')+', дело '+D.id.slice(0,8)+'.</p>'+
+    '<script>window.onload=function(){setTimeout(function(){window.print()},250)}<\/script>'+
+    '</body></html>';
+  w.document.write(html);w.document.close();
+}
+
+$('payBtn').addEventListener('click',async function(){
+  var raw=($('payAmount').value||'').replace(/\s/g,'').replace(',','.');
+  if(!/^\d{1,12}(\.\d{1,2})?$/.test(raw)){err('Укажите сумму счёта числом.');return}
+  var v=Number(raw);
+  if(!(v>0)){err('Сумма должна быть больше нуля.');return}
+  var u=await supabaseClient.auth.getUser();
+  var r=await supabaseClient.from('payments').insert({
+    dispute_id:D.id,kind:'mediation',amount:v,currency:$('payCur').value,
+    status:'pending',created_by:u.data.user.id
+  }).select('number').single();
+  if(r.error){err('Счёт не создан: '+r.error.message);return}
+  $('payAmount').value='';
+  pays();events();
+});
+
+$('noteBtn').addEventListener('click',async function(){
+  var t=$('noteText').value.trim();
+  if(t.length<2)return;
+  var u=await supabaseClient.auth.getUser();
+  var r=await supabaseClient.from('dispute_notes')
+    .insert({dispute_id:D.id,note:t,author_id:u.data.user.id});
+  if(r.error){err('Заметка не сохранена: '+r.error.message);return}
+  $('noteText').value='';notes();
+});
+
+boot();
+})();
+</script>
+</body></html>
