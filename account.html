@@ -134,6 +134,7 @@ h1{font-size:27px;margin:20px 0 16px}
       <span class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
     </div>
     <div class="prog"><span class="seg"></span><span class="seg"></span><span class="cnt">0/2</span></div>
+    <div class="cap" id="capLogin" style="display:flex;justify-content:center;margin:10px 0 4px"></div>
     <div class="bw" id="loginBw"><button class="btn block" id="btnLogin" type="submit">Войти</button></div>
     <div class="msg" id="msgAuth"></div>
   </form>
@@ -155,6 +156,7 @@ h1{font-size:27px;margin:20px 0 16px}
       <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg></span>
       <input id="forgotEmail" type="email" placeholder="Email" autocomplete="email" maxlength="254">
     </div>
+    <div class="cap" id="capForgot" style="display:flex;justify-content:center;margin:10px 0 4px"></div>
     <button class="btn block" id="btnForgot" type="submit">Отправить ссылку</button>
     <div class="msg" id="msgForgot"></div>
   </form>
@@ -319,7 +321,10 @@ $('formLogin').addEventListener('submit',function(e){
   if(!OK.p){msg('msgAuth','err','Пароль должен быть не короче 8 символов.');return}
   if(typeof supabaseClient==='undefined'){msg('msgAuth','err','Нет подключения к сервису. Проверьте config.js.');return}
   btn.disabled=true;btn.innerHTML='<span style="width:18px;height:18px;border:2px solid rgba(15,23,34,.35);border-top-color:#0f1722;border-radius:50%;display:inline-block;animation:sp .7s linear infinite"></span>';
-  supabaseClient.auth.signInWithPassword({email:em.value.trim(),password:pw.value})
+  var ctok='';
+  try{ctok=window.turnstile?turnstile.getResponse(document.getElementById('capLogin')):''}catch(x){}
+  if(!ctok){btn.disabled=false;btn.textContent='Войти';msg('msgAuth','err','Пройдите проверку «Я не робот».');return}
+  supabaseClient.auth.signInWithPassword({email:em.value.trim(),password:pw.value,options:{captchaToken:ctok}})
   .then(function(r){
     btn.disabled=false;
     if(r.error){btn.textContent='Войти';msg('msgAuth','err','Неверный email или пароль.');return}
@@ -335,7 +340,10 @@ $('formForgot').addEventListener('submit',function(e){
   if(!EMAIL_RE.test(v)){msg('msgForgot','err','Введите корректный email.');return}
   if(typeof supabaseClient==='undefined'){msg('msgForgot','err','Нет подключения к сервису.');return}
   var b=$('btnForgot');b.disabled=true;
-  supabaseClient.auth.resetPasswordForEmail(v,{redirectTo:location.origin+location.pathname})
+  var ftok='';
+  try{ftok=window.turnstile?turnstile.getResponse(document.getElementById('capForgot')):''}catch(x){}
+  if(!ftok){b.disabled=false;msg('msgForgot','err','Пройдите проверку «Я не робот».');return}
+  supabaseClient.auth.resetPasswordForEmail(v,{redirectTo:location.origin+location.pathname,captchaToken:ftok})
   .then(function(r){b.disabled=false;
     if(r.error){msg('msgForgot','err','Не удалось отправить письмо.');return}
     msg('msgForgot','ok','Если email зарегистрирован, ссылка отправлена.');
@@ -370,6 +378,7 @@ $('formApply').addEventListener('submit',function(e){
 </script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script>
 (function(){
   function fail(t){
