@@ -274,6 +274,20 @@ if(!u&&typeof supabaseClient!=='undefined'){
 }
 if(u&&u.role==='admin'){ROLE='admin';$('rolePill').textContent='Администратор';$('menuReq').classList.remove('hidden')}
 if(u&&u.name)$('pageTitle').textContent='Сводка';
+(async function(){
+  try{
+    if(typeof supabaseClient==='undefined')return;
+    var g=await supabaseClient.auth.getUser();
+    if(!g.data.user)return;
+    var pr=await supabaseClient.from('profiles').select('role,full_name,email').eq('id',g.data.user.id).maybeSingle();
+    var p=pr.data||{};
+    var adm=(p.role==='admin');
+    ROLE=adm?'admin':'client';
+    var pill=$('rolePill'); if(pill)pill.textContent=adm?'Администратор':'Клиент';
+    var mr=$('menuReq'); if(mr)mr.classList.toggle('hidden',!adm);
+    try{localStorage.setItem('ed_user',JSON.stringify({email:p.email||'',role:ROLE,name:p.full_name||''}))}catch(e){}
+  }catch(e){}
+})();
 
 var SECT={sum:'Сводка',claims:'Мои претензии',new:'Новая претензия',files:'Документы',chat:'Переписка',req:'Заявки'};
 function open(s){
