@@ -79,6 +79,23 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ring);bo
 .tiles{grid-template-columns:repeat(2,1fr)}
 .card.half{grid-column:span 12}
 }
+
+/* --- производительность: разгрузка графики --- */
+html{scroll-behavior:auto}
+body{
+  background-attachment:scroll!important;
+  background-repeat:no-repeat!important;
+  background-size:100% 100vh!important;
+}
+.side,.card,.tile,.top,.menu,.wrap>.main{
+  -webkit-backdrop-filter:blur(24px) saturate(1.1);
+  backdrop-filter:blur(24px) saturate(1.1);
+  transform:translateZ(0);
+  contain:paint;
+}
+.row,.menu button,.st,.kpi{transition:none!important}
+.row:hover,.row:focus-visible{outline:1px solid rgba(254,220,0,.55);outline-offset:-2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style><style>
 /* ==== Стеклянная тема по спецификации: ночь #0B132B, золото, сильный градиент ==== */
 :root{
