@@ -2,7 +2,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Кабинет | Ex Delicto</title>
 <meta name="robots" content="noindex,nofollow">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=PT+Serif:wght@400;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=PT+Serif:wght@400;700&display=swap"></noscript>
+<style>body{font-family:'PT Serif',Georgia,serif}</style>
 <style>
 :root{--bg:#0B132B;--bg2:#1C2541;--blue:#354D8D;--gold:#FEDC00;--ring:#FFD700;--ice:#DBEAFE;
 --fg:#F4F6FA;--muted:#C4CCDB;--line:rgba(255,255,255,.14);--fh:'Playfair Display',Georgia,serif;--fb:'PT Serif',Georgia,serif}
@@ -80,24 +84,26 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ring);bo
 .card.half{grid-column:span 12}
 }
 
-/* --- максимальная производительность: без размытия --- */
-html{scroll-behavior:auto}
+/* --- оформление: стекло --- */
+:root{--glass:rgba(11,19,43,.28);--edge:rgba(255,255,255,.24);--blur:24px}
 body{
+  background:linear-gradient(180deg,rgba(1,3,6,.94) 0%,#0B132B 18%,#0B132B 46%,#1C2541 72%,#2C4270 90%,#3A548F 100%)!important;
   background-attachment:scroll!important;
   background-repeat:no-repeat!important;
   background-size:100% 100vh!important;
 }
-*{
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
-  box-shadow:none!important;
-  text-shadow:none!important;
+.side,.card,.tile,.top,.menu,.wrap>.main{
+  background:var(--glass)!important;
+  border:1px solid var(--edge)!important;
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(1.15);
+  backdrop-filter:blur(var(--blur)) saturate(1.15);
+  box-shadow:0 18px 48px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.16);
+  transform:translateZ(0);
 }
-.side,.menu{background:rgba(9,16,36,.94)!important;border:1px solid rgba(255,255,255,.18)!important}
-.card,.tile,.top,.wrap>.main{background:rgba(13,22,46,.9)!important;border:1px solid rgba(255,255,255,.18)!important}
-.row,.menu button,.st,.kpi,.card,.tile{transition:none!important;animation:none!important}
+.row,.menu button,.kpi{transition:background .18s ease,color .18s ease,outline-color .18s ease}
 .row:hover,.row:focus-visible{outline:1px solid rgba(254,220,0,.55);outline-offset:-2px}
-.menu button:hover,.menu button.on{background:rgba(254,220,0,.14)!important}
+.menu button:hover,.menu button.on{background:rgba(254,220,0,.14)!important;color:#FEDC00!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style><style>
 /* ==== Стеклянная тема по спецификации: ночь #0B132B, золото, сильный градиент ==== */
 :root{
@@ -336,20 +342,20 @@ function render(){
 async function boot(){
   if(typeof supabaseClient==='undefined')return;
   try{
-    var g=await supabaseClient.auth.getUser();
-    var user=g.data&&g.data.user;
+    var g=await supabaseClient.auth.getSession();
+    var user=g.data&&g.data.session&&g.data.session.user;
     if(!user){location.replace('account.html');return}
     ME=user.id;
-    var pr=await supabaseClient.from('profiles').select('role,full_name,email').eq('id',ME).maybeSingle();
+    var dq=supabaseClient.from('disputes').select('id,number,title,amount,currency,status,created_at,claimant_id').order('created_at',{ascending:false});
+    var prq=supabaseClient.from('profiles').select('role,full_name,email').eq('id',ME).maybeSingle();
+    var both=await Promise.all([prq,dq]);
+    var pr=both[0], res=both[1];
     var p=pr.data||{};
     ROLE=(p.role==='admin')?'admin':'client';
     MYNAME=p.full_name||p.email||'';
     if($('rolePill'))$('rolePill').textContent=(ROLE==='admin')?'Администратор':'Клиент';
     if($('menuReq'))$('menuReq').classList.toggle('hidden',ROLE!=='admin');
     if(MYNAME&&$('pageTitle'))$('pageTitle').textContent='Сводка';
-    var q=supabaseClient.from('disputes').select('id,number,title,amount,currency,status,created_at,claimant_id').order('created_at',{ascending:false});
-    if(ROLE!=='admin')q=q.eq('claimant_id',ME);
-    var res=await q;
     if(res.error){console.warn('disputes',res.error.message);DISPUTES=[]}
     else DISPUTES=res.data||[];
     render();
