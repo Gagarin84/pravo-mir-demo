@@ -233,7 +233,10 @@ h1,h2,p,.t,.hint{text-shadow:0 1px 0 rgba(0,0,0,.35)}
     <!-- Мои претензии -->
     <section id="s-claims" class="hidden">
       <div class="card">
-        <h2>Мои претензии</h2>
+        <h2 style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <span>Мои претензии</span>
+          <button class="btn ghost" id="btnCsv" style="padding:9px 16px;font-size:14px">Экспорт CSV</button>
+        </h2>
         <div id="claimsList"><p class="hint">Здесь появятся ваши обращения.</p></div>
       </div>
     </section>
@@ -376,12 +379,60 @@ async function loadReq(){
     if($('reqCount'))$('reqCount').textContent=rows.filter(function(x){return (x.status||'new')==='new'}).length;
     if(!rows.length){box.innerHTML='<p class="hint">Новых заявок нет.</p>';return}
     box.innerHTML=rows.map(function(x){
+      var stt=x.status||'new';
+      var acts=(stt==='new')
+        ? '<div style="display:flex;gap:8px;flex:none">'+
+          '<button class="btn" data-ok="'+x.id+'" style="padding:8px 14px;font-size:14px">Одобрить</button>'+
+          '<button class="btn ghost" data-no="'+x.id+'" style="padding:8px 14px;font-size:14px">Отклонить</button></div>'
+        : '<span class="st '+(stt==='approved'?'done':'rej')+'">'+(stt==='approved'?'Одобрена':'Отклонена')+'</span>';
       return '<div class="row"><div class="t"><b>'+esc(x.email||x.full_name||'—')+'</b>'+
-        '<span>'+dt(x.created_at)+' · '+esc(x.status||'new')+'</span></div></div>';
+        '<span>'+dt(x.created_at)+' · '+esc(x.full_name||'')+'</span></div>'+acts+'</div>';
     }).join('');
+
+    box.querySelectorAll('[data-ok]').forEach(function(b){
+      b.onclick=function(){decide(b.dataset.ok,'approved',b)};
+    });
+    box.querySelectorAll('[data-no]').forEach(function(b){
+      b.onclick=function(){decide(b.dataset.no,'rejected',b)};
+    });
   }catch(e){console.warn(e)}
 }
 
+async function decide(id,status,btn){
+  if(status==='rejected'&&!confirm('Отклонить заявку?'))return;
+  btn.disabled=true;var t=btn.textContent;btn.textContent='…';
+  try{
+    if(status==='approved'){
+      var r=await supabaseClient.functions.invoke('approve-request',{body:{request_id:id}});
+      if(r.error||(r.data&&r.data.error)){
+        alert('Не удалось: '+((r.data&&r.data.error)||r.error.message));
+        btn.disabled=false;btn.textContent=t;return;
+      }
+      alert('Клиент создан и приглашение отправлено на '+((r.data&&r.data.email)||'почту'));
+    }else{
+      var u=await supabaseClient.from('registration_requests').update({status:'rejected'}).eq('id',id);
+      if(u.error){alert('Ошибка: '+u.error.message);btn.disabled=false;btn.textContent=t;return}
+    }
+    loadReq();
+  }catch(e){alert('Ошибка: '+e.message);btn.disabled=false;btn.textContent=t}
+}
+
+
+$('btnCsv').onclick=function(){
+  if(!DISPUTES.length){alert('Нет дел для выгрузки.');return}
+  var head=['Номер','Тема','Статус','Сумма','Валюта','Дата'];
+  var lines=[head.join(';')];
+  DISPUTES.forEach(function(d){
+    var row=[d.number||'',d.title||'',stLabel(d.status),String(d.amount||0).replace('.',','),d.currency||'BYN',dt(d.created_at)];
+    lines.push(row.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(';'));
+  });
+  var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='ex-delicto-disputes-'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},1500);
+};
 $('formClaim').addEventListener('submit',async function(e){
   e.preventDefault();
   var t=$('cTitle').value.trim(),d=$('cDesc').value.trim(),opp=$('cOpp').value.trim();
