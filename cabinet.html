@@ -269,7 +269,14 @@ var ROLE='client', ME=null, MYNAME='', DISPUTES=[];
 var ST={new:'Подана',review:'Проверка',negotiation:'Переговоры',payment:'Ожидает оплаты',paid:'Оплачено',work:'В работе',closed:'Закрыто',rejected:'Отклонено'};
 var SECT={sum:'Сводка',claims:'Мои претензии',new:'Новая претензия',files:'Документы',chat:'Переписка',req:'Заявки'};
 function esc(s){return String(s||'').replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]})}
-function money(n,c){return n?Number(n).toLocaleString('ru-RU')+' '+(c||'BYN'):'—'}
+function money(n,c){
+  var v=Number(n)||0;
+  if(!v)return '—';
+  var cur=c||'BYN';
+  if(v>=1e9)return (v/1e9).toFixed(1).replace('.',',')+' млрд '+cur;
+  if(v>=1e6)return (v/1e6).toFixed(1).replace('.',',')+' млн '+cur;
+  return v.toLocaleString('ru-RU',{maximumFractionDigits:2})+' '+cur;
+}
 function dt(v){if(!v)return'';var d=new Date(v);return d.toLocaleDateString('ru-RU')}
 function stLabel(v){return ST[v]||v||'—'}
 function stCls(v){return (v==='closed')?'done':(v==='rejected')?'rej':(v==='new'||v==='review')?'new':'neg'}
@@ -335,6 +342,11 @@ async function loadReq(){
   try{
     var r=await supabaseClient.from('registration_requests').select('*').order('created_at',{ascending:false}).limit(50);
     var box=$('reqList');if(!box)return;
+    if(r.error){
+      if($('reqCount'))$('reqCount').textContent='0';
+      box.innerHTML='<p class="hint">Нет доступа к заявкам: '+esc(r.error.message)+'</p>';
+      return;
+    }
     var rows=r.data||[];
     if($('reqCount'))$('reqCount').textContent=rows.filter(function(x){return (x.status||'new')==='new'}).length;
     if(!rows.length){box.innerHTML='<p class="hint">Новых заявок нет.</p>';return}
