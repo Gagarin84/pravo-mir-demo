@@ -380,12 +380,13 @@ async function loadReq(){
     if(!rows.length){box.innerHTML='<p class="hint">Новых заявок нет.</p>';return}
     box.innerHTML=rows.map(function(x){
       var stt=x.status||'new';
+      var fresh=(stt==='new')?' style="border-left:3px solid #FEDC00;background:rgba(254,220,0,.07)"':'';
       var acts=(stt==='new')
         ? '<div style="display:flex;gap:8px;flex:none">'+
           '<button class="btn" data-ok="'+x.id+'" style="padding:8px 14px;font-size:14px">Одобрить</button>'+
           '<button class="btn ghost" data-no="'+x.id+'" style="padding:8px 14px;font-size:14px">Отклонить</button></div>'
         : '<span class="st '+(stt==='approved'?'done':'rej')+'">'+(stt==='approved'?'Одобрена':'Отклонена')+'</span>';
-      return '<div class="row"><div class="t"><b>'+esc(x.email||x.full_name||'—')+'</b>'+
+      return '<div class="row"'+fresh+'><div class="t"><b>'+(stt==='new'?'● ':'')+esc(x.email||x.full_name||'—')+'</b>'+
         '<span>'+dt(x.created_at)+' · '+esc(x.full_name||'')+'</span></div>'+acts+'</div>';
     }).join('');
 

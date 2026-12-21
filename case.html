@@ -228,6 +228,27 @@ function statusCtl(){
   });
   w.appendChild(el('div','hint','Статус дела'));
   w.appendChild(s);
+
+  var send=el('button','btn','Отправить второй стороне');
+  send.style.marginTop='14px';
+  var msg=el('div','hint','');
+  send.addEventListener('click',async function(){
+    var to=(D.opponent_email||'').trim();
+    if(!to){msg.textContent='У дела не указан email второй стороны.';return}
+    if(!confirm('Отправить уведомление о деле на '+to+'?'))return;
+    send.disabled=true;var t=send.textContent;send.textContent='Отправляем…';
+    try{
+      var r=await supabaseClient.functions.invoke('send-email',{body:{kind:'status',to:to,dispute_id:D.id,status:D.status,note:D.title||''}});
+      if(r.error||(r.data&&r.data.error)){
+        msg.textContent='Не отправлено: '+((r.data&&r.data.error)||r.error.message);
+      }else{
+        msg.textContent='Отправлено на '+to;
+      }
+    }catch(e){msg.textContent='Ошибка: '+e.message}
+    send.disabled=false;send.textContent=t;
+  });
+  w.appendChild(send);
+  w.appendChild(msg);
 }
 
 async function files(){
