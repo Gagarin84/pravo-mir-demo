@@ -87,11 +87,23 @@ body{
   background-repeat:no-repeat!important;
   background-size:100% 100vh!important;
 }
-.side,.card,.tile,.top,.menu,.wrap>.main{
-  -webkit-backdrop-filter:blur(24px) saturate(1.1);
-  backdrop-filter:blur(24px) saturate(1.1);
+.side,.menu{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  background:rgba(11,19,43,.72)!important;
+}
+.card,.tile,.top,.wrap>.main{
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
   transform:translateZ(0);
   contain:paint;
+}
+@media (max-width:900px){
+  .card,.tile,.top,.wrap>.main{
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+    background:rgba(11,19,43,.78)!important;
+  }
 }
 .row,.menu button,.st,.kpi{transition:none!important}
 .row:hover,.row:focus-visible{outline:1px solid rgba(254,220,0,.55);outline-offset:-2px}
