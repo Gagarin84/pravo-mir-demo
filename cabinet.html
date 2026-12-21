@@ -80,34 +80,24 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ring);bo
 .card.half{grid-column:span 12}
 }
 
-/* --- производительность: разгрузка графики --- */
+/* --- максимальная производительность: без размытия --- */
 html{scroll-behavior:auto}
 body{
   background-attachment:scroll!important;
   background-repeat:no-repeat!important;
   background-size:100% 100vh!important;
 }
-.side,.menu{
+*{
   -webkit-backdrop-filter:none!important;
   backdrop-filter:none!important;
-  background:rgba(11,19,43,.72)!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
 }
-.card,.tile,.top,.wrap>.main{
-  -webkit-backdrop-filter:blur(10px);
-  backdrop-filter:blur(10px);
-  transform:translateZ(0);
-  contain:paint;
-}
-@media (max-width:900px){
-  .card,.tile,.top,.wrap>.main{
-    -webkit-backdrop-filter:none!important;
-    backdrop-filter:none!important;
-    background:rgba(11,19,43,.78)!important;
-  }
-}
-.row,.menu button,.st,.kpi{transition:none!important}
+.side,.menu{background:rgba(9,16,36,.94)!important;border:1px solid rgba(255,255,255,.18)!important}
+.card,.tile,.top,.wrap>.main{background:rgba(13,22,46,.9)!important;border:1px solid rgba(255,255,255,.18)!important}
+.row,.menu button,.st,.kpi,.card,.tile{transition:none!important;animation:none!important}
 .row:hover,.row:focus-visible{outline:1px solid rgba(254,220,0,.55);outline-offset:-2px}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.menu button:hover,.menu button.on{background:rgba(254,220,0,.14)!important}
 </style><style>
 /* ==== Стеклянная тема по спецификации: ночь #0B132B, золото, сильный градиент ==== */
 :root{
