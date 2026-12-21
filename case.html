@@ -162,6 +162,10 @@ textarea:focus{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px rgba(2
 'use strict';
 var $=function(i){return document.getElementById(i)};
 var id=new URLSearchParams(location.search).get('id');
+if(window.supabase&&window.CONFIG){
+  window.supabaseClient=window.supabase.createClient(
+    CONFIG.SUPABASE_URL.replace(/\/$/,''),CONFIG.SUPABASE_ANON_KEY);
+}
 var STATUS={new:'Подана',review:'Проверка',clarify:'Уточнения',negotiation:'Переговоры',
 resolved:'Урегулировано',closed:'Закрыто',rejected:'Отклонена'};
 var CAT={money:'Денежные',contract:'Договорные',family:'Семейные',labor:'Трудовые',
