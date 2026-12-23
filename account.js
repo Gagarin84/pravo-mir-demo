@@ -211,7 +211,8 @@ function updArch(){
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function fmtDate(s){try{return new Date(s).toLocaleDateString('ru-RU')}catch(x){return ''}}
 function fmtDT(s){try{return new Date(s).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(x){return ''}}
-function fmtMoney(n){var v=Number(n)||0;return v?v.toLocaleString('ru-RU')+' BYN':'не указана'}
+var CURRENCIES={BYN:'BYN',RUB:'RUB',KZT:'KZT'};
+function fmtMoney(n,cur){var v=Number(n)||0;var c=CURRENCIES[cur]||'BYN';return v?v.toLocaleString('ru-RU')+' '+c:'не указана'}
 function fmtSize(b){return b>=1048576?(b/1048576).toFixed(1)+' МБ':Math.max(1,Math.round(b/1024))+' КБ'}
 function extOf(n){var m=/\.([A-Za-z0-9]+)$/.exec(n||'');return m?m[1].toLowerCase():''}
 function stopChats(){CHATT.forEach(function(f){try{f()}catch(x){}});CHATT=[]}
@@ -593,6 +594,31 @@ function renderDetail(){
   else g.appendChild(kv('Ваша роль',mine?'Заявитель':'Вторая сторона'));
   if(see)g.appendChild(kv('Вторая сторона',d.opponent_email));
   p.appendChild(g);p.appendChild(el('p','dtext',d.description));root.appendChild(p);
+  p=pane('Счёт');
+  p.appendChild(kv('Номер',d.number||'не выставлен'));
+  p.appendChild(kv('Сумма',fmtMoney(d.amount)+' '+(d.currency||'BYN')));
+  p.appendChild(kv('Оплата',d.paid_at?('оплачен '+fmtDT(d.paid_at)):'не оплачен'));
+  if(IS_ADM){
+    var ib=el('div','btns');
+    if(!d.number){
+      ib.appendChild(actBtn('Выставить счёт','btn',async function(){
+        var r=await supabaseClient.rpc('issue_invoice',{p_dispute:d.id});
+        if(r.error){cardMsg(DM,'err',r.error.message);return}
+        d.number=r.data.number;d.currency=r.data.currency;
+        renderDetail();
+      }));
+    }
+    if(!d.paid_at){
+      ib.appendChild(actBtn('Отметить оплаченным','btn sec',async function(){
+        var r=await supabaseClient.from('disputes').update({paid_at:new Date().toISOString()}).eq('id',d.id);
+        if(r.error){cardMsg(DM,'err',r.error.message);return}
+        d.paid_at=new Date().toISOString();renderDetail();
+      }));
+    }
+    if(ib.children.length)p.appendChild(ib);
+  }
+  if(d.invite_url)p.appendChild(el('p','hint','Ссылка для второй стороны: '+d.invite_url));
+  root.appendChild(p);
   p=pane('Статус');var ht=hint(d,mine);
   if(ht)p.appendChild(el('p',ht[0],ht[1]));
   if(d.status!=='rejected'&&d.status!=='clarify')p.appendChild(makeTrack(d.status));
@@ -791,4 +817,35 @@ setTimeout(function(){
     supabaseClient.auth.getSession().then(function(r){route(r.data&&r.data.session)}).catch(function(){show('viewChoice')});
   }
 },4000);
+
+/* ---- Валюта: автоопределение по телефону, ручной выбор приоритетнее ---- */
+var KZ_CODES=['700','701','702','703','704','705','706','707','708','747','771','775','776','777','778'];
+function currencyByPhone(v){
+  var d=String(v||'').replace(/\D/g,'');
+  if(d.indexOf('00')===0)d=d.slice(2);
+  if(d[0]==='8'&&d.length===11)d='7'+d.slice(1);
+  if(d.indexOf('375')===0)return 'BYN';
+  if(d[0]==='7'&&d.length>=11)return KZ_CODES.indexOf(d.substr(1,3))>-1?'KZT':'RUB';
+  return null;
+}
+var CUR_KEY='ed_currency_touched';
+var curTouched=false;
+try{curTouched=sessionStorage.getItem(CUR_KEY)==='1'}catch(x){}
+function setCurTouched(v){
+  curTouched=!!v;
+  try{v?sessionStorage.setItem(CUR_KEY,'1'):sessionStorage.removeItem(CUR_KEY)}catch(x){}
+}
+function initCurrency(){
+  var sel=$('dCurrency'),ph=$('apPhone');
+  if(!sel)return;
+  if(curTouched)setCurTouched(true);
+  sel.addEventListener('change',function(){setCurTouched(true)});
+  if(ph)ph.addEventListener('blur',function(){
+    if(curTouched)return;
+    var c=currencyByPhone(this.value);
+    if(c)sel.value=c;
+  });
+}
+if(document.readyState!=='loading')initCurrency();
+else document.addEventListener('DOMContentLoaded',initCurrency);
 })();
