@@ -326,7 +326,8 @@ function statusCtl(){
         .insert({dispute_id:D.id,sent_to:to,subject:D.title||'Уведомление по делу'})
         .select('token').single();
       if(ins.error){msg.textContent='Не сохранено: '+ins.error.message;send.disabled=false;send.textContent=t;return}
-      var link=location.origin+'/confirm.html?token='+ins.data.token;
+      var dir=location.pathname.replace(/[^/]*$/,'');
+      var link=location.origin+dir+'confirm.html?token='+ins.data.token;
       var note='По вашему делу «'+(D.title||'')+'» направлено уведомление.\n'+
         'Подтвердите получение: '+link;
       var r=await supabaseClient.functions.invoke('send-email',{body:{
