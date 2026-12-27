@@ -194,7 +194,7 @@ function dt(s){try{return new Date(s).toLocaleString('ru-RU',{day:'2-digit',mont
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function err(t){var e=$('err');e.classList.remove('hidden');e.textContent=t}
 
-var ADMIN=false,CLIENT_MODE=false;
+var ADMIN=false,CLIENT_MODE=false,D=null,PREV_VISIT=null;
 async function boot(){
   if(!id){location.href='admin.html';return}
   var u=await supabaseClient.auth.getUser();
