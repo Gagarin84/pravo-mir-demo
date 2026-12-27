@@ -60,6 +60,8 @@ td small{font:12px/1.4 system-ui,sans-serif;color:var(--muted)}
 select.st{background:rgba(255,255,255,.08);color:var(--fg);border:1px solid var(--edge);
 border-radius:999px;padding:6px 12px;font:700 11.5px/1.4 system-ui;cursor:pointer}
 select.st:focus{outline:none;border-color:var(--ring)}
+select.st option{background:#111C38;color:#F4F6FA}
+select.st{color-scheme:dark}
 .btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 24px;border:0;border-radius:999px;
 background:var(--gold);color:#0f1722;font:700 15px/1 var(--fb);cursor:pointer}
 .empty{color:var(--muted);padding:18px 0;text-align:center}
@@ -179,8 +181,8 @@ if(window.supabase&&window.CONFIG){
   window.supabaseClient=window.supabase.createClient(
     CONFIG.SUPABASE_URL.replace(/\/$/,''),CONFIG.SUPABASE_ANON_KEY);
 }
-var STATUS={new:'Подана',review:'Проверка',clarify:'Уточнения',negotiation:'Переговоры',
-resolved:'Урегулировано',closed:'Закрыто',rejected:'Отклонена'};
+var STATUS={new:'Подана',review:'На проверке',negotiation:'Переговоры',payment:'Ожидает оплаты',
+paid:'Оплачено',work:'В работе',closed:'Закрыто',rejected:'Отклонена'};
 var CAT={money:'Денежные',contract:'Договорные',family:'Семейные',labor:'Трудовые',
 property:'Имущественные',corporate:'Корпоративные',other:'Прочее'};
 var COUNTRY={BY:'Беларусь',RU:'Россия',KZ:'Казахстан'};
