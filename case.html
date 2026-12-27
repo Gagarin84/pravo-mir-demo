@@ -334,6 +334,22 @@ async function pays(){
     pr.addEventListener('click',function(){printInvoice(x)});
     btns.appendChild(pr);
 
+    var snd=el('button','btn');snd.textContent='Отправить клиенту';
+    snd.style.cssText='height:34px;padding:0 14px;font-size:13px';
+    snd.addEventListener('click',async function(){
+      if(!D.opponent_email){err('В деле не указан email второй стороны.');return}
+      snd.disabled=true;snd.textContent='Отправка…';
+      var body='Счёт '+(x.number||'')+' на сумму '+money(x.amount,x.currency)+
+        '. Дело: '+(D.title||'')+'. Открыть кабинет: '+location.origin+'/case.html?id='+D.id;
+      var q=await supabaseClient.functions.invoke('send-email',{body:{
+        to:D.opponent_email,title:'Счёт '+(x.number||''),note:body
+      }});
+      snd.disabled=false;snd.textContent='Отправить клиенту';
+      if(q.error||(q.data&&q.data.error)){err('Не отправлено: '+((q.data&&q.data.error)||q.error.message));return}
+      err('Счёт отправлен на '+D.opponent_email);
+    });
+    btns.appendChild(snd);
+
     if(x.status==='pending'){
       var ok=el('button','btn');ok.textContent='Оплачен';
       ok.style.cssText='height:34px;padding:0 14px;font-size:13px;background:rgba(134,239,172,.18);color:#86EFAC';
