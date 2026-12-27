@@ -223,7 +223,13 @@ async function boot(){
   if(CLIENT_MODE&&$('backLink')){$('backLink').href='cabinet.html';$('backLink').textContent='В кабинет';}
   $('hTitle').firstChild.nodeValue=D.title||'Дело';
   $('hSub').textContent='№ '+D.id.slice(0,8)+' · создано '+dt(D.created_at);
-  info();if(ADMIN)statusCtl();else $('statusWrap').innerHTML='';
+  info();if(ADMIN)statusCtl();else{
+    var SH={new:'Заявка получена. Можно дополнить материалы.',review:'Специалист изучает обстоятельства, обычно 1–2 рабочих дня.',negotiation:'Обсуждаются объём работы, стоимость и сроки.',payment:'Счёт выставлен. Работа начнётся после оплаты.',paid:'Оплата получена, дело передано в работу.',work:'Идёт подготовка документов или переговоры со второй стороной.',closed:'Соглашение подписано, дело завершено.',rejected:'Досудебный путь не даст результата. В деле есть пояснение.'};
+    $('statusWrap').innerHTML='<div style="margin-top:6px;padding:10px 14px;border-radius:12px;'+
+      'background:rgba(254,220,0,.08);border:1px solid rgba(254,220,0,.25);font-size:13px;line-height:1.5">'+
+      '<b>'+esc(ST[D.status]||D.status||'—')+'</b> — '+esc(SH[D.status]||'Статус дела.')+
+      ' <a href="process-inside.html" style="color:#FEDC00;white-space:nowrap">Все этапы →</a></div>';
+  }
   files();notes();events();pays();
 }
 

@@ -308,6 +308,8 @@ function money(n,c){
 }
 function dt(v){if(!v)return'';var d=new Date(v);return d.toLocaleDateString('ru-RU')}
 function stLabel(v){return ST[v]||v||'—'}
+var STH={new:'Заявка получена. Можно дополнить материалы.',review:'Специалист изучает обстоятельства. Обычно 1–2 рабочих дня.',negotiation:'Обсуждаются объём работы, стоимость и сроки.',payment:'Счёт выставлен. Работа начнётся после оплаты.',paid:'Оплата получена, дело передано в работу.',work:'Идёт подготовка документов или переговоры со второй стороной.',closed:'Соглашение подписано, дело завершено.',rejected:'Досудебный путь не даст результата. В деле есть пояснение.'};
+function stHint(v){return STH[v]||'Статус дела.'}
 function stCls(v){return (v==='closed')?'done':(v==='rejected')?'rej':(v==='new'||v==='review')?'new':'neg'}
 function open(s){
   Object.keys(SECT).forEach(function(k){var el=$('s-'+k);if(el)el.classList.toggle('hidden',k!==s)});
@@ -328,7 +330,7 @@ function rowHtml(d){
   return '<a class="row" href="case.html?id='+encodeURIComponent(d.id)+'" style="text-decoration:none;color:inherit">'+
     '<div class="t"><b>'+esc(d.number||'')+' · '+esc(d.title||'Без названия')+'</b>'+
     '<span>'+money(d.amount,d.currency)+' · '+dt(d.created_at)+'</span></div>'+
-    '<span class="st '+stCls(d.status)+'">'+stLabel(d.status)+'</span></a>';
+    '<span class="st '+stCls(d.status)+'" title="'+esc(stHint(d.status))+'">'+stLabel(d.status)+' ?</span></a>';
 }
 function render(){
   var mine=DISPUTES;
@@ -340,7 +342,12 @@ function render(){
   if($('kMsg'))$('kMsg').textContent=mine.length;
   var box=$('claimsList'),last=$('lastList');
   if(box)box.innerHTML=mine.length?mine.map(rowHtml).join(''):'<p class="hint">Дел пока нет.</p>';
-  if(last)last.innerHTML=mine.slice(0,3).map(rowHtml).join('')||'<p class="hint">Дел пока нет.</p>';
+  if(last)last.innerHTML=mine.slice(0,3).map(rowHtml).join('')||
+    '<div style="padding:6px 0"><p class="hint" style="margin-bottom:10px">Пока нет дел. Вот с чего начать:</p>'+
+    '<p style="margin:0 0 8px">1. Опишите ситуацию в заявке — 10 минут.</p>'+
+    '<p style="margin:0 0 8px">2. Мы изучим материалы и скажем, есть ли перспективы.</p>'+
+    '<p style="margin:0 0 14px">3. Дальше — согласование условий и работа по делу.</p>'+
+    '<p><a href="process.html" style="color:#FEDC00">Как мы работаем →</a></p></div>';
 }
 
 async function boot(){
