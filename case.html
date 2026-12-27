@@ -247,6 +247,11 @@ function statusCtl(){
     s.disabled=false;
     if(r.error){err('Статус не изменён: '+r.error.message);s.value=D.status;return}
     D.status=s.value;events();
+    var to=(D.opponent_email||'').trim();
+    if(to){
+      supabaseClient.functions.invoke('send-email',{body:{kind:'status',to:to,dispute_id:D.id,status:D.status,note:D.title||''}})
+        .then(function(q){if(q.error)console.warn('status mail',q.error.message)});
+    }
   });
   w.appendChild(el('div','hint','Статус дела'));
   w.appendChild(s);
