@@ -93,8 +93,19 @@ textarea:focus{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px rgba(2
 .evline:last-child{border:0}
 .evline time{font:12px system-ui,sans-serif;color:var(--muted);white-space:nowrap;min-width:92px}
 .evline span{font:14px var(--fb);color:var(--fg)}
-</style></head>
+</style><style>
+.loginFab{position:fixed;right:22px;bottom:22px;z-index:9999;display:inline-flex;align-items:center;gap:8px;
+padding:12px 22px;border-radius:999px;background:linear-gradient(135deg,#FFD700,#FEDC00);color:#0B132B;
+font:600 15px/1 'PT Serif',Georgia,serif;text-decoration:none;box-shadow:0 10px 30px rgba(254,220,0,.35);
+transition:transform .18s ease,box-shadow .18s ease;animation:fabPulse 2.6s ease-in-out infinite}
+.loginFab:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 14px 38px rgba(254,220,0,.5)}
+.loginFab:before{content:'';width:8px;height:8px;border-radius:50%;background:#0B132B;opacity:.55}
+@keyframes fabPulse{0%,100%{box-shadow:0 10px 30px rgba(254,220,0,.35)}50%{box-shadow:0 10px 40px rgba(254,220,0,.65)}}
+@media(max-width:640px){.loginFab{right:14px;bottom:14px;padding:11px 18px;font-size:14px}}
+</style>
+</head>
 <body>
+<a class="loginFab" href="account.html">Войти</a>
 <div class="wrap">
   <aside class="side">
     <div class="brand"><div class="ring">ED</div>
@@ -340,7 +351,7 @@ async function pays(){
       if(!D.opponent_email){err('В деле не указан email второй стороны.');return}
       snd.disabled=true;snd.textContent='Отправка…';
       var body='Счёт '+(x.number||'')+' на сумму '+money(x.amount,x.currency)+
-        '. Дело: '+(D.title||'')+'. Открыть кабинет: '+location.origin+'/case.html?id='+D.id;
+        '. Дело: '+(D.title||'')+'. Открыть: '+location.origin+'/case.html?id='+D.id;
       var q=await supabaseClient.functions.invoke('send-email',{body:{
         to:D.opponent_email,title:'Счёт '+(x.number||''),note:body
       }});
