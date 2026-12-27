@@ -1,18 +1,4 @@
-/* Отключение «стеклянной» темы: главный источник тормозов */
-html,body{
-  background-attachment:scroll!important;
-  background-image:linear-gradient(180deg,#0B132B 0%,#0B132B 55%,#16203C 100%)!important;
-}
-.side,.card,.tile,.top,.menu,.wrap>.main,
-.glass,.dcard,.pane,section>div{
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
-  filter:none!important;
-  box-shadow:0 4px 14px rgba(0,0,0,.22)!important;
-  background:rgba(17,28,56,.92)!important;
-}
-.side,.card,.tile{border:1px solid rgba(255,255,255,.12)!important}
-*{transition:none!important;animation:none!important}
-.top{position:static!important}
-.side{position:static!important}
-table,.row,.dcard{will-change:auto!important}
+/* glass-off.css — отключает тяжёлое стекло */
+*,*:before,*:after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body{background-attachment:scroll!important}
+section,.card{content-visibility:auto;contain-intrinsic-size:700px}

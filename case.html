@@ -123,7 +123,7 @@ transition:transform .18s ease,box-shadow .18s ease;animation:fabPulse 2.6s ease
   <main class="main">
     <div class="top">
       <h1 id="hTitle">Дело<small id="hSub"></small></h1>
-      <a class="btn" href="admin.html">К списку</a>
+      <a class="btn" id="backLink" href="admin.html">К списку</a>
     </div>
 
     <div class="two">
@@ -194,23 +194,32 @@ function dt(s){try{return new Date(s).toLocaleString('ru-RU',{day:'2-digit',mont
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function err(t){var e=$('err');e.classList.remove('hidden');e.textContent=t}
 
+var ADMIN=false,CLIENT_MODE=false;
 async function boot(){
   if(!id){location.href='admin.html';return}
   var u=await supabaseClient.auth.getUser();
   if(!u.data.user){location.href='account.html';return}
-  var pr=await supabaseClient.from('profiles').select('role').eq('id',u.data.user.id).maybeSingle();
-  if(!pr.data||pr.data.role!=='admin'){
-    document.body.innerHTML='<div style="padding:40px;font:16px PT Serif,serif;color:#F4F6FA">'+
-      'Раздел доступен только администратору.</div>';return;
-  }
   var r=await supabaseClient.from('disputes')
     .select('*,claimant:profiles!claimant_id(full_name,email)')
     .eq('id',id).maybeSingle();
   if(r.error||!r.data){$('kv').textContent='Дело не найдено.';return}
-  D=r.data;
+  var row=r.data;
+  var pr=await supabaseClient.from('profiles').select('role').eq('id',u.data.user.id).maybeSingle();
+  var isAdmin=!!(pr.data&&pr.data.role==='admin');
+  var email=String(u.data.user.email||'').toLowerCase();
+  var mine=row.claimant_id===u.data.user.id;
+  var opp=String(row.opponent_email||'').toLowerCase()===email;
+  if(!isAdmin&&!mine&&!opp){
+    document.body.innerHTML='<div style="padding:40px;font:16px PT Serif,serif;color:#F4F6FA">'+
+      'Это дело вам недоступно. Войдите под email, указанным в деле.</div>';return;
+  }
+  ADMIN=isAdmin;CLIENT_MODE=!isAdmin;
+  D=row;
+  if(CLIENT_MODE&&$('backLink')){$('backLink').href='cabinet.html';$('backLink').textContent='В кабинет';}
   $('hTitle').firstChild.nodeValue=D.title||'Дело';
   $('hSub').textContent='№ '+D.id.slice(0,8)+' · создано '+dt(D.created_at);
-  info();statusCtl();files();notes();events();pays();
+  info();if(ADMIN)statusCtl();else $('statusWrap').innerHTML='';
+  files();notes();events();pays();
 }
 
 function info(){
@@ -361,9 +370,9 @@ async function pays(){
       if(q.error||(q.data&&q.data.error)){err('Не отправлено: '+((q.data&&q.data.error)||q.error.message));return}
       err('Счёт отправлен на '+D.opponent_email);
     });
-    btns.appendChild(snd);
+    if(ADMIN)btns.appendChild(snd);
 
-    if(x.status==='pending'){
+    if(ADMIN&&x.status==='pending'){
       var ok=el('button','btn');ok.textContent='Оплачен';
       ok.style.cssText='height:34px;padding:0 14px;font-size:13px;background:rgba(134,239,172,.18);color:#86EFAC';
       ok.addEventListener('click',async function(){
