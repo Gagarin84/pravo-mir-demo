@@ -19,7 +19,7 @@
 *{box-sizing:border-box}
 html{background:var(--ink)}
 body{margin:0;min-height:100vh;color:var(--fg);font-family:var(--fb);font-size:17px;line-height:1.65;
-background:var(--deep);background-image:var(--bgimg);background-size:100% 100%;background-attachment:fixed}
+background:var(--deep);background-image:var(--bgimg);background-size:100% 100%;background-attachment:scroll}
 h1,h2,h3,h4{font-family:var(--fh);font-weight:700;line-height:1.2;margin:0 0 .5em}
 h1{font-size:clamp(30px,4.6vw,52px)}
 h2{font-size:clamp(24px,3vw,36px)}
@@ -138,3 +138,5 @@ color:#9aa6bd!important;border-radius:999px!important}
 /* производительность: без размытия и тяжёлых теней */
 .glass,.card,.dcard,.chat,.tile{backdrop-filter:none!important;filter:none!important}
 .card,.glass{box-shadow:0 8px 22px rgba(0,0,0,.28)!important}
+
+@media (max-width:900px){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}

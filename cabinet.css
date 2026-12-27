@@ -1,0 +1,26 @@
+/* Ex Delicto — кабинет. Подключать после theme-ed.css */
+body.app{background-attachment:scroll}
+.app .card,.app .pane,.app .dcard,.app .chat,.app .chatbox,.app .xdk{
+background:var(--card);border:1px solid var(--cardb);border-radius:26px;color:var(--fg)}
+@supports not (backdrop-filter:blur(1px)){.app .card,.app .pane,.app .dcard{background:rgba(17,26,52,.9)}}
+.app input,.app textarea,.app select{width:100%;background:var(--soft);border:1px solid var(--line);
+color:var(--fg);border-radius:16px;padding:13px 16px;font:16px/1.4 var(--fb)}
+.app input:focus,.app textarea:focus,.app select:focus{outline:none;border-color:var(--gold2);
+box-shadow:0 0 0 3px rgba(254,220,0,.2)}
+.app .btn{background:var(--gold);color:#0f1722;border-radius:999px}
+.app .btn.sec{background:var(--soft);color:var(--fg);border:1px solid var(--line)}
+.app .badge{border-radius:999px;padding:3px 10px;font-size:12px;font-family:var(--fb)}
+.app .b-new{background:rgba(254,220,0,.16);color:var(--gold)}
+.app .b-review{background:#ffc2661f;color:#ffd28a}
+.app .b-negotiation{background:#6aa7ff1f;color:#a8c9ff}
+.app .b-resolved{background:#3ddc9a1f;color:#7fe0b0}
+.app .b-closed{background:var(--soft);color:var(--muted)}
+.app .b-rejected{background:#ff4d6a1f;color:#ff9aa6}
+.app .track{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+.app .track li{background:var(--soft);color:var(--muted);border-radius:999px;padding:7px 14px;font-size:14px}
+.app .track li.done{background:var(--soft2);color:var(--fg)}
+.app .track li.now{background:var(--gold);color:#0f1722;font-weight:700}
+.dcard.click{cursor:pointer;transition:transform .16s,border-color .16s}
+.dcard.click:hover{transform:translateY(-2px);border-color:rgba(254,220,0,.5)}
+
+@media (max-width:900px){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}

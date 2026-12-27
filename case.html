@@ -215,6 +215,11 @@ async function boot(){
   }
   ADMIN=isAdmin;CLIENT_MODE=!isAdmin;
   D=row;
+  try{
+    localStorage.setItem('seen_disp_'+row.id,'1');
+    PREV_VISIT=localStorage.getItem('visit_'+row.id)||null;
+    localStorage.setItem('visit_'+row.id,new Date().toISOString());
+  }catch(e){PREV_VISIT=null}
   if(CLIENT_MODE){
     if($('payForm'))$('payForm').style.display='none';
     var na=document.querySelectorAll('.adminOnly');
@@ -227,7 +232,7 @@ async function boot(){
     var SH={new:'Заявка получена. Можно дополнить материалы.',review:'Специалист изучает обстоятельства, обычно 1–2 рабочих дня.',negotiation:'Обсуждаются объём работы, стоимость и сроки.',payment:'Счёт выставлен. Работа начнётся после оплаты.',paid:'Оплата получена, дело передано в работу.',work:'Идёт подготовка документов или переговоры со второй стороной.',closed:'Соглашение подписано, дело завершено.',rejected:'Досудебный путь не даст результата. В деле есть пояснение.'};
     $('statusWrap').innerHTML='<div style="margin-top:6px;padding:10px 14px;border-radius:12px;'+
       'background:rgba(254,220,0,.08);border:1px solid rgba(254,220,0,.25);font-size:13px;line-height:1.5">'+
-      '<b>'+esc(ST[D.status]||D.status||'—')+'</b> — '+esc(SH[D.status]||'Статус дела.')+
+      '<b>'+esc(STATUS[D.status]||D.status||'—')+'</b> — '+esc(SH[D.status]||'Статус дела.')+
       ' <a href="process-inside.html" style="color:#FEDC00;white-space:nowrap">Все этапы →</a></div>';
   }
   files();notes();events();pays();
@@ -362,6 +367,15 @@ async function pays(){
   if(!r.data.length){box.appendChild(el('div','empty','Счетов нет.'));}
   (r.data||[]).forEach(function(x){
     var row=el('div','note');
+    var fresh=false;
+    if(x.status==='paid'&&x.paid_at){
+      fresh=PREV_VISIT? (new Date(x.paid_at)>new Date(PREV_VISIT)) : (Date.now()-new Date(x.paid_at).getTime()<86400000);
+    }
+    if(fresh){
+      row.style.cssText='background:rgba(134,239,172,.10);border-left:4px solid #86EFAC;padding-left:12px;border-radius:10px';
+      var fbadge=el('span',null,'оплачен');fbadge.style.cssText='display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#86EFAC;color:#0B132B;font:700 10px/1.5 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em';
+      row.firstChild&&row.firstChild.appendChild(fbadge);
+    }
     row.appendChild(el('div','m',(x.number||'—')+' · '+dt(x.created_at)));
     row.appendChild(el('b',null,money(x.amount,x.currency)+' · '+payStatus(x)
       +(x.paid_at?' · оплачен '+dt(x.paid_at):'')));

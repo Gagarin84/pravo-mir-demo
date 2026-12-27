@@ -10,6 +10,10 @@
 .row.req-new{background:rgba(254,220,0,.10)!important;border-left:4px solid #FEDC00!important;padding-left:12px!important;border-radius:10px}
 .row.req-new .t b{color:#FEDC00!important}
 .badge-new{display:inline-block;flex:none;padding:3px 9px;border-radius:999px;background:#FEDC00;color:#0B132B;font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.row.fresh{background:rgba(254,220,0,.10)!important;border-left:4px solid #FEDC00!important;padding-left:12px!important;border-radius:10px}
+.row.fresh .st{background:#FEDC00!important;color:#0B132B!important;font-weight:700}
+.row.fresh .t b::after{content:" новая";display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#FEDC00;color:#0B132B;font:700 10px/1.5 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;vertical-align:middle}
+.row.rej{background:rgba(252,165,165,.10)!important;border-left:4px solid #FCA5A5!important;padding-left:12px!important;border-radius:10px}
 </style>
 <style>
 :root{--bg:#0B132B;--bg2:#1C2541;--blue:#354D8D;--gold:#FEDC00;--ring:#FFD700;--ice:#DBEAFE;
@@ -326,8 +330,16 @@ $('btnOut').onclick=function(){
 };
 open('sum');
 
+function seenKey(id){return 'seen_disp_'+id}
+function isFresh(d){
+  try{ if(localStorage.getItem(seenKey(d.id)))return false }catch(e){}
+  return d.status==='new'||d.status==='review';
+}
 function rowHtml(d){
-  return '<a class="row" href="case.html?id='+encodeURIComponent(d.id)+'" style="text-decoration:none;color:inherit">'+
+  var cls='row';
+  if(isFresh(d))cls+=' fresh';
+  else if(d.status==='rejected')cls+=' rej';
+  return '<a class="'+cls+'" href="case.html?id='+encodeURIComponent(d.id)+'" style="text-decoration:none;color:inherit">'+
     '<div class="t"><b>'+esc(d.number||'')+' · '+esc(d.title||'Без названия')+'</b>'+
     '<span>'+money(d.amount,d.currency)+' · '+dt(d.created_at)+'</span></div>'+
     '<span class="st '+stCls(d.status)+'" title="'+esc(stHint(d.status))+'">'+stLabel(d.status)+' ?</span></a>';
