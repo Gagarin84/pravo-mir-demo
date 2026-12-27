@@ -349,7 +349,7 @@ function payStatus(x){
 async function pays(){
   var box=$('pays');
   var r=await supabaseClient.from('payments')
-    .select('id,number,amount,currency,status,paid_at,created_at,kind,bank_ref')
+    .select('id,number,amount,currency,status,paid_at,created_at,kind,bank_ref,payment_url')
     .eq('dispute_id',D.id).order('created_at',{ascending:false});
   box.innerHTML='';
   if(r.error){box.appendChild(el('div','empty','Счета недоступны: '+r.error.message));return}
@@ -366,13 +366,22 @@ async function pays(){
     pr.addEventListener('click',function(){printInvoice(x)});
     btns.appendChild(pr);
 
+    if(x.status==='pending'&&x.payment_url){
+      var go=el('a','btn');go.textContent='Оплатить онлайн';go.href=x.payment_url;
+      go.target='_blank';go.rel='noopener';
+      go.style.cssText='height:34px;padding:0 14px;font-size:13px;display:inline-flex;align-items:center;'+
+        'text-decoration:none;background:rgba(134,239,172,.2);color:#86EFAC';
+      btns.appendChild(go);
+    }
+
     var snd=el('button','btn');snd.textContent='Отправить клиенту';
     snd.style.cssText='height:34px;padding:0 14px;font-size:13px';
     snd.addEventListener('click',async function(){
       if(!D.opponent_email){err('В деле не указан email второй стороны.');return}
       snd.disabled=true;snd.textContent='Отправка…';
       var body='Счёт '+(x.number||'')+' на сумму '+money(x.amount,x.currency)+
-        '. Дело: '+(D.title||'')+'. Открыть: '+location.origin+'/case.html?id='+D.id;
+        '. Дело: '+(D.title||'')+'. Открыть: '+location.origin+'/case.html?id='+D.id+
+        (x.payment_url?'\nОплатить онлайн: '+x.payment_url:'');
       var q=await supabaseClient.functions.invoke('send-email',{body:{
         to:D.opponent_email,title:'Счёт '+(x.number||''),note:body
       }});
@@ -415,6 +424,21 @@ async function pays(){
       if(q.error)err('Номер не сохранён: '+q.error.message);
     });
     row.appendChild(ref);
+
+    if(ADMIN&&x.status==='pending'){
+      var pu=el('input');
+      pu.value=x.payment_url||'';
+      pu.placeholder='Ссылка на оплату (payment_url)';
+      pu.style.cssText='width:100%;max-width:420px;margin-top:8px;padding:7px 12px;border-radius:999px;'+
+        'background:rgba(255,255,255,.06);border:1px solid var(--edge);color:var(--fg);font:13px var(--fb)';
+      pu.addEventListener('change',async function(){
+        var q=await supabaseClient.from('payments')
+          .update({payment_url:pu.value.trim()||null}).eq('id',x.id);
+        if(q.error){err('Ссылка не сохранена: '+q.error.message);return}
+        pays();
+      });
+      row.appendChild(pu);
+    }
 
     row.appendChild(btns);
     box.appendChild(row);
