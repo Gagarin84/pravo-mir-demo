@@ -293,7 +293,8 @@ function statusCtl(){
 
   function fmt(x){return dt(x)}
 
-  async function loadSends(){
+  var lastConf=null;
+  async function loadSends(quiet){
     hist.innerHTML='';
     var r=await supabaseClient.from('dispute_sends')
       .select('id,token,sent_to,sent_at,confirmed_at')
@@ -307,6 +308,11 @@ function statusCtl(){
       if(s.confirmed_at){d.textContent+=' · подтверждено '+fmt(s.confirmed_at)}
       hist.appendChild(d);
     });
+    var confN=r.data.filter(function(s){return !!s.confirmed_at}).length;
+    if(lastConf!==null&&confN>lastConf){
+      err('Вторая сторона подтвердила получение. Запись добавлена в журнал.');
+    }
+    lastConf=confN;
     if(r.data.length&&!r.data.some(function(s){return !s.confirmed_at})){
       send.disabled=true;send.textContent='Отправлено, получение подтверждено';
     }
@@ -347,6 +353,13 @@ function statusCtl(){
   w.appendChild(msg);
   w.appendChild(hist);
   loadSends();
+  var poll=setInterval(function(){
+    if(!document.hidden&&document.getElementById('statusWrap'))loadSends(true);
+    else if(!document.getElementById('statusWrap'))clearInterval(poll);
+  },25000);
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden&&document.getElementById('statusWrap'))loadSends(true);
+  });
 }
 
 async function files(){
