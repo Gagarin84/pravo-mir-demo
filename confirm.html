@@ -1,0 +1,76 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Подтверждение получения | Ex Delicto</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B132B;--card:#111C38;--fg:#F4F6FA;--mut:#C4CCDB;--gold:#FEDC00;--edge:rgba(255,255,255,.18)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+background:radial-gradient(1200px 600px at 50% -10%,#1C2541,#0B132B 60%);color:var(--fg);
+font:16px/1.7 'PT Serif',Georgia,serif;padding:24px}
+.card{width:100%;max-width:560px;background:var(--card);border:1px solid var(--edge);
+border-radius:22px;padding:32px}
+.brand{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+h1{font-size:22px;margin:10px 0 16px}
+.muted{color:var(--mut);font-size:14px}
+.btn{display:inline-block;margin-top:20px;padding:12px 22px;border:0;border-radius:999px;
+background:var(--gold);color:#0B132B;font:700 15px system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.6;cursor:default}
+.ok{color:#86EFAC}.err{color:#FCA5A5}
+.row{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}
+</style></head><body>
+<div class="card">
+<div class="brand">Ex Delicto</div>
+<h1 id="h">Подтверждение получения</h1>
+<div id="body"><p class="muted">Проверяем ссылку…</p></div>
+</div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search), token=q.get('token')||'';
+  var H=document.getElementById('h'), B=document.getElementById('body');
+  if(!token){H.textContent='Ссылка неполная';B.innerHTML='<p class="muted">В адресе нет параметра token. Откройте ссылку из письма целиком.</p>';return}
+  if(!window.CONFIG){B.innerHTML='<p class="err">Не загрузился config.js.</p>';return}
+  var sb=window.supabase.createClient(window.CONFIG.SUPABASE_URL,window.CONFIG.SUPABASE_ANON_KEY);
+  function render(info,confirmed){
+    var rows='';
+    if(info){
+      rows+='<div class="row"><span>Дело</span><b>'+esc(info.title||'—')+'</b></div>';
+      if(info.number)rows+='<div class="row"><span>Номер</span><b>'+esc(info.number)+'</b></div>';
+      if(info.claimant)rows+='<div class="row"><span>Отправитель</span><b>'+esc(info.claimant)+'</b></div>';
+      if(info.sent_at)rows+='<div class="row"><span>Дата письма</span><b>'+new Date(info.sent_at).toLocaleString('ru-RU')+'</b></div>';
+    }
+    var tail=confirmed
+      ? '<p class="ok" style="margin-top:18px">Получение уже подтверждено'+(info&&info.confirmed_at?(' '+new Date(info.confirmed_at).toLocaleString('ru-RU')):'')+'. Спасибо.</p>'
+      : '<p class="muted" style="margin-top:16px">Нажмите кнопку, чтобы подтвердить, что вы получили это уведомление. Это займёт секунду.</p>'+
+        '<button class="btn" id="ok">Подтвердить получение</button>';
+    B.innerHTML=rows+tail;
+    if(!confirmed){
+      document.getElementById('ok').addEventListener('click',async function(){
+        var b=this;b.disabled=true;b.textContent='Отправляем…';
+        var r=await sb.rpc('confirm_delivery',{p_token:token,p_ua:navigator.userAgent.slice(0,250)});
+        if(r.error||!r.data||r.data.ok===false){
+          b.disabled=false;b.textContent='Подтвердить получение';
+          B.insertAdjacentHTML('beforeend','<p class="err">Не удалось: '+esc((r.data&&r.data.error)||r.error.message||'ошибка')+'</p>');
+          return;
+        }
+        H.textContent='Получение подтверждено';
+        render(info,true);
+      });
+    }
+  }
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  sb.rpc('delivery_info',{p_token:token}).then(function(r){
+    if(r.error||!r.data||r.data.ok===false){
+      H.textContent='Ссылка недействительна';
+      B.innerHTML='<p class="muted">Возможно, письмо отправлено заново и старая ссылка устарела. Попросите выслать новое уведомление.</p>';
+      return;
+    }
+    render(r.data,!!r.data.confirmed_at);
+  });
+})();
+</script>
+</body></html>
