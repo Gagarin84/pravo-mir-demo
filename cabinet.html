@@ -18,6 +18,8 @@
 .mark{display:inline-block;margin-right:8px;padding:2px 9px;border-radius:999px;font:700 10.5px/1.5 system-ui;letter-spacing:.04em;vertical-align:middle}
 .mark.ok{background:rgba(134,239,172,.16);color:#86EFAC;border:1px solid rgba(134,239,172,.4)}
 .mark.wait{background:rgba(254,220,0,.12);color:#FEDC00;border:1px solid rgba(254,220,0,.35)}
+
+.mark.pay{background:rgba(134,239,172,.26);color:#86EFAC;border:1px solid rgba(134,239,172,.6)}
 </style>
 <style>
 :root{--bg:#0B132B;--bg2:#1C2541;--blue:#354D8D;--gold:#FEDC00;--ring:#FFD700;--ice:#DBEAFE;
@@ -342,9 +344,18 @@ function isFresh(d){
 var SENDS={};
 function sendsMark(d){
   var s=SENDS[d.id];
-  if(!s||!s.total)return '';
-  if(s.confirmed)return '<span class="mark ok" title="Вторая сторона подтвердила получение">Получено ✓</span>';
-  return '<span class="mark wait" title="Письмо отправлено, подтверждения пока нет">Ждёт ✓</span>';
+  if(!s)return '';
+  var out='';
+  if(s.invTotal){
+    if(s.invPaid)out+='<span class="mark pay" title="Счёт на медиацию оплачен">Счёт оплачен ✓</span>';
+    else if(s.invConfirmed)out+='<span class="mark ok" title="Клиент подтвердил получение счёта">Счёт получен ✓</span>';
+    else out+='<span class="mark wait" title="Счёт отправлен, подтверждения нет">Счёт ждёт ✓</span>';
+  }
+  if(s.total){
+    if(s.confirmed)out+='<span class="mark ok" title="Вторая сторона подтвердила получение письма">Письмо получено ✓</span>';
+    else out+='<span class="mark wait" title="Письмо отправлено, подтверждения нет">Письмо ждёт ✓</span>';
+  }
+  return out;
 }
 function rowHtml(d){
   var cls='row';
@@ -383,14 +394,23 @@ async function boot(){
     ME=user.id;
     var dq=supabaseClient.from('disputes').select('id,number,title,amount,currency,status,created_at,claimant_id').order('created_at',{ascending:false});
     var prq=supabaseClient.from('profiles').select('role,full_name,email').eq('id',ME).maybeSingle();
-    var sq=supabaseClient.from('dispute_sends').select('dispute_id,confirmed_at');
-    var both=await Promise.all([prq,dq,sq]);
-    var sr=both[2];
+    var sq=supabaseClient.from('dispute_sends').select('dispute_id,confirmed_at,kind,payment_id');
+    var payq=supabaseClient.from('payments').select('id,dispute_id,status');
+    var both=await Promise.all([prq,dq,sq,payq]);
+    var sr=both[2], pr2=both[3];
+    var PAID={};
+    if(pr2&&pr2.data)pr2.data.forEach(function(x){if(x.status==='paid')PAID[x.id]=1});
     SENDS={};
     if(sr&&sr.data){
       sr.data.forEach(function(x){
-        var cur=SENDS[x.dispute_id]||{total:0,confirmed:0};
-        cur.total++;if(x.confirmed_at)cur.confirmed++;
+        var cur=SENDS[x.dispute_id]||{total:0,confirmed:0,invTotal:0,invConfirmed:0,invPaid:0};
+        if(x.kind==='invoice'){
+          cur.invTotal++;
+          if(x.confirmed_at)cur.invConfirmed++;
+          if(x.payment_id&&PAID[x.payment_id])cur.invPaid++;
+        }else{
+          cur.total++;if(x.confirmed_at)cur.confirmed++;
+        }
         SENDS[x.dispute_id]=cur;
       });
     }
