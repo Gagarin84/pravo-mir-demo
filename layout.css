@@ -21,11 +21,6 @@ body{min-height:100vh}
   align-items:start;
 }
 .side{
-  position:sticky;
-  top:16px;
-  align-self:start;
-  max-height:calc(100vh - 32px);
-  overflow:auto;
 }
 .main{min-width:0}
 
@@ -39,10 +34,6 @@ body{min-height:100vh}
   padding:8px 0;
   border-bottom:1px solid var(--line-soft);
   margin-bottom:var(--gap);
-  position:sticky;
-  top:0;
-  z-index:5;
-  backdrop-filter:blur(8px);
 }
 
 /* Плитки */
@@ -138,3 +129,9 @@ img{max-width:100%;height:auto}
   .tiles{grid-template-columns:1fr}
   :root{--pad:16px;--gap:14px}
 }
+
+/* Антитормоза: убраны blur и sticky, которые вызывали перерисовку при скролле */
+.top{position:static!important;backdrop-filter:none!important;background:transparent!important}
+.side{position:static!important;max-height:none!important;overflow:visible!important}
+.card,.tile,section{box-shadow:none!important}
+*{scroll-behavior:auto!important}

@@ -594,31 +594,6 @@ function renderDetail(){
   else g.appendChild(kv('Ваша роль',mine?'Заявитель':'Вторая сторона'));
   if(see)g.appendChild(kv('Вторая сторона',d.opponent_email));
   p.appendChild(g);p.appendChild(el('p','dtext',d.description));root.appendChild(p);
-  p=pane('Счёт');
-  p.appendChild(kv('Номер',d.number||'не выставлен'));
-  p.appendChild(kv('Сумма',fmtMoney(d.amount)+' '+(d.currency||'BYN')));
-  p.appendChild(kv('Оплата',d.paid_at?('оплачен '+fmtDT(d.paid_at)):'не оплачен'));
-  if(IS_ADM){
-    var ib=el('div','btns');
-    if(!d.number){
-      ib.appendChild(actBtn('Выставить счёт','btn',async function(){
-        var r=await supabaseClient.rpc('issue_invoice',{p_dispute:d.id});
-        if(r.error){cardMsg(DM,'err',r.error.message);return}
-        d.number=r.data.number;d.currency=r.data.currency;
-        renderDetail();
-      }));
-    }
-    if(!d.paid_at){
-      ib.appendChild(actBtn('Отметить оплаченным','btn sec',async function(){
-        var r=await supabaseClient.from('disputes').update({paid_at:new Date().toISOString()}).eq('id',d.id);
-        if(r.error){cardMsg(DM,'err',r.error.message);return}
-        d.paid_at=new Date().toISOString();renderDetail();
-      }));
-    }
-    if(ib.children.length)p.appendChild(ib);
-  }
-  if(d.invite_url)p.appendChild(el('p','hint','Ссылка для второй стороны: '+d.invite_url));
-  root.appendChild(p);
   p=pane('Статус');var ht=hint(d,mine);
   if(ht)p.appendChild(el('p',ht[0],ht[1]));
   if(d.status!=='rejected'&&d.status!=='clarify')p.appendChild(makeTrack(d.status));
