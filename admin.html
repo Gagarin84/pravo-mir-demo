@@ -79,6 +79,22 @@ table{display:block;overflow-x:auto}
 </style><link rel="stylesheet" href="layout.css">
 <link rel="stylesheet" href="glass-off.css">
 <style>section{content-visibility:auto;contain-intrinsic-size:900px}</style>
+<style>
+.rowItem{display:flex;align-items:center;gap:14px;padding:14px 18px;margin-bottom:10px;border-radius:14px;
+background:rgba(255,255,255,.05);border:1px solid var(--edge);text-decoration:none;color:var(--fg);
+transition:background .15s ease,transform .15s ease}
+.rowItem:hover{background:rgba(254,220,0,.10);transform:translateX(2px)}
+.riMain{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.riMain b{font:600 16px var(--fh);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.riMain small{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.riSum{white-space:nowrap;font-weight:700;color:#FEDC00}
+.riSt{flex:none;padding:5px 12px;border-radius:999px;font-size:12px;white-space:nowrap}
+.riSt.on{background:rgba(134,239,172,.16);color:#86EFAC}
+.riSt.off{background:rgba(255,255,255,.10);color:var(--muted)}
+.riGo{color:#FEDC00;font-size:18px}
+.card,.feedcard,#box{overflow-x:hidden}
+@media(max-width:640px){.rowItem{flex-wrap:wrap;gap:8px}.riSum{order:3}}
+</style>
 </head>
 <body><div style="position:fixed;right:16px;bottom:16px;z-index:9"><a href="cabinet.html" style="color:#FEDC00;font-size:14px">Кабинет клиента →</a></div>
 <div class="wrap">
@@ -246,70 +262,22 @@ function render(){
   var box=$('box');box.innerHTML='';
   var rows=ROWS.filter(function(d){return !FILTER||d.status===FILTER});
   if(!rows.length){box.appendChild(el('div','empty','Заявок нет.'));return}
-  var t=el('table');
-  var head=el('tr');
-  ['Дело','Клиент','Сумма','Категория','Страна','Регион','Дата','Статус'].forEach(function(x){head.appendChild(el('th',null,x))});
-  t.appendChild(head);
   rows.forEach(function(d){
-    var tr=el('tr');
-    var td=el('td');
-    td.style.cursor='pointer';
-    var ttl=el('b',null,d.title||'Без темы');
-    td.appendChild(ttl);
-    td.appendChild(el('small',null,d.opponent_email||'оппонент не указан'));
-    td.addEventListener('click',function(){location.href='case.html?id='+encodeURIComponent(d.id)});
-    tr.appendChild(td);
-
     var cl=d.claimant||{};
-    td=el('td');
-    td.appendChild(el('b',null,cl.full_name||'без имени'));
-    td.appendChild(el('small',null,cl.email||'—'));
-    tr.appendChild(td);
+    var row=el('a','rowItem');
+    row.href='case.html?id='+encodeURIComponent(d.id);
 
-    tr.appendChild(el('td','sum',money(d.amount,d.currency)));
+    var main=el('div','riMain');
+    main.appendChild(el('b',null,d.title||'Без темы'));
+    main.appendChild(el('small',null,(cl.full_name||'без имени')+' · '+(d.opponent_email||'оппонент не указан')));
+    row.appendChild(main);
 
-    var tdc=el('td');var sc=el('select','st');
-    Object.keys(CAT).forEach(function(k){var o=el('option',null,CAT[k]);o.value=k;if((d.category||'other')===k)o.selected=true;sc.appendChild(o)});
-    sc.addEventListener('change',function(){save(d,{category:sc.value},sc)});
-    tdc.appendChild(sc);tr.appendChild(tdc);
-
-    var tdg=el('td');var sg=el('select','st');
-    Object.keys(COUNTRY).forEach(function(k){var o=el('option',null,COUNTRY[k]);o.value=k;if((d.country||'BY')===k)o.selected=true;sg.appendChild(o)});
-    sg.addEventListener('change',function(){save(d,{country:sg.value},sg)});
-    tdg.appendChild(sg);tr.appendChild(tdg);
-
-    var tdr=el('td');var ir=el('input');
-    ir.value=d.region||'';ir.placeholder='не указан';
-    ir.style.cssText='width:150px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--edge);color:var(--fg);font:13px var(--fb)';
-    ir.addEventListener('change',function(){save(d,{region:ir.value.trim()||null},ir)});
-    tdr.appendChild(ir);tr.appendChild(tdr);
-
-    tr.appendChild(el('td',null,date(d.created_at)));
-
-    var s=el('td');
-    var sel=el('select','st');
-    Object.keys(STATUS).forEach(function(k){
-      var op=el('option',null,STATUS[k]);op.value=k;
-      if(k===d.status)op.selected=true;
-      sel.appendChild(op);
-    });
-    sel.addEventListener('change',async function(){
-      sel.disabled=true;
-      var q=await supabaseClient.from('disputes').update({status:sel.value}).eq('id',d.id);
-      sel.disabled=false;
-      if(q.error){
-        $('err').classList.remove('hidden');
-        $('err').textContent='Статус не изменён: '+q.error.message;
-        sel.value=d.status;return;
-      }
-      $('err').classList.add('hidden');
-      d.status=sel.value;totals();
-    });
-    s.appendChild(sel);
-    tr.appendChild(s);
-    t.appendChild(tr);
+    row.appendChild(el('div','riSum',money(d.amount,d.currency)));
+    var st=el('span','riSt '+(ACTIVE[d.status]?'on':'off'),STATUS[d.status]||d.status||'—');
+    row.appendChild(st);
+    row.appendChild(el('span','riGo','→'));
+    box.appendChild(row);
   });
-  box.appendChild(t);
 }
 
 $('filters').addEventListener('click',function(e){
