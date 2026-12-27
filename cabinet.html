@@ -398,6 +398,8 @@ async function boot(){
     var payq=supabaseClient.from('payments').select('id,dispute_id,status');
     var both=await Promise.all([prq,dq,sq,payq]);
     var sr=both[2], pr2=both[3];
+    if(sr&&sr.error)console.warn('sends',sr.error.message);
+    if(pr2&&pr2.error)console.warn('payments',pr2.error.message);
     var PAID={};
     if(pr2&&pr2.data)pr2.data.forEach(function(x){if(x.status==='paid')PAID[x.id]=1});
     SENDS={};

@@ -353,6 +353,7 @@ function statusCtl(){
   w.appendChild(send);
   w.appendChild(msg);
   w.appendChild(hist);
+  window.refreshSends=loadSends;
   loadSends();
   var poll=setInterval(function(){
     if(!document.hidden&&document.getElementById('statusWrap'))loadSends(true);
@@ -490,7 +491,7 @@ async function pays(){
       snd.disabled=false;snd.textContent='Отправить клиенту';
       if(q.error||(q.data&&q.data.error)){err('Не отправлено: '+((q.data&&q.data.error)||q.error.message));return}
       err('Счёт отправлен на '+D.opponent_email+'. Ждём подтверждения получения.');
-      loadSends(true);
+      if(window.refreshSends)window.refreshSends(true);
     });
     if(ADMIN)btns.appendChild(snd);
 
