@@ -261,9 +261,11 @@ function statusCtl(){
   Object.keys(STATUS).forEach(function(k){var o=el('option',null,STATUS[k]);o.value=k;if(k===D.status)o.selected=true;s.appendChild(o)});
   s.addEventListener('change',async function(){
     s.disabled=true;
-    var r=await supabaseClient.from('disputes').update({status:s.value}).eq('id',D.id);
+    var r=await supabaseClient.from('disputes').update({status:s.value})
+      .eq('id',D.id).select('id,status').maybeSingle();
     s.disabled=false;
     if(r.error){err('Статус не изменён: '+r.error.message);s.value=D.status;return}
+    if(!r.data){err('Статус не изменён: нет прав на запись в это дело.');s.value=D.status;return}
     D.status=s.value;events();
     var label=STATUS[s.value]||s.value;
     var cl=D.claimant||{};
@@ -329,7 +331,8 @@ function statusCtl(){
         'Подтвердите получение: '+link;
       var r=await supabaseClient.functions.invoke('send-email',{body:{
         kind:'status',to:to,dispute_id:D.id,status:D.status,
-        title:'Уведомление по делу'+(D.number?' №'+D.number:''),note:note}});
+        title:'Уведомление по делу'+(D.number?' №'+D.number:''),note:note,
+        link:link,cta:'Подтвердить получение'}});
       if(r.error||(r.data&&r.data.error)){
         msg.textContent='Письмо не ушло: '+((r.data&&r.data.error)||r.error.message);
       }else{
