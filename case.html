@@ -103,6 +103,7 @@ transition:transform .18s ease,box-shadow .18s ease;animation:fabPulse 2.6s ease
 @keyframes fabPulse{0%,100%{box-shadow:0 10px 30px rgba(254,220,0,.35)}50%{box-shadow:0 10px 40px rgba(254,220,0,.65)}}
 @media(max-width:640px){.loginFab{right:14px;bottom:14px;padding:11px 18px;font-size:14px}}
 </style>
+
 <style>section,.card{content-visibility:auto;contain-intrinsic-size:700px}</style>
 </head>
 <body>
@@ -414,8 +415,7 @@ function printInvoice(x){
     '.tot{font-size:18px;font-weight:700}.row{display:flex;justify-content:space-between;margin:6px 0}'+
     '.muted{color:#666}.box{border:1px solid #ddd;border-radius:10px;padding:16px;margin:18px 0}'+
     '@media print{body{padding:20px}}'+
-    '</style><style>section,.card{content-visibility:auto;contain-intrinsic-size:700px}</style>
-</head><body>'+
+    '</style></head><body>'+
     '<div class="sub">Ex Delicto</div><h1>Счёт '+(x.number||'')+'</h1>'+
     '<div class="muted">от '+dt(x.created_at)+'</div>'+
     '<div class="box"><div class="row"><span>Плательщик</span><b>'+esc(cl.full_name||'—')+'</b></div>'+
