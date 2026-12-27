@@ -6,7 +6,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=PT+Serif:wght@400;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=PT+Serif:wght@400;700&display=swap"></noscript>
-<style>body{font-family:'PT Serif',Georgia,serif}</style>
+<style>body{font-family:'PT Serif',Georgia,serif}
+.row.req-new{background:rgba(254,220,0,.10)!important;border-left:4px solid #FEDC00!important;padding-left:12px!important;border-radius:10px}
+.row.req-new .t b{color:#FEDC00!important}
+.badge-new{display:inline-block;flex:none;padding:3px 9px;border-radius:999px;background:#FEDC00;color:#0B132B;font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+</style>
 <style>
 :root{--bg:#0B132B;--bg2:#1C2541;--blue:#354D8D;--gold:#FEDC00;--ring:#FFD700;--ice:#DBEAFE;
 --fg:#F4F6FA;--muted:#C4CCDB;--line:rgba(255,255,255,.14);--fh:'Playfair Display',Georgia,serif;--fb:'PT Serif',Georgia,serif}
@@ -180,6 +184,7 @@ h1,h2,p,.t,.hint{text-shadow:0 1px 0 rgba(0,0,0,.35)}
 .menu a,.menu button{white-space:nowrap}
 }
 </style>
+<link rel="stylesheet" href="layout.css">
 </head><body>
 <div class="wrap">
   <aside class="side">
@@ -190,7 +195,7 @@ h1,h2,p,.t,.hint{text-shadow:0 1px 0 rgba(0,0,0,.35)}
       <button data-s="new">Новая претензия</button>
       <button data-s="files">Документы</button>
       <button data-s="chat">Переписка</button>
-      <button data-s="req" id="menuReq" class="hidden">Заявки <span class="badge" id="reqCount">0</span></button>
+       <a id="menuAdmin" class="hidden" href="admin.html" style="text-decoration:none">Панель администратора</a>
     </nav>
     <a class="btn sec out" href="index.html" style="text-decoration:none">На главную</a>
     <button class="btn sec out" id="btnOut" style="margin-top:8px">Выйти</button>
@@ -278,15 +283,6 @@ h1,h2,p,.t,.hint{text-shadow:0 1px 0 rgba(0,0,0,.35)}
       </div>
     </section>
 
-    <!-- Админ: заявки -->
-    <section id="s-req" class="hidden">
-      <div class="card">
-        <h2>Заявки на регистрацию</h2>
-        <div class="hint" style="margin-bottom:12px">Одобрение открывает доступ к кабинету.</div>
-        <div id="reqList"><p class="hint">Новых заявок нет.</p></div>
-      </div>
-    </section>
-
     <div class="hint" id="footNote" style="margin-top:18px;text-align:center">© 2026 АБП ТЕХНОЛОДЖИС. Центр урегулирования споров и медиации «Ex Delicto».</div>
   </main>
 </div>
@@ -358,66 +354,13 @@ async function boot(){
     MYNAME=p.full_name||p.email||'';
     if($('rolePill'))$('rolePill').textContent=(ROLE==='admin')?'Администратор':'Клиент';
     if($('menuReq'))$('menuReq').classList.toggle('hidden',ROLE!=='admin');
+     if($('menuAdmin'))$('menuAdmin').classList.toggle('hidden',ROLE!=='admin');
     if(MYNAME&&$('pageTitle'))$('pageTitle').textContent='Сводка';
     if(res.error){console.warn('disputes',res.error.message);DISPUTES=[]}
     else DISPUTES=res.data||[];
     render();
-    if(ROLE==='admin')loadReq();
   }catch(e){console.warn(e)}
 }
-
-async function loadReq(){
-  try{
-    var r=await supabaseClient.from('registration_requests').select('*').order('created_at',{ascending:false}).limit(50);
-    var box=$('reqList');if(!box)return;
-    if(r.error){
-      if($('reqCount'))$('reqCount').textContent='0';
-      box.innerHTML='<p class="hint">Нет доступа к заявкам: '+esc(r.error.message)+'</p>';
-      return;
-    }
-    var rows=r.data||[];
-    if($('reqCount'))$('reqCount').textContent=rows.filter(function(x){return (x.status||'new')==='new'}).length;
-    if(!rows.length){box.innerHTML='<p class="hint">Новых заявок нет.</p>';return}
-    box.innerHTML=rows.map(function(x){
-      var stt=x.status||'new';
-      var fresh=(stt==='new')?' style="border-left:3px solid #FEDC00;background:rgba(254,220,0,.07)"':'';
-      var acts=(stt==='new')
-        ? '<div style="display:flex;gap:8px;flex:none">'+
-          '<button class="btn" data-ok="'+x.id+'" style="padding:8px 14px;font-size:14px">Одобрить</button>'+
-          '<button class="btn ghost" data-no="'+x.id+'" style="padding:8px 14px;font-size:14px">Отклонить</button></div>'
-        : '<span class="st '+(stt==='approved'?'done':'rej')+'">'+(stt==='approved'?'Одобрена':'Отклонена')+'</span>';
-      return '<div class="row"'+fresh+'><div class="t"><b>'+(stt==='new'?'● ':'')+esc(x.email||x.full_name||'—')+'</b>'+
-        '<span>'+dt(x.created_at)+' · '+esc(x.full_name||'')+'</span></div>'+acts+'</div>';
-    }).join('');
-
-    box.querySelectorAll('[data-ok]').forEach(function(b){
-      b.onclick=function(){decide(b.dataset.ok,'approved',b)};
-    });
-    box.querySelectorAll('[data-no]').forEach(function(b){
-      b.onclick=function(){decide(b.dataset.no,'rejected',b)};
-    });
-  }catch(e){console.warn(e)}
-}
-
-async function decide(id,status,btn){
-  if(status==='rejected'&&!confirm('Отклонить заявку?'))return;
-  btn.disabled=true;var t=btn.textContent;btn.textContent='…';
-  try{
-    if(status==='approved'){
-      var r=await supabaseClient.functions.invoke('approve-request',{body:{request_id:id}});
-      if(r.error||(r.data&&r.data.error)){
-        alert('Не удалось: '+((r.data&&r.data.error)||r.error.message));
-        btn.disabled=false;btn.textContent=t;return;
-      }
-      alert('Клиент создан и приглашение отправлено на '+((r.data&&r.data.email)||'почту'));
-    }else{
-      var u=await supabaseClient.from('registration_requests').update({status:'rejected'}).eq('id',id);
-      if(u.error){alert('Ошибка: '+u.error.message);btn.disabled=false;btn.textContent=t;return}
-    }
-    loadReq();
-  }catch(e){alert('Ошибка: '+e.message);btn.disabled=false;btn.textContent=t}
-}
-
 
 $('btnCsv').onclick=function(){
   if(!DISPUTES.length){alert('Нет дел для выгрузки.');return}
