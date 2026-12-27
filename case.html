@@ -141,7 +141,7 @@ transition:transform .18s ease,box-shadow .18s ease;animation:fabPulse 2.6s ease
     <div class="card">
       <h2>Счёт на медиацию</h2>
       <div id="pays"><div class="empty">Загрузка…</div></div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px">
+      <div id="payForm" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px">
         <input id="payAmount" inputmode="decimal" placeholder="Сумма счёта"
           style="width:180px;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.06);
           border:1px solid var(--edge);color:var(--fg);font:15px var(--fb)">
@@ -154,7 +154,7 @@ transition:transform .18s ease,box-shadow .18s ease;animation:fabPulse 2.6s ease
 
     <div class="two">
       <div class="card">
-        <h2>Заметки админа</h2>
+        <h2 class="adminOnly">Заметки админа</h2>
         <div id="notes"><div class="empty">Загрузка…</div></div>
         <textarea id="noteText" placeholder="Новая заметка по делу…"></textarea>
         <button class="btn" style="margin-top:10px" id="noteBtn">Добавить</button>
@@ -215,6 +215,11 @@ async function boot(){
   }
   ADMIN=isAdmin;CLIENT_MODE=!isAdmin;
   D=row;
+  if(CLIENT_MODE){
+    if($('payForm'))$('payForm').style.display='none';
+    var na=document.querySelectorAll('.adminOnly');
+    for(var k=0;k<na.length;k++){var c=na[k].closest('.card');if(c)c.style.display='none'}
+  }
   if(CLIENT_MODE&&$('backLink')){$('backLink').href='cabinet.html';$('backLink').textContent='В кабинет';}
   $('hTitle').firstChild.nodeValue=D.title||'Дело';
   $('hSub').textContent='№ '+D.id.slice(0,8)+' · создано '+dt(D.created_at);
