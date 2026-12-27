@@ -286,23 +286,63 @@ function statusCtl(){
   var send=el('button','btn','Отправить второй стороне');
   send.style.marginTop='14px';
   var msg=el('div','hint','');
+  var hist=el('div','hint','');
+  hist.style.marginTop='10px';
+
+  function fmt(x){return dt(x)}
+
+  async function loadSends(){
+    hist.innerHTML='';
+    var r=await supabaseClient.from('dispute_sends')
+      .select('id,token,sent_to,sent_at,confirmed_at')
+      .eq('dispute_id',D.id).order('sent_at',{ascending:false});
+    if(r.error){hist.textContent='История отправок недоступна: '+r.error.message;return}
+    if(!r.data.length){hist.textContent='Второй стороне ещё не отправляли.';return}
+    r.data.forEach(function(s){
+      var d=el('div',null,(s.confirmed_at?'✓ Получено ':'• Отправлено ')+fmt(s.sent_at)+' · '+s.sent_to);
+      d.style.cssText='padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08);'+
+        (s.confirmed_at?'color:#86EFAC':'color:#C4CCDB');
+      if(s.confirmed_at){d.textContent+=' · подтверждено '+fmt(s.confirmed_at)}
+      hist.appendChild(d);
+    });
+    if(r.data.length&&!r.data.some(function(s){return !s.confirmed_at})){
+      send.disabled=true;send.textContent='Отправлено, получение подтверждено';
+    }
+  }
+
   send.addEventListener('click',async function(){
     var to=(D.opponent_email||'').trim();
     if(!to){msg.textContent='У дела не указан email второй стороны.';return}
-    if(!confirm('Отправить уведомление о деле на '+to+'?'))return;
+    var prev=await supabaseClient.from('dispute_sends')
+      .select('id').eq('dispute_id',D.id).limit(1);
+    var again=prev.data&&prev.data.length;
+    if(again&&!confirm('Второй стороне уже отправляли. Отправить повторно?'))return;
+    if(!again&&!confirm('Отправить уведомление о деле на '+to+'?'))return;
     send.disabled=true;var t=send.textContent;send.textContent='Отправляем…';
     try{
-      var r=await supabaseClient.functions.invoke('send-email',{body:{kind:'status',to:to,dispute_id:D.id,status:D.status,note:D.title||''}});
+      var ins=await supabaseClient.from('dispute_sends')
+        .insert({dispute_id:D.id,sent_to:to,subject:D.title||'Уведомление по делу'})
+        .select('token').single();
+      if(ins.error){msg.textContent='Не сохранено: '+ins.error.message;send.disabled=false;send.textContent=t;return}
+      var link=location.origin+'/confirm.html?token='+ins.data.token;
+      var note='По вашему делу «'+(D.title||'')+'» направлено уведомление.\n'+
+        'Подтвердите получение: '+link;
+      var r=await supabaseClient.functions.invoke('send-email',{body:{
+        kind:'status',to:to,dispute_id:D.id,status:D.status,
+        title:'Уведомление по делу'+(D.number?' №'+D.number:''),note:note}});
       if(r.error||(r.data&&r.data.error)){
-        msg.textContent='Не отправлено: '+((r.data&&r.data.error)||r.error.message);
+        msg.textContent='Письмо не ушло: '+((r.data&&r.data.error)||r.error.message);
       }else{
-        msg.textContent='Отправлено на '+to;
+        msg.textContent='Отправлено на '+to+'. Ждём подтверждения получения.';
       }
+      loadSends();
     }catch(e){msg.textContent='Ошибка: '+e.message}
     send.disabled=false;send.textContent=t;
   });
   w.appendChild(send);
   w.appendChild(msg);
+  w.appendChild(hist);
+  loadSends();
 }
 
 async function files(){
