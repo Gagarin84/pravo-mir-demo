@@ -84,6 +84,17 @@ body{padding-bottom:84px}
 
 <section class="intro"><p id="who">Материал для клиентов платформы.</p></section>
 
+<section id="gate">
+<h2>Этот раздел доступен клиентам платформы</h2>
+<p>Подробные этапы, сроки и расшифровка статусов открываются после входа — там же, где ваше дело, документы и счета.</p>
+<p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+<a class="cta" href="account.html">Войти в кабинет</a>
+<a class="cta" href="register.html" style="background:transparent;border:1px solid var(--ed-gold);color:var(--ed-gold)">Зарегистрироваться</a>
+</p>
+<p class="hint" style="margin-top:12px">Общая информация о работе платформы открыта для всех — она на странице <a href="process.html" style="color:#FEDC00">«Как мы работаем»</a>.</p>
+</section>
+
+<div id="inner" style="display:none">
 <section>
 <h2>Шесть этапов</h2>
 <div class="steps">
@@ -120,18 +131,26 @@ body{padding-bottom:84px}
 <p>Все файлы и сообщения хранятся в деле. Вторая сторона не имеет доступа к вашему кабинету: она видит только то, что мы направляем ей в рамках переговоров.</p>
 </section>
 
+</div>
 <p><a class="cta" href="cabinet.html">Вернуться в кабинет</a></p>
 </div></main>
 <footer class="footer"><div class="c"><div class="bottom">© 2026 ООО «АБП Технолоджис», Центр урегулирования споров и медиации «Экс Деликто».</div></div></footer>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+(function(){
+  var w=document.getElementById('inner');
+})();
+</script>
+<script>
 (async function(){
   try{
     if(!window.CONFIG||!window.CONFIG.SUPABASE_URL)throw 0;
     var sb=window.supabase.createClient(window.CONFIG.SUPABASE_URL,window.CONFIG.SUPABASE_ANON_KEY);
     var s=await sb.auth.getSession();
-    if(!s.data.session){location.replace('account.html');return}
+    if(!s.data.session){return}
+    document.getElementById('gate').style.display='none';
+    document.getElementById('inner').style.display='block';
     var u=await sb.auth.getUser();
     var e=(u.data.user&&u.data.user.email)||'';
     document.getElementById('who').textContent='Вы вошли как '+e+'. Здесь — внутренний регламент работы по вашему делу.';
