@@ -1,0 +1,115 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Аналитика | Ex Delicto</title><meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B132B;--card:#111C38;--fg:#F4F6FA;--mut:#C4CCDB;--gold:#FEDC00;--edge:rgba(255,255,255,.16);--ok:#86EFAC}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#1C2541,#0B132B 60%);color:var(--fg);font:16px/1.6 'PT Serif',Georgia,serif}
+a{color:inherit;text-decoration:none}
+.wrap{display:flex;gap:22px;padding:22px;align-items:flex-start}
+.side{width:230px;flex:none;background:rgba(11,19,43,.45);border:1px solid var(--edge);border-radius:24px;padding:18px 14px;position:sticky;top:22px}
+.brand{font:700 18px/1.2 Georgia;margin-bottom:16px}.brand small{display:block;font:400 9px/1.4 system-ui;letter-spacing:.16em;color:var(--mut);text-transform:uppercase}
+.menu{display:flex;flex-direction:column;gap:4px}
+.menu a{padding:10px 14px;border-radius:999px;color:var(--mut);font-size:15px}
+.menu a:hover{background:rgba(255,255,255,.06);color:#fff}
+.menu a.on{background:rgba(254,220,0,.14);color:var(--gold);font-weight:700}
+.main{flex:1;min-width:0}
+h1{font:700 28px/1.2 Georgia;margin:0 0 18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--card);border:1px solid var(--edge);border-radius:20px;padding:16px}
+.tile b{display:block;font:700 24px/1.1 Georgia;color:#fff}
+.tile span{font:12px/1.4 system-ui;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:22px;padding:20px;margin-bottom:16px}
+.card h2{font:700 19px/1.3 Georgia;margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font:11px/1.4 system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:8px 6px;border-bottom:1px solid var(--edge)}
+td{padding:10px 6px;border-bottom:1px solid rgba(255,255,255,.07)}
+.bar{height:8px;border-radius:999px;background:rgba(254,220,0,.25);position:relative;min-width:2px}
+.bar i{position:absolute;inset:0;border-radius:999px;background:var(--gold)}
+.btn{display:inline-block;padding:10px 20px;border:0;border-radius:999px;background:var(--gold);color:#0B132B;font:700 14px system-ui;cursor:pointer}
+.btn.sec{background:rgba(255,255,255,.08);color:var(--fg);border:1px solid var(--edge)}
+.hint{color:var(--mut);font-size:13.5px}
+.st{padding:2px 9px;border-radius:999px;font:700 10.5px/1.6 system-ui;text-transform:uppercase;letter-spacing:.05em;background:rgba(255,255,255,.08)}
+.st.ok{background:rgba(134,239,172,.18);color:var(--ok)}
+.st.wait{background:rgba(254,220,0,.14);color:var(--gold)}
+input,select,textarea{width:100%;padding:11px 15px;border-radius:14px;background:rgba(255,255,255,.06);
+border:1px solid var(--edge);color:var(--fg);font:15px 'PT Serif',Georgia,serif}
+label{display:block;font:12px/1.4 system-ui;color:var(--mut);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.06em}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:820px){.wrap{flex-direction:column;padding:14px}.side{width:100%;position:static}.row2{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<aside class="side"><div class="brand">Ex Delicto<small>Кабинет</small></div>
+<nav class="menu"><a href="cabinet.html" class="">Сводка</a><a href="disputes.html" class="">Мои дела</a><a href="dispute-form.html" class="">Новая заявка</a><a href="analytics.html" class="on">Аналитика</a><a href="account.html" class="">Настройки</a></nav></aside>
+<main class="main"><h1>Аналитика</h1><div class="tiles">
+<div class="tile"><b id="kAll">0</b><span>Всего дел</span></div>
+<div class="tile"><b id="kAct">0</b><span>В работе</span></div>
+<div class="tile"><b id="kSum">—</b><span>Сумма споров</span></div>
+<div class="tile"><b id="kInv">0</b><span>Счетов выставлено</span></div>
+<div class="tile"><b id="kPaid">0</b><span>Счетов оплачено</span></div>
+</div>
+<div class="card"><h2>По статусам</h2><table><tbody id="byStatus"><tr><td class="hint">Загрузка…</td></tr></tbody></table></div>
+<div class="card"><h2>Динамика по месяцам</h2>
+<p class="hint" style="margin-top:-6px">Сколько дел открыто в каждом месяце за последние полгода.</p>
+<table><tbody id="byMonth"></tbody></table></div>
+<div class="card"><h2>Подтверждения и оплаты</h2><table><tbody id="conf"></tbody></table></div></main></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function money(n,c){var v=Number(n);return (isFinite(v)?v.toLocaleString('ru-RU',{maximumFractionDigits:2}):'0')+' '+(c||'BYN')}
+function dt(s){try{return new Date(s).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit'})}catch(e){return ''}}
+var ST={new:'Подана',review:'На проверке',negotiation:'Переговоры',payment:'Ожидает оплаты',paid:'Оплачено',work:'В работе',closed:'Закрыто',rejected:'Отклонена'};
+function needAuth(cb){sb.auth.getSession().then(function(g){
+  if(!g.data.session){location.replace('account.html');return}
+  cb(g.data.session.user);
+})}
+
+needAuth(function(u){
+  Promise.all([
+    sb.from('profiles').select('role').eq('id',u.id).maybeSingle(),
+    sb.from('disputes').select('id,status,amount,currency,created_at'),
+    sb.from('dispute_sends').select('kind,payment_id,confirmed_at'),
+    sb.from('payments').select('id,status,amount,currency')
+  ]).then(function(r){
+    var role=(r[0].data&&r[0].data.role)||'client';
+    var ds=r[1].data||[], snd=r[2].data||[], pay=r[3].data||[];
+    if(role!=='admin'){document.querySelector('h1').insertAdjacentHTML('afterend',
+      '<p class="hint">Показаны данные по вашим делам.</p>')}
+    document.getElementById('kAll').textContent=ds.length;
+    document.getElementById('kAct').textContent=ds.filter(function(d){
+      return d.status!=='closed'&&d.status!=='rejected'}).length;
+    var sum={};ds.forEach(function(d){if(+d.amount)sum[d.currency||'BYN']=(sum[d.currency||'BYN']||0)+ +d.amount});
+    document.getElementById('kSum').textContent=Object.keys(sum).map(function(c){return money(sum[c],c)}).join(' · ')||'—';
+    var inv=snd.filter(function(s){return s.kind==='invoice'});
+    var paidIds={};pay.forEach(function(p){if(p.status==='paid')paidIds[p.id]=1});
+    document.getElementById('kInv').textContent=inv.length;
+    document.getElementById('kPaid').textContent=inv.filter(function(s){return s.payment_id&&paidIds[s.payment_id]}).length;
+    var cnt={};ds.forEach(function(d){cnt[d.status]=(cnt[d.status]||0)+1});
+    var rows=Object.keys(ST).map(function(k){
+      if(!cnt[k])return '';
+      var pct=ds.length?Math.round(cnt[k]/ds.length*100):0;
+      return '<tr><td style="width:150px">'+ST[k]+'</td><td style="width:60px">'+cnt[k]+'</td>'+
+        '<td><div class="bar" style="width:'+Math.max(2,pct)+'%"></div></td><td style="width:50px;text-align:right" class="hint">'+pct+'%</td></tr>';
+    }).join('');
+    document.getElementById('byStatus').innerHTML=rows||'<tr><td class="hint">Дел пока нет.</td></tr>';
+    var now=new Date(),months=[];
+    for(var i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({k:d.getFullYear()+'-'+d.getMonth(),n:d})}
+    var max=1,mrows=months.map(function(m){
+      var c=ds.filter(function(d){var x=new Date(d.created_at);return x.getFullYear()===m.n.getFullYear()&&x.getMonth()===m.n.getMonth()}).length;
+      if(c>max)max=c;return {m:m.n,c:c};
+    });
+    document.getElementById('byMonth').innerHTML=mrows.map(function(x){
+      return '<tr><td style="width:110px">'+x.m.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})+'</td>'+
+        '<td style="width:50px">'+x.c+'</td><td><div class="bar" style="width:'+Math.max(2,Math.round(x.c/max*100))+'%"></div></td></tr>';
+    }).join('');
+    var cAll=snd.length, cOk=snd.filter(function(s){return s.confirmed_at}).length;
+    var paidSum={};pay.forEach(function(p){if(p.status==='paid'&&+p.amount)paidSum[p.currency||'BYN']=(paidSum[p.currency||'BYN']||0)+ +p.amount});
+    document.getElementById('conf').innerHTML=
+      '<tr><td>Отправлено второй стороне</td><td style="text-align:right"><b>'+cAll+'</b></td></tr>'+
+      '<tr><td>Подтверждено получение</td><td style="text-align:right"><b class="st ok">'+cOk+'</b></td></tr>'+
+      '<tr><td>Доля подтверждений</td><td style="text-align:right"><b>'+(cAll?Math.round(cOk/cAll*100):0)+'%</b></td></tr>'+
+      '<tr><td>Оплачено на сумму</td><td style="text-align:right"><b>'+(Object.keys(paidSum).map(function(c){return money(paidSum[c],c)}).join(' · ')||'—')+'</b></td></tr>';
+  });
+});
+</script></body></html>
