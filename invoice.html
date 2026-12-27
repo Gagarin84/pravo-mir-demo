@@ -1,0 +1,102 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Счёт на медиацию | Ex Delicto</title>
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B132B;--card:#111C38;--fg:#F4F6FA;--mut:#C4CCDB;--gold:#FEDC00;--edge:rgba(255,255,255,.18)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+background:radial-gradient(1200px 600px at 50% -10%,#1C2541,#0B132B 60%);color:var(--fg);
+font:16px/1.7 'PT Serif',Georgia,serif;padding:24px}
+.card{width:100%;max-width:560px;background:var(--card);border:1px solid var(--edge);border-radius:22px;padding:32px}
+.brand{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+h1{font-size:22px;margin:10px 0 4px}
+.sum{font-size:30px;font-weight:700;color:var(--gold);margin:6px 0 18px}
+.muted{color:var(--mut);font-size:14px}
+.btn{display:inline-block;margin-top:8px;padding:12px 22px;border:0;border-radius:999px;
+background:var(--gold);color:#0B132B;font:700 15px system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.ghost{background:rgba(134,239,172,.18);color:#86EFAC}
+.btn:disabled{opacity:.6;cursor:default}
+.ok{color:#86EFAC}.err{color:#FCA5A5}
+.row{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+</style></head><body>
+<div class="card">
+<div class="brand">Ex Delicto</div>
+<h1 id="h">Счёт на медиацию</h1>
+<div id="body"><p class="muted">Проверяем ссылку…</p></div>
+</div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search), token=q.get('token')||'';
+  var H=document.getElementById('h'), B=document.getElementById('body');
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function money(n,c){var v=Number(n);if(!isFinite(v))return '—';
+    return v.toLocaleString('ru-RU',{maximumFractionDigits:2})+' '+(c||'BYN')}
+  function dt(s){try{return new Date(s).toLocaleString('ru-RU')}catch(e){return ''}}
+  if(!token){H.textContent='Ссылка неполная';B.innerHTML='<p class="muted">В адресе нет параметра token. Откройте ссылку из письма целиком.</p>';return}
+  if(!window.CONFIG){B.innerHTML='<p class="err">Не загрузился config.js.</p>';return}
+  var sb=window.supabase.createClient(window.CONFIG.SUPABASE_URL,window.CONFIG.SUPABASE_ANON_KEY);
+
+  function render(i){
+    var paid=i.status==='paid';
+    var h='';
+    if(i.inv_number)h+='<div class="row"><span>Счёт</span><b>'+esc(i.inv_number)+'</b></div>';
+    h+='<div class="row"><span>Дело</span><b>'+esc(i.title||'—')+(i.case_number?' №'+esc(i.case_number):'')+'</b></div>';
+    h+='<div class="row"><span>Дата выставления</span><b>'+dt(i.sent_at)+'</b></div>';
+    h+='<div class="row"><span>Состояние</span><b class="'+(paid?'ok':'')+'">'+(paid?'Оплачен '+dt(i.paid_at):'Ожидает оплаты')+'</b></div>';
+    var sum='<div class="sum">'+money(i.amount,i.currency)+'</div>';
+    var acts='<div class="acts">';
+    if(i.payment_url&&!paid)acts+='<a class="btn" href="'+esc(i.payment_url)+'" target="_blank" rel="noopener">Оплатить онлайн</a>';
+    if(!paid)acts+='<button class="btn ghost" id="paidBtn">Я оплатил(а)</button>';
+    acts+='</div>';
+    var conf=i.confirmed_at
+      ? '<p class="ok" style="margin-top:16px">Получение счёта подтверждено '+dt(i.confirmed_at)+'.</p>'
+      : '<p class="muted" style="margin-top:16px">Подтвердите, что счёт получен — мы увидим это в деле.</p>'+
+        '<button class="btn ghost" id="confBtn">Подтвердить получение счёта</button>';
+    B.innerHTML=sum+h+acts+conf;
+    if(!i.confirmed_at){
+      document.getElementById('confBtn').addEventListener('click',async function(){
+        var b=this;b.disabled=true;b.textContent='Отправляем…';
+        var r=await sb.rpc('confirm_delivery',{p_token:token,p_ua:navigator.userAgent.slice(0,250)});
+        if(r.error||!r.data||r.data.ok===false){
+          b.disabled=false;b.textContent='Подтвердить получение счёта';
+          B.insertAdjacentHTML('beforeend','<p class="err">Не удалось: '+esc((r.data&&r.data.error)||r.error.message||'ошибка')+'</p>');
+          return;
+        }
+        i.confirmed_at=r.data.confirmed_at||new Date().toISOString();
+        render(i);
+      });
+    }
+    var pb=document.getElementById('paidBtn');
+    if(pb)pb.addEventListener('click',async function(){
+      if(!confirm('Отметить счёт оплаченным? Администратор увидит это в деле.'))return;
+      var b=this;b.disabled=true;b.textContent='Отправляем…';
+      var r=await sb.rpc('confirm_invoice_paid',{p_token:token,p_ua:navigator.userAgent.slice(0,250)});
+      if(r.error||!r.data||r.data.ok===false){
+        b.disabled=false;b.textContent='Я оплатил(а)';
+        B.insertAdjacentHTML('beforeend','<p class="err">Не удалось: '+esc((r.data&&r.data.error)||r.error.message||'ошибка')+'</p>');
+        return;
+      }
+      H.textContent='Счёт оплачен';
+      refresh();
+    });
+  }
+
+  function refresh(){
+    sb.rpc('invoice_info',{p_token:token}).then(function(r){
+      if(r.error||!r.data||r.data.ok===false){
+        H.textContent='Ссылка недействительна';
+        B.innerHTML='<p class="muted">Возможно, счёт отправлен заново и старая ссылка устарела. Попросите выслать новый счёт.</p>';
+        return;
+      }
+      render(r.data);
+    });
+  }
+  refresh();
+})();
+</script>
+</body></html>
