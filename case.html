@@ -263,10 +263,19 @@ function statusCtl(){
     s.disabled=false;
     if(r.error){err('Статус не изменён: '+r.error.message);s.value=D.status;return}
     D.status=s.value;events();
-    var to=(D.opponent_email||'').trim();
+    var label=STATUS[s.value]||s.value;
+    var cl=D.claimant||{};
+    var to=String(cl.email||'').trim();
     if(to){
-      supabaseClient.functions.invoke('send-email',{body:{kind:'status',to:to,dispute_id:D.id,status:D.status,note:D.title||''}})
-        .then(function(q){if(q.error)console.warn('status mail',q.error.message)});
+      var link=location.origin+'/case.html?id='+D.id;
+      var note='Статус вашего дела «'+(D.title||'')+'» изменён на «'+label+'».\nОткрыть дело: '+link;
+      supabaseClient.functions.invoke('send-email',{body:{kind:'status',to:to,dispute_id:D.id,status:D.status,title:'Статус дела: '+label,note:note}})
+        .then(function(q){
+          if(q.error||(q.data&&q.data.error)){err('Статус изменён, письмо не ушло: '+((q.data&&q.data.error)||q.error.message));}
+          else{err('Статус «'+label+'». Письмо отправлено на '+to);}
+        });
+    }else{
+      err('Статус «'+label+'». У клиента не указан email — письмо не отправлено.');
     }
   });
   w.appendChild(el('div','hint','Статус дела'));
