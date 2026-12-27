@@ -297,12 +297,13 @@ function statusCtl(){
   async function loadSends(quiet){
     hist.innerHTML='';
     var r=await supabaseClient.from('dispute_sends')
-      .select('id,token,sent_to,sent_at,confirmed_at')
+      .select('id,token,sent_to,sent_at,confirmed_at,kind')
       .eq('dispute_id',D.id).order('sent_at',{ascending:false});
     if(r.error){hist.textContent='История отправок недоступна: '+r.error.message;return}
     if(!r.data.length){hist.textContent='Второй стороне ещё не отправляли.';return}
     r.data.forEach(function(s){
-      var d=el('div',null,(s.confirmed_at?'✓ Получено ':'• Отправлено ')+fmt(s.sent_at)+' · '+s.sent_to);
+      var what=(s.kind==='invoice'?'Счёт · ':'Письмо · ');
+      var d=el('div',null,(s.confirmed_at?'✓ Получено ':'• Отправлено ')+what+fmt(s.sent_at)+' · '+s.sent_to);
       d.style.cssText='padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08);'+
         (s.confirmed_at?'color:#86EFAC':'color:#C4CCDB');
       if(s.confirmed_at){d.textContent+=' · подтверждено '+fmt(s.confirmed_at)}
@@ -466,16 +467,30 @@ async function pays(){
     snd.style.cssText='height:34px;padding:0 14px;font-size:13px';
     snd.addEventListener('click',async function(){
       if(!D.opponent_email){err('В деле не указан email второй стороны.');return}
+      var prev=await supabaseClient.from('dispute_sends')
+        .select('id').eq('payment_id',x.id).limit(1);
+      if(prev.data&&prev.data.length&&!confirm('Этот счёт уже отправляли. Отправить повторно?'))return;
       snd.disabled=true;snd.textContent='Отправка…';
+      var ins=await supabaseClient.from('dispute_sends').insert({
+        dispute_id:D.id,sent_to:D.opponent_email,subject:'Счёт '+(x.number||''),
+        kind:'invoice',payment_id:x.id
+      }).select('token').single();
+      if(ins.error){snd.disabled=false;snd.textContent='Отправить клиенту';
+        err('Не сохранено: '+ins.error.message);return}
+      var dir=location.pathname.replace(/[^/]*$/,'');
+      var link=location.origin+dir+'invoice.html?token='+ins.data.token;
       var body='Счёт '+(x.number||'')+' на сумму '+money(x.amount,x.currency)+
-        '. Дело: '+(D.title||'')+'. Открыть: '+location.origin+'/case.html?id='+D.id+
+        ' по делу «'+(D.title||'')+'».\n'+
+        'Посмотреть счёт и подтвердить получение: '+link+
         (x.payment_url?'\nОплатить онлайн: '+x.payment_url:'');
       var q=await supabaseClient.functions.invoke('send-email',{body:{
-        to:D.opponent_email,title:'Счёт '+(x.number||''),note:body
+        to:D.opponent_email,title:'Счёт '+(x.number||''),note:body,
+        link:link,cta:'Открыть счёт'
       }});
       snd.disabled=false;snd.textContent='Отправить клиенту';
       if(q.error||(q.data&&q.data.error)){err('Не отправлено: '+((q.data&&q.data.error)||q.error.message));return}
-      err('Счёт отправлен на '+D.opponent_email);
+      err('Счёт отправлен на '+D.opponent_email+'. Ждём подтверждения получения.');
+      loadSends(true);
     });
     if(ADMIN)btns.appendChild(snd);
 
