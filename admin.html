@@ -12,7 +12,7 @@ background:linear-gradient(180deg,#010306 0%,#040813 18%,#0B132B 46%,#1C2541 72%
 a{color:inherit;text-decoration:none}
 .wrap{display:flex;gap:24px;padding:24px;width:100%;max-width:none;margin:0;align-items:flex-start}
 .side{width:240px;flex:none;border-radius:28px;padding:20px 16px;position:sticky;top:24px;
-background:var(--glass);backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur));border:1px solid var(--edge);box-shadow:0 18px 48px rgba(0,0,0,.42)}
+background:var(--glass);border:1px solid var(--edge);box-shadow:0 18px 48px rgba(0,0,0,.42)}
 .brand{display:flex;align-items:center;gap:10px;margin-bottom:22px}
 .ring{width:34px;height:34px;border:1.5px solid var(--ring);border-radius:50%;display:grid;place-items:center;
 font:700 13px/1 var(--fh);color:var(--ring);flex:none}
@@ -28,7 +28,7 @@ color:var(--muted);font:15px var(--fb);transition:.18s}
 h1{font:700 30px/1.2 var(--fh);margin:0}
 h1 small{display:block;font:400 14px/1.5 var(--fb);color:var(--muted);margin-top:4px}
 .tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:18px}
-.tile{border-radius:24px;padding:18px;background:var(--glass);backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur));border:1px solid var(--edge);
+.tile{border-radius:24px;padding:18px;background:var(--glass);border:1px solid var(--edge);
 box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 .tile b{display:block;font:700 27px/1.1 var(--fh);color:#fff}
 .tile span{font:12.5px/1.4 system-ui,sans-serif;color:var(--muted)}
@@ -41,7 +41,7 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 .ev .b{flex:1;min-width:0}
 .ev .b b{display:block;font:700 14px/1.35 var(--fb);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ev .b span{font:12px/1.4 system-ui,sans-serif;color:var(--muted)}
-.card{border-radius:24px;padding:22px;background:var(--glass);backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur));
+.card{border-radius:24px;padding:22px;background:var(--glass);
 border:1px solid var(--edge);box-shadow:0 18px 48px rgba(0,0,0,.32);margin-bottom:18px}
 .card h2{font:700 20px/1.3 var(--fh);margin:0 0 14px;color:#fff}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
@@ -78,6 +78,7 @@ table{display:block;overflow-x:auto}
 :focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 </style><link rel="stylesheet" href="layout.css">
 <link rel="stylesheet" href="glass-off.css">
+<style>section{content-visibility:auto;contain-intrinsic-size:900px}</style>
 </head>
 <body><div style="position:fixed;right:16px;bottom:16px;z-index:9"><a href="cabinet.html" style="color:#FEDC00;font-size:14px">Кабинет клиента →</a></div>
 <div class="wrap">
