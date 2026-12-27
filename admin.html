@@ -174,7 +174,7 @@ async function boot(){
 
 async function load(){
   var r=await supabaseClient.from('disputes')
-    .select('id,title,amount,currency,status,created_at,opponent_email,claimant_id,country,region,category,claimant:profiles!claimant_id(full_name,email)')
+    .select('id,title,amount,currency,status,created_at,opponent_email,claimant_id')
     .order('created_at',{ascending:false});
   if(r.error){
     $('box').innerHTML='';
@@ -183,6 +183,13 @@ async function load(){
     return;
   }
   ROWS=r.data||[];
+  var ids={};ROWS.forEach(function(d){if(d.claimant_id)ids[d.claimant_id]=1});
+  var idl=Object.keys(ids);
+  if(idl.length){
+    var p=await supabaseClient.from('profiles').select('id,full_name,email').in('id',idl);
+    var map={};(p.data||[]).forEach(function(x){map[x.id]=x});
+    ROWS.forEach(function(d){d.claimant=map[d.claimant_id]||{}});
+  }
   totals();render();feed();
 }
 
