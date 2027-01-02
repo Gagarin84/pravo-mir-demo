@@ -51,8 +51,7 @@ background:transparent;color:var(--muted);font:13px var(--fb);cursor:pointer;tra
 .filters button.on{background:rgba(254,220,0,.14);border-color:rgba(254,220,0,.4);color:var(--ring);font-weight:700}
 table{width:100%;border-collapse:collapse}
 th{text-align:left;font:12px/1.4 system-ui,sans-serif;color:var(--muted);text-transform:uppercase;
-letter-spacing:.08em;padding:0 12px 10px;border-bottom:1px solid var(--edge);font-weight:400}
-td{padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:middle;font:15px var(--fb)}
+letter-spacing:.08em;padding:0 12px 10px;border-bottom:1px solid var(--edge);font-weight:400} td{padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:middle;font:15px var(--fb)}
 tr:last-child td{border:0}
 td b{display:block;font:700 15px/1.35 var(--fb);color:#fff}
 td small{font:12px/1.4 system-ui,sans-serif;color:var(--muted)}
@@ -91,10 +90,17 @@ table{display:block;overflow-x:auto}
 textarea{width:100%;min-height:92px;border-radius:18px;padding:12px 16px;background:rgba(255,255,255,.06);
 border:1px solid var(--edge);color:var(--fg);font:15px var(--fb);resize:vertical}
 textarea:focus{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px rgba(255,215,0,.16)}
-.evline{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.evline{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .evline:last-child{border:0}
 .evline time{font:12px system-ui,sans-serif;color:var(--muted);white-space:nowrap;min-width:92px}
 .evline span{font:14px var(--fb);color:var(--fg)}
+.evnote{flex-basis:100%;font:12.5px/1.5 system-ui,sans-serif;color:var(--muted);padding-left:104px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.hint{font:12px/1.4 system-ui,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.sel{background:rgba(255,255,255,.08);color:var(--fg);border:1px solid var(--edge);border-radius:999px;
+font:15px var(--fb);cursor:pointer;color-scheme:dark}
+.sel option{background:#111C38;color:#F4F6FA}
+@media(max-width:1100px){.two{grid-template-columns:1fr}}
 </style><style>
 .loginFab{position:fixed;right:22px;bottom:22px;z-index:9999;display:inline-flex;align-items:center;gap:8px;
 padding:12px 22px;border-radius:999px;background:linear-gradient(135deg,#FFD700,#FEDC00);color:#0B132B;
@@ -104,9 +110,7 @@ transition:transform .18s ease,box-shadow .18s ease;animation:fabPulse 2.6s ease
 .loginFab:before{content:'';width:8px;height:8px;border-radius:50%;background:#0B132B;opacity:.55}
 @keyframes fabPulse{0%,100%{box-shadow:0 10px 30px rgba(254,220,0,.35)}50%{box-shadow:0 10px 40px rgba(254,220,0,.65)}}
 @media(max-width:640px){.loginFab{right:14px;bottom:14px;padding:11px 18px;font-size:14px}}
-</style>
-
-<style>section,.card{content-visibility:auto;contain-intrinsic-size:700px}</style>
+</style> <style>section,.card{content-visibility:auto;contain-intrinsic-size:700px}</style>
 </head>
 <body>
 <a class="loginFab" href="account.html">Войти</a>
@@ -186,7 +190,6 @@ paid:'Оплачено',work:'В работе',closed:'Закрыто',rejected:
 var CAT={money:'Денежные',contract:'Договорные',family:'Семейные',labor:'Трудовые',
 property:'Имущественные',corporate:'Корпоративные',other:'Прочее'};
 var COUNTRY={BY:'Беларусь',RU:'Россия',KZ:'Казахстан'};
-var D=null;
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -228,7 +231,7 @@ async function boot(){
     for(var k=0;k<na.length;k++){var c=na[k].closest('.card');if(c)c.style.display='none'}
   }
   if(CLIENT_MODE&&$('backLink')){$('backLink').href='cabinet.html';$('backLink').textContent='В кабинет';}
-  $('hTitle').firstChild.nodeValue=D.title||'Дело';
+  $('hTitle').firstChild.nodeValue=(D.title||'Дело');
   $('hSub').textContent='№ '+D.id.slice(0,8)+' · создано '+dt(D.created_at);
   info();if(ADMIN)statusCtl();else{
     var SH={new:'Заявка получена. Можно дополнить материалы.',review:'Специалист изучает обстоятельства, обычно 1–2 рабочих дня.',negotiation:'Обсуждаются объём работы, стоимость и сроки.',payment:'Счёт выставлен. Работа начнётся после оплаты.',paid:'Оплата получена, дело передано в работу.',work:'Идёт подготовка документов или переговоры со второй стороной.',closed:'Соглашение подписано, дело завершено.',rejected:'Досудебный путь не даст результата. В деле есть пояснение.'};
@@ -254,7 +257,6 @@ function info(){
     kv.appendChild(el('div','v',p[1]));
   });
 }
-
 function statusCtl(){
   var w=$('statusWrap');w.innerHTML='';
   var s=el('select','st');
@@ -443,7 +445,8 @@ async function pays(){
     }
     if(fresh){
       row.style.cssText='background:rgba(134,239,172,.10);border-left:4px solid #86EFAC;padding-left:12px;border-radius:10px';
-      var fbadge=el('span',null,'оплачен');fbadge.style.cssText='display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#86EFAC;color:#0B132B;font:700 10px/1.5 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em';
+      var fbadge=el('span',null,'оплачен');
+      fbadge.style.cssText='display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#86EFAC;color:#0B132B;font:700 10px/1.5 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em';
       row.firstChild&&row.firstChild.appendChild(fbadge);
     }
     row.appendChild(el('div','m',(x.number||'—')+' · '+dt(x.created_at)));
@@ -463,7 +466,6 @@ async function pays(){
         'text-decoration:none;background:rgba(134,239,172,.2);color:#86EFAC';
       btns.appendChild(go);
     }
-
     var snd=el('button','btn');snd.textContent='Отправить клиенту';
     snd.style.cssText='height:34px;padding:0 14px;font-size:13px';
     snd.addEventListener('click',async function(){
@@ -506,7 +508,6 @@ async function pays(){
         pays();events();
       });
       btns.appendChild(ok);
-
       var no=el('button','btn');no.textContent='Отменить';
       no.style.cssText='height:34px;padding:0 14px;font-size:13px;background:rgba(252,165,165,.16);color:#FCA5A5';
       no.addEventListener('click',async function(){
